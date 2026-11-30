@@ -1,0 +1,15 @@
+.wp-passage-translation { min-width: 0; }
+.wp-passage-translation > header {
+  display: flex; align-items: center; gap: 9px; color: #475568;
+  font-size: 12px; font-weight: 600; line-height: 22px; margin-bottom: 4px;
+}
+.wp-passage-translation > header small { font-size: 11px; color: #657486; font-weight: 400; }
+.wp-passage-translation > header button {
+  display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; padding: 0;
+  color: #637080; background: transparent; border: 0; border-radius: 5px; cursor: pointer;
+}
+.wp-passage-translation > header button:hover { background: #f0f3f7; }
+.wp-passage-translation-body { max-height: min(230px, 32dvh); overflow-y: auto; overscroll-behavior: contain; }
+.wp-passage-translation-body p { margin: 0; padding-bottom: 2px; color: #263240; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.wp-passage-translation-body .wp-translation-status { color: #697587; font-size: 13px; }
+.wp-passage-translation-body .wp-translation-retry { color: #1767aa; margin-top: 5px; border: 0; padding: 2px 0; background: none; }

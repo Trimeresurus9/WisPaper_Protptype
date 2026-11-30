@@ -1,7 +1,12 @@
 import React from 'react';
 import { Presentation, X } from 'lucide-react';
 import { Paper } from '../types';
-import { mockSentencePairs } from '../data/mockSentences';
+import { UploadedPdfPages } from './reader/UploadedPdfPages';
+import { PassageHighlights } from './reader/PassageHighlights';
+import { getPassageRanges, readPassage, visiblePassageRect } from './reader/passageRanges';
+import { samplePaperPages, SamplePaperPages } from './reader/SamplePaperPages';
+import type { Passage, ReaderNote } from './reader/readerAnnotations';
+import './reader/reader-paper.css';
 
 interface PaperViewProps {
   paper: Paper;
@@ -14,12 +19,21 @@ interface PaperViewProps {
     trigger: number;
   } | null;
   onClearHighlight?: () => void;
-  onTextSelect?: (selectedText: string | null) => void;
+  onSelectPassage?: (passage: Passage, rect: DOMRect) => void;
+  onPositionPassage?: (passage: Passage, rect: DOMRect) => void;
+  onDismissPassage?: () => void;
+  onOpenNote?: (note: ReaderNote, rect: DOMRect) => void;
+  editingNoteId?: string;
+  activePassage?: Passage | null;
+  notes?: ReaderNote[];
+  onPageCount?: (count: number) => void;
   selectionMode?: boolean;
   onConvertSelection?: () => void;
 }
 
 type SelectionRect = { left: number; top: number; width: number; height: number };
+
+const noNotes: ReaderNote[] = [];
 
 export function PaperView({
   paper,
@@ -27,69 +41,110 @@ export function PaperView({
   pdfScale,
   highlightTarget = null,
   onClearHighlight,
-  onTextSelect,
+  onSelectPassage,
+  onPositionPassage,
+  editingNoteId,
+  onDismissPassage,
+  onOpenNote,
+  activePassage = null,
+  notes = noNotes,
+  onPageCount,
   selectionMode = false,
   onConvertSelection,
 }: PaperViewProps) {
-  const pdfPages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  const samplePages = React.useMemo(() => samplePaperPages(paper), [paper]);
+  const contentRef = React.useRef<HTMLDivElement>(null);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const dragStartRef = React.useRef<{ x: number; y: number } | null>(null);
   const [selectionRect, setSelectionRect] = React.useState<SelectionRect | null>(null);
   const [isSelecting, setIsSelecting] = React.useState(false);
-  const isLocalUpload = paper.id.startsWith('local-reader-') && Boolean(paper.pdfUrl);
+  const embeddedUrl = paper.pdfUrl && (paper.pdfUrl.startsWith('blob:') || paper.id.startsWith('local-reader-'))
+    ? paper.pdfUrl : null;
   
-  // Group sentences by page
-  const sentencesByPage: Record<number, any[]> = {};
-  mockSentencePairs.forEach(sentence => {
-    if (!sentencesByPage[sentence.page]) {
-      sentencesByPage[sentence.page] = [];
-    }
-    sentencesByPage[sentence.page].push(sentence);
-  });
-
   React.useEffect(() => {
-    if (!highlightTarget || !containerRef.current) {
-      return;
+    if (!embeddedUrl) onPageCount?.(samplePages.length);
+  }, [embeddedUrl, onPageCount, samplePages.length]);
+
+  // Page navigation also works while PDF.js is building the page placeholders.
+  React.useLayoutEffect(() => {
+    const pane = containerRef.current;
+    if (!pane || !contentRef.current) return;
+    function scrollToPage() {
+      const page = pane!.querySelector<HTMLElement>(`[data-page="${currentPage}"]`);
+      if (!page) return false;
+      pane!.scrollTop += page.getBoundingClientRect().top - pane!.getBoundingClientRect().top - 18;
+      return true;
     }
+    if (scrollToPage()) return;
+    const observer = new MutationObserver(() => { if (scrollToPage()) observer.disconnect(); });
+    observer.observe(contentRef.current, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [currentPage, paper.id, paper.pdfUrl]);
 
-    const targetElement = containerRef.current.querySelector<HTMLElement>(
-      `[data-element-id="${highlightTarget.elementId}"]`
-    );
+  React.useLayoutEffect(() => {
+    const pane = containerRef.current;
+    if (!pane || !highlightTarget) return;
+    const target = pane.querySelector<HTMLElement>(`[data-citation-id="${CSS.escape(highlightTarget.elementId)}"]`);
+    if (target) pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - pane.clientHeight / 3;
+  }, [highlightTarget]);
 
-    if (!targetElement) {
-      return;
+  const selectCallback = React.useRef(onSelectPassage);
+  selectCallback.current = onSelectPassage;
+  React.useEffect(() => {
+    const pane = containerRef.current;
+    if (!pane || selectionMode) return;
+    let dragging = false;
+    let frame = 0;
+    let previous = '';
+    function emit() {
+      frame = 0;
+      if (!pane || dragging) return;
+      const selection = window.getSelection();
+      const passage = readPassage(pane, selection);
+      if (!passage || !selection) { previous = ''; return; }
+      const key = JSON.stringify(passage.segments);
+      if (previous === key) return;
+      const rect = visiblePassageRect(pane, Array.from(selection.getRangeAt(0).getClientRects()));
+      if (!rect) return;
+      previous = key;
+      selectCallback.current?.(passage, rect);
     }
-
-    targetElement.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center',
-    });
-  }, [highlightTarget?.trigger]);
-
-  const emitSelection = React.useCallback(() => {
-    if (selectionMode) {
-      return;
+    function schedule() { if (!dragging && !frame) frame = requestAnimationFrame(emit); }
+    function begin() { dragging = true; previous = ''; }
+    function finish() {
+      if (!dragging) return;
+      dragging = false;
+      schedule();
     }
+    pane.addEventListener('pointerdown', begin);
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+    document.addEventListener('selectionchange', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      pane.removeEventListener('pointerdown', begin);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+      document.removeEventListener('selectionchange', schedule);
+    };
+  }, [selectionMode, paper.id, paper.pdfUrl]);
 
-    const selection = window.getSelection();
-    const text = selection?.toString().trim() ?? '';
-
-    if (!selection || !containerRef.current) {
-      return;
+  const handlePaperClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (selectionMode || !window.getSelection()?.isCollapsed) return;
+    const markers = event.currentTarget.querySelectorAll<HTMLElement>('[data-mark-for-note]');
+    for (const marker of markers) {
+      const bounds = marker.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) continue;
+      const note = notes.find(item => item.id === marker.dataset.markForNote);
+      if (note) {
+        const rects = getPassageRanges(event.currentTarget, note.passage).flatMap(range => Array.from(range.getClientRects()));
+        onOpenNote?.(note, visiblePassageRect(event.currentTarget, rects) ?? bounds);
+        return;
+      }
     }
-
-    const anchorNode = selection.anchorNode;
-    const focusNode = selection.focusNode;
-    const withinContainer =
-      (!!anchorNode && containerRef.current.contains(anchorNode)) ||
-      (!!focusNode && containerRef.current.contains(focusNode));
-
-    if (!withinContainer) {
-      return;
-    }
-
-    onTextSelect?.(text || null);
-  }, [onTextSelect, selectionMode]);
+    onDismissPassage?.();
+    if (!(event.target as HTMLElement).closest('[data-citation-id]')) onClearHighlight?.();
+  };
 
   React.useEffect(() => {
     setSelectionRect(null);
@@ -194,129 +249,17 @@ export function PaperView({
     </div>
   ) : null;
 
-  if (isLocalUpload) {
-    return (
-      <div ref={containerRef} className="relative h-full min-h-0 overflow-auto bg-gray-100">
-        <div className="px-6 py-6">
-          <div
-            className="mx-auto max-w-5xl rounded-lg bg-white shadow-lg"
-            style={{
-              transform: `scale(${pdfScale})`,
-              transformOrigin: 'top center',
-              marginBottom: `${Math.max(0, (pdfScale - 1) * 420)}px`,
-            }}
-          >
-            <iframe
-              src={paper.pdfUrl}
-              title={paper.title}
-              className="h-[calc(100vh-12rem)] min-h-[42rem] w-full rounded-lg border border-gray-300 bg-white"
-            />
-          </div>
-        </div>
-        {selectionLayer}
+  return <div ref={containerRef} className="wp-paper-scroll" onClick={handlePaperClick}>
+    <div className="relative min-h-full">
+      <div ref={contentRef}>
+        {embeddedUrl
+          ? <UploadedPdfPages url={embeddedUrl} title={paper.title} scale={pdfScale} onPageCount={onPageCount} />
+          : <SamplePaperPages pages={samplePages} scale={pdfScale} citation={highlightTarget?.elementId} />}
       </div>
-    );
-  }
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative h-full min-h-0 overflow-y-auto bg-gray-100"
-      onMouseUp={emitSelection}
-      onClick={(event) => {
-        const target = event.target as HTMLElement;
-
-        if (target.closest('[data-element-id]')) {
-          return;
-        }
-
-        onClearHighlight?.();
-      }}
-    >
-      <div className="py-6 px-4">
-        <div className="max-w-3xl mx-auto space-y-3">
-          {pdfPages.map((page) => (
-            <div
-              key={page}
-              data-page={page}
-              className="bg-white shadow-lg"
-              style={{
-                transform: `scale(${pdfScale})`,
-                transformOrigin: 'top center',
-                marginBottom: `${(pdfScale - 1) * 180}px`,
-              }}
-            >
-              {/* PDF Page Content */}
-              <div className="aspect-[8.5/11] border border-gray-300 relative overflow-hidden">
-                <div className="absolute inset-0 p-12 overflow-hidden">
-                  <div className="space-y-2 text-justify">
-                    {sentencesByPage[page]?.map((sentence) => {
-                      const baseClasses = 'text-xs text-gray-800 leading-relaxed inline';
-                      const isHighlighted = highlightTarget?.elementId === sentence.elementId;
-                      
-                      if (sentence.elementId.includes('title')) {
-                        return (
-                          <span
-                            key={sentence.id}
-                            data-element-id={sentence.elementId}
-                            className={`${baseClasses} text-lg font-bold text-gray-900 block text-center mb-4 rounded-sm transition-all ${
-                              isHighlighted ? 'bg-blue-100 ring-2 ring-blue-200' : ''
-                            }`}
-                          >
-                            {sentence.original}
-                          </span>
-                        );
-                      } else if (sentence.elementId.includes('author')) {
-                        return (
-                          <span
-                            key={sentence.id}
-                            data-element-id={sentence.elementId}
-                            className={`${baseClasses} text-xs text-gray-700 block text-center mb-4 rounded-sm transition-all ${
-                              isHighlighted ? 'bg-blue-100 ring-2 ring-blue-200' : ''
-                            }`}
-                          >
-                            {sentence.original}
-                          </span>
-                        );
-                      } else if (sentence.elementId.includes('heading')) {
-                        return (
-                          <span
-                            key={sentence.id}
-                            data-element-id={sentence.elementId}
-                            className={`${baseClasses} text-sm font-bold text-gray-900 block mt-4 mb-2 rounded-sm transition-all ${
-                              isHighlighted ? 'bg-blue-100 ring-2 ring-blue-200' : ''
-                            }`}
-                          >
-                            {sentence.original}
-                          </span>
-                        );
-                      } else {
-                        return (
-                          <span
-                            key={sentence.id}
-                            data-element-id={sentence.elementId}
-                            className={`${baseClasses} rounded-sm px-0.5 transition-all ${
-                              isHighlighted ? 'bg-blue-100 ring-2 ring-blue-200' : ''
-                            }`}
-                          >
-                            {sentence.original}{' '}
-                          </span>
-                        );
-                      }
-                    })}
-                  </div>
-                </div>
-
-                {/* Page Number */}
-                <div className="absolute bottom-8 left-0 right-0 text-center">
-                  <span className="text-xs text-gray-400">- {page} -</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <PassageHighlights root={containerRef} content={contentRef} notes={notes} activePassage={activePassage}
+        onOpenNote={onOpenNote}
+        editingNoteId={editingNoteId} scale={pdfScale} onPosition={onPositionPassage} onDismiss={onDismissPassage} />
       {selectionLayer}
     </div>
-  );
+  </div>;
 }

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Database, FileText, Globe2, MessageSquare, Search, StickyNote, X, ThumbsUp, ThumbsDown, Reply, Sparkles, SendHorizontal, Copy, FlaskConical, History, Plus, Presentation } from 'lucide-react';
+import { Check, ChevronDown, Database, FileText, Globe2, MessageSquare, Search, X, ThumbsUp, ThumbsDown, Reply, Sparkles, SendHorizontal, Copy, FlaskConical, History, Plus, Presentation } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { PassageTranscript, samplePassageAnswer, type PassageQuestion, type PassageTurn } from './reader/ReaderPassagePanel';
+import type { Passage } from './reader/readerAnnotations';
 
 interface SummaryCitation {
   citationId: string;
@@ -18,6 +20,8 @@ interface ChatHistoryItem {
   timestamp: string;
   responseMode: ChatResponseMode | null;
   excerpt?: string | null;
+  passage?: Passage;
+  turns?: PassageTurn[];
 }
 
 export interface PaperComment {
@@ -33,13 +37,15 @@ interface CommentsPanelProps {
   paperId: string;
   paperTitle?: string;
   paperCategories?: string[];
-  activeTab: 'home' | 'info' | 'comments' | 'notes' | 'chat' | 'history';
+  activeTab: 'home' | 'info' | 'comments' | 'chat' | 'history';
   comments?: PaperComment[];
   activeCitationId?: string | null;
   onSelectSummaryCitation?: (citation: SummaryCitation) => void;
+  passageQuestion?: PassageQuestion | null;
+  newChatRevision?: number;
   selectedExcerpt?: string | null;
   onClearSelectedExcerpt?: () => void;
-  onChangeTab?: (tab: 'home' | 'info' | 'comments' | 'notes' | 'chat' | 'history') => void;
+  onChangeTab?: (tab: 'home' | 'info' | 'comments' | 'chat' | 'history') => void;
   onOpenFigureToPPTX?: () => void;
 }
 
@@ -51,6 +57,8 @@ export function CommentsPanel({
   comments = [],
   activeCitationId = null,
   onSelectSummaryCitation,
+  passageQuestion = null,
+  newChatRevision = 0,
   selectedExcerpt = null,
   onClearSelectedExcerpt,
   onChangeTab,
@@ -63,7 +71,9 @@ export function CommentsPanel({
   const [chatUserPrompt, setChatUserPrompt] = useState<string | null>(null);
   const [chatSubmittedExcerpt, setChatSubmittedExcerpt] = useState<string | null>(null);
   const [chatResponseMode, setChatResponseMode] = useState<ChatResponseMode | null>(null);
-  const [savedNotes, setSavedNotes] = useState<Array<{ id: string; content: string; timestamp: string; color: string }>>([]);
+  const [activePassageChatId, setActivePassageChatId] = useState<string | null>(null);
+  const lastPassageId = useRef<string | null>(null);
+  const lastChatRevision = useRef(newChatRevision);
   const [copiedResponse, setCopiedResponse] = useState<'summary' | 'selection-answer' | null>(null);
   const [relatedPaperSearchQuery, setRelatedPaperSearchQuery] = useState('');
   const [showKnowledgeSourceMenu, setShowKnowledgeSourceMenu] = useState(false);
@@ -131,28 +141,8 @@ export function CommentsPanel({
   ];
   const commentsList = [...comments, ...mockComments];
 
-  const mockNotes = [
-    {
-      id: '1',
-      content: 'Key insight: Self-attention allows parallel computation unlike RNNs.',
-      timestamp: '3 hours ago',
-      color: 'yellow',
-    },
-    {
-      id: '2',
-      content: 'Compare this approach with BERT and GPT architectures.',
-      timestamp: '1 day ago',
-      color: 'yellow',
-    },
-    {
-      id: '3',
-      content: 'TODO: Implement scaled dot-product attention in our model.',
-      timestamp: '2 days ago',
-      color: 'blue',
-    },
-  ];
   const selectionAnswerText = 'This selected passage is describing the paper\'s core claim: Transformer removes recurrence and relies on attention as the main routing mechanism. In the context of your question, the important implication is that dependency modeling is no longer constrained by sequential recurrence, which is why the model can train more efficiently while still capturing long-range structure.';
-  const notesList = [...savedNotes, ...mockNotes];
+  const passageChat = chatHistory.find(item => item.id === activePassageChatId && item.passage);
   const quickQuestions = [
     'Summarize this paper',
     'How does Transformer improve parallel training compared with RNN-based systems?',
@@ -322,6 +312,7 @@ export function CommentsPanel({
   };
 
   const restoreChatHistoryItem = (item: ChatHistoryItem) => {
+    setActivePassageChatId(item.passage ? item.id : null);
     onChangeTab?.('chat');
     setChatUserPrompt(item.title);
     setChatSubmittedExcerpt(item.excerpt ?? null);
@@ -337,6 +328,16 @@ export function CommentsPanel({
       return;
     }
 
+    if (activeTab === 'chat' && passageChat?.passage) {
+      const turn = { prompt: submittedPrompt, answer: samplePassageAnswer(passageChat.passage, submittedPrompt, isZh) };
+      setChatHistory(current => current.map(item => item.id === passageChat.id
+        ? { ...item, turns: [...(item.turns ?? []), turn] }
+        : item));
+      setNewContent('');
+      return;
+    }
+
+    setActivePassageChatId(null);
     const nextMode =
       submittedPrompt.includes('总结') || submittedPrompt.toLowerCase().includes('summarize')
         ? 'summary'
@@ -358,7 +359,7 @@ export function CommentsPanel({
         responseMode: nextMode,
         excerpt: selectedExcerpt,
       },
-      ...current.filter((item) => item.title !== submittedPrompt),
+      ...current.filter((item) => item.passage || item.title !== submittedPrompt),
     ]);
     setNewContent('');
   };
@@ -475,15 +476,36 @@ export function CommentsPanel({
   }, [activeTab]);
 
   useEffect(() => {
-    if (selectedExcerpt) {
-      setNewContent('');
-      return;
-    }
+    if (!passageQuestion || lastPassageId.current === passageQuestion.id) return;
+    lastPassageId.current = passageQuestion.id;
+    const { id, passage, prompt } = passageQuestion;
+    const firstTurn = { prompt, answer: samplePassageAnswer(passage, prompt, isZh) };
+    setChatHistory(current => [{
+      id, title: prompt, preview: passage.text,
+      timestamp: isZh ? '刚刚' : 'Just now',
+      responseMode: 'selection-answer', excerpt: passage.text, passage, turns: [firstTurn],
+    }, ...current]);
+    setActivePassageChatId(id);
+    setNewContent('');
+    chatInputRef.current?.focus();
+  }, [isZh, passageQuestion]);
 
-    if (!chatUserPrompt && chatWorkflow === 'idle' && !newContent.trim()) {
-      setNewContent('Summarize this paper');
-    }
-  }, [chatUserPrompt, chatWorkflow, newContent, selectedExcerpt]);
+  useEffect(() => {
+    if (lastChatRevision.current === newChatRevision) return;
+    lastChatRevision.current = newChatRevision;
+    setActivePassageChatId(null);
+    setChatUserPrompt(null);
+    setChatSubmittedExcerpt(null);
+    setChatWorkflow('idle');
+    setChatResponseMode(null);
+    setChatAttachments([]);
+    setNewContent('');
+    chatInputRef.current?.focus();
+  }, [newChatRevision]);
+
+  useEffect(() => {
+    if (selectedExcerpt) setNewContent('');
+  }, [selectedExcerpt]);
 
   const renderCitationNode = (citation: SummaryCitation) => (
     <button
@@ -599,37 +621,6 @@ export function CommentsPanel({
               ))
             )}
           </div>
-        ) : activeTab === 'notes' ? (
-          <div className="space-y-3">
-            {mockNotes.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <StickyNote className="w-12 h-12 text-gray-300 mb-3" />
-                <p className="text-sm text-gray-500">No notes yet</p>
-                <p className="text-xs text-gray-400 mt-1">Create your first note</p>
-              </div>
-            ) : (
-              notesList.map((note) => (
-                <div 
-                  key={note.id} 
-                  className={`rounded-lg border bg-white p-3.5 shadow-sm ${
-                    note.color === 'yellow' 
-                      ? 'border-l-4 border-l-amber-300 border-slate-200' 
-                      : 'border-l-4 border-l-blue-400 border-slate-200'
-                  } transition-colors hover:border-slate-300 group`}
-                >
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <p className="text-sm text-slate-800 leading-6 flex-1">
-                      {note.content}
-                    </p>
-                    <button className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 transition-opacity">
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <span className="text-xs text-slate-500">{note.timestamp}</span>
-                </div>
-              ))
-            )}
-          </div>
         ) : isHistoryTab ? (
           <div className="space-y-4">
             <div className="space-y-2.5">
@@ -639,7 +630,7 @@ export function CommentsPanel({
                   type="button"
                   onClick={() => restoreChatHistoryItem(item)}
                   className={`w-full rounded-lg border bg-white p-3.5 text-left shadow-sm transition-colors ${
-                    chatUserPrompt === item.title
+                    (passageChat ? passageChat.id === item.id : chatUserPrompt === item.title)
                       ? 'border-slate-900 bg-slate-50'
                       : 'border-slate-200 hover:border-blue-200 hover:bg-blue-50'
                   }`}
@@ -813,6 +804,8 @@ export function CommentsPanel({
               </div>
             </div>
           </div>
+        ) : passageChat?.passage && passageChat.turns ? (
+          <PassageTranscript passage={passageChat.passage} turns={passageChat.turns} zh={isZh} />
         ) : (
           <div className="space-y-6">
             {!chatUserPrompt && chatWorkflow === 'idle' ? (
@@ -1048,11 +1041,15 @@ export function CommentsPanel({
                 ref={chatInputRef}
                 value={newContent}
                 onChange={(e) => setNewContent(e.target.value)}
-                placeholder={
-                  selectedExcerpt
-                    ? 'Ask about the selected text...'
-                    : 'What do you want to do with this paper?'
-                }
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+                    event.preventDefault();
+                    handleAdd();
+                  }
+                }}
+                placeholder={passageChat || selectedExcerpt
+                  ? (isZh ? '继续询问这段原文…' : 'Ask a follow-up about this passage…')
+                  : (isZh ? '询问这篇论文…' : 'Ask about this paper…')}
                 className="min-h-[76px] w-full resize-none bg-transparent text-[15px] leading-6 text-gray-900 outline-none placeholder:text-gray-500"
                 rows={3}
               />
@@ -1087,7 +1084,7 @@ export function CommentsPanel({
                   onClick={handleAdd}
                   disabled={!newContent.trim()}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gray-950 text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
-                  aria-label="Send"
+                  aria-label={isZh ? '发送' : 'Send'}
                 >
                   <SendHorizontal className="h-4 w-4" />
                 </button>

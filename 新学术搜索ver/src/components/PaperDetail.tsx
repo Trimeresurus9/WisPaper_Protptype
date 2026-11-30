@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Library, Download, ZoomIn, ZoomOut, ChevronLeft, ChevronRight, Maximize, Globe, ChevronDown, Bookmark, Share2, ThumbsUp, PlusCircle, History, House, MessageSquare, StickyNote, Sparkles, Info, X, SendHorizontal, Upload, FileText, RefreshCw, ScanLine } from 'lucide-react';
+import { Library, Download, ZoomIn, ZoomOut, ChevronLeft, ChevronRight, Maximize, Globe, ChevronDown, Bookmark, Share2, ThumbsUp, PlusCircle, History, House, MessageSquare, Sparkles, Info, X, SendHorizontal, Upload, FileText, RefreshCw, ScanLine } from 'lucide-react';
 import { Paper } from '../types';
 import { TableOfContents } from './TableOfContents';
 import { PageThumbnails } from './PageThumbnails';
@@ -10,6 +10,9 @@ import { CommentsPanel, PaperComment } from './CommentsPanel';
 import { UserPanel } from './UserPanel';
 import { ParsingStatus } from './ParsingStatus';
 import { useLanguage } from '../contexts/LanguageContext';
+import { PassageComposer } from './reader/PassageComposer';
+import { useReaderNotes, type NoteColor, type Passage, type ReaderNote } from './reader/readerAnnotations';
+import './paper-reader.css';
 
 interface PaperDetailProps {
   paper: Paper | null;
@@ -21,7 +24,9 @@ interface PaperDetailProps {
 
 type TabType = 'blog' | 'paper' | 'translation';
 type SidebarTab = 'preview' | 'structure';
-type RightSidebarTab = 'home' | 'info' | 'chat' | 'history' | 'notes' | 'comments';
+type RightSidebarTab = 'home' | 'info' | 'chat' | 'history' | 'comments';
+type PassageSelection = { paperId: string; passage: Passage; anchor: DOMRect; savedId?: string; showSavedPreview?: boolean };
+type DeletedNotes = { paperId: string; notes: ReaderNote[]; expiresAt: number };
 type ReaderTool = 'single-page' | 'double-page' | 'flip' | 'click' | 'grab' | 'marquee' | 'pen' | 'eraser';
 type PaperHighlightTarget = {
   citationId: string;
@@ -52,8 +57,8 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
   const [activeTab, setActiveTab] = useState<TabType>('blog');
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('preview');
   const [pdfScale, setPdfScale] = useState(0.75);
-  const [currentPage, setCurrentPage] = useState(3);
-  const totalPages = 15;
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(15);
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(false);
   const [rightSidebarWidth, setRightSidebarWidth] = useState(320);
@@ -70,7 +75,13 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
   const [rightSidebarTab, setRightSidebarTab] = useState<RightSidebarTab>('home');
   const [readerTool, setReaderTool] = useState<ReaderTool>('click');
   const [paperHighlightTarget, setPaperHighlightTarget] = useState<PaperHighlightTarget | null>(null);
-  const [selectedExcerpt, setSelectedExcerpt] = useState<string | null>(null);
+  const [selection, setSelection] = useState<PassageSelection | null>(null);
+  const [passageQuestion, setPassageQuestion] = useState<{ id: string; paperId: string; passage: Passage; prompt: string } | null>(null);
+  const [newChatRevision, setNewChatRevision] = useState(0);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
+  const [noteStorageError, setNoteStorageError] = useState(false);
+  const [deletedNotes, setDeletedNotes] = useState<DeletedNotes | null>(null);
+  const paperAreaRef = useRef<HTMLDivElement>(null);
   const [showBlogShareModal, setShowBlogShareModal] = useState(false);
   const [shareComment, setShareComment] = useState('');
   const [defaultShareComment, setDefaultShareComment] = useState('');
@@ -82,12 +93,13 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
   const mainContentRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const localFileUrlRef = useRef<string | null>(null);
-  const initialLocalFileRef = useRef<File | null>(null);
   const resizeFrameRef = useRef<number | null>(null);
   const pendingRightSidebarWidthRef = useRef(rightSidebarWidth);
 
   const activePaper = localPaper ?? paper;
   const paperId = activePaper?.id ?? 'reader-empty';
+  const { notes, changeNotes } = useReaderNotes(paperId);
+  const savedNote = notes.find(note => note.id === selection?.savedId);
   const hasPaper = Boolean(activePaper);
   const defaultShareComments = isZh ? defaultShareCommentsZh : defaultShareCommentsEn;
 
@@ -109,26 +121,6 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
     setShareToComments(true);
     setShareToastVisible(false);
   }, [paperId]);
-
-  useEffect(() => {
-    return () => {
-      if (localFileUrlRef.current) {
-        URL.revokeObjectURL(localFileUrlRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!paper) {
-      return;
-    }
-
-    if (localFileUrlRef.current) {
-      URL.revokeObjectURL(localFileUrlRef.current);
-      localFileUrlRef.current = null;
-    }
-    setLocalPaper(null);
-  }, [paper?.id]);
 
   useEffect(() => {
     if (!paper && !localPaper) {
@@ -260,12 +252,125 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
     });
   };
 
-  const handlePaperTextSelection = (selectedText: string | null) => {
-    setSelectedExcerpt(selectedText);
-    if (selectedText) {
-      setRightSidebarCollapsed(false);
+  const dismissPassage = React.useCallback(() => {
+    setSelection(null);
+    window.getSelection()?.removeAllRanges();
+  }, []);
+
+  const selectPassage = React.useCallback((passage: Passage, anchor: DOMRect) => {
+    // Re-selecting exactly the same text reopens its saved annotation.
+    const match = notes.find(note => note.passage.segments.length === passage.segments.length &&
+      note.passage.segments.every((segment, i) => {
+        const next = passage.segments[i];
+        return segment.elementId === next.elementId && segment.start === next.start && segment.end === next.end;
+      }));
+    setSelection({ paperId, passage, anchor, savedId: match?.id });
+  }, [paperId, notes]);
+
+  const positionPassage = React.useCallback((passage: Passage, anchor: DOMRect) => {
+    setSelection(current => current?.passage === passage ? { ...current, anchor } : current);
+  }, []);
+
+  const openSavedNote = (note: ReaderNote, anchor: DOMRect) => {
+    setSelection({ paperId, passage: note.passage, anchor, savedId: note.id, showSavedPreview: true });
+  };
+
+  const openChat = () => {
+    setRightSidebarTab('chat');
+    setRightSidebarCollapsed(false);
+    setMobilePanelOpen(true);
+  };
+
+  const writeNotes = (change: (current: ReaderNote[]) => ReaderNote[]) => {
+    try {
+      changeNotes(change);
+      setNoteStorageError(false);
+      return true;
+    } catch {
+      setNoteStorageError(true);
+      return false;
     }
   };
+
+  const askPassage = (prompt: string) => {
+    if (!selection) return;
+    setPassageQuestion({ id: crypto.randomUUID(), paperId, passage: selection.passage, prompt });
+    dismissPassage();
+    openChat();
+  };
+
+  const saveAnnotation = (color: NoteColor, body?: string) => {
+    if (!selection || selection.paperId !== paperId) return;
+    const id = selection.savedId ?? crypto.randomUUID();
+    if (!writeNotes(current => {
+      if (selection.savedId) {
+        return current.map(note => note.id === id ? { ...note, color, body: body ?? note.body } : note);
+      }
+      return [{ id, passage: selection.passage, color, body: body ?? '', createdAt: Date.now() }, ...current];
+    })) return;
+    if (body === undefined) {
+      setSelection(current => current?.passage === selection.passage ? { ...current, savedId: id } : current);
+      window.getSelection()?.removeAllRanges();
+      return;
+    }
+    dismissPassage();
+  };
+
+  const deleteNote = (id: string) => {
+    const removed: ReaderNote[] = [];
+    if (!writeNotes(current => current.filter(note => {
+      if (note.id !== id) return true;
+      removed.push(note);
+      return false;
+    })) || !removed.length) return;
+    setDeletedNotes(previous => ({
+      paperId, expiresAt: Date.now() + 8000,
+      notes: previous?.paperId === paperId && previous.expiresAt > Date.now() ? [...previous.notes, ...removed] : removed,
+    }));
+    if (selection?.savedId === id) dismissPassage();
+  };
+
+  const undoDeletion = () => {
+    if (!deletedNotes || deletedNotes.paperId !== paperId || deletedNotes.expiresAt <= Date.now()) return;
+    if (writeNotes(current => {
+      const ids = new Set(current.map(note => note.id));
+      const restored = deletedNotes.notes.filter(note => !ids.has(note.id));
+      return [...current, ...restored].sort((a, b) => b.createdAt - a.createdAt);
+    })) setDeletedNotes(null);
+  };
+
+  useEffect(() => {
+    if (!deletedNotes) return;
+    const timer = window.setTimeout(() => setDeletedNotes(current => current === deletedNotes ? null : current),
+      Math.max(0, deletedNotes.expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [deletedNotes]);
+
+  useEffect(() => {
+    setSelection(null);
+    setDeletedNotes(null);
+    setPassageQuestion(null);
+    setNoteStorageError(false);
+    setMobilePanelOpen(false);
+  }, [paperId]);
+
+  const hasSelection = selection !== null;
+  useEffect(() => {
+    if (!hasSelection) return;
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || event.target.closest('[data-passage-composer]')) return;
+      setSelection(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.isComposing) dismissPassage();
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [hasSelection, dismissPassage]);
 
   const openLocalFile = (file: File) => {
     if (localFileUrlRef.current) {
@@ -276,7 +381,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
     const fileTitle = file.name.replace(/\.[^/.]+$/, '') || file.name;
     localFileUrlRef.current = objectUrl;
     setLocalPaper({
-      id: `local-reader-${Date.now()}`,
+      id: `local-reader-${file.name}-${file.size}-${file.lastModified}`,
       title: fileTitle,
       authors: [isZh ? '本地文件' : 'Local file'],
       abstract: isZh
@@ -307,14 +412,19 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
     event.target.value = '';
   };
 
-  useEffect(() => {
-    if (!initialLocalFile || initialLocalFileRef.current === initialLocalFile) {
-      return;
+  React.useLayoutEffect(() => {
+    if (initialLocalFile) {
+      openLocalFile(initialLocalFile);
+    } else {
+      setLocalPaper(null);
     }
-
-    initialLocalFileRef.current = initialLocalFile;
-    openLocalFile(initialLocalFile);
-  }, [initialLocalFile]);
+    return () => {
+      if (localFileUrlRef.current) {
+        URL.revokeObjectURL(localFileUrlRef.current);
+        localFileUrlRef.current = null;
+      }
+    };
+  }, [initialLocalFile, paper?.id]);
 
   const handleOpenBlogShare = () => {
     if (activeTab !== 'blog' || !activePaper) {
@@ -385,35 +495,19 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
     setShareToastVisible(true);
   };
 
-  useEffect(() => {
-    if (!selectedExcerpt) {
-      return;
-    }
-
-    const handleSelectionChange = () => {
-      const selectedText = window.getSelection()?.toString().trim() ?? '';
-
-      if (!selectedText) {
-        setSelectedExcerpt(null);
-      }
-    };
-
-    document.addEventListener('selectionchange', handleSelectionChange);
-
-    return () => {
-      document.removeEventListener('selectionchange', handleSelectionChange);
-    };
-  }, [selectedExcerpt]);
-
   const rightSidebarActions =
     rightSidebarTab === 'chat' || rightSidebarTab === 'history' ? (
       <>
         <button
-          onClick={() => setRightSidebarTab('chat')}
+          onClick={() => {
+            setRightSidebarTab('chat');
+            setPassageQuestion(null);
+            setNewChatRevision(value => value + 1);
+          }}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 transition-colors hover:text-gray-900"
         >
           <PlusCircle className="h-4 w-4" />
-          <span>New Chat</span>
+          <span>{isZh ? '新对话' : 'New chat'}</span>
         </button>
         <button
           onClick={() => setRightSidebarTab('history')}
@@ -424,14 +518,9 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
           }`}
         >
           <History className="h-4 w-4" />
-          <span>History</span>
+          <span>{isZh ? '历史记录' : 'History'}</span>
         </button>
       </>
-    ) : rightSidebarTab === 'notes' ? (
-      <button className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 transition-colors hover:text-gray-900">
-        <PlusCircle className="h-4 w-4" />
-        <span>New Note</span>
-      </button>
     ) : rightSidebarTab === 'comments' ? (
       <button className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 transition-colors hover:text-gray-900">
         <PlusCircle className="h-4 w-4" />
@@ -559,7 +648,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
   );
 
   return (
-    <div className="relative flex h-full flex-1 flex-col overflow-hidden bg-white">
+    <div data-wp-reader data-reading-paper={activeTab === 'paper' || undefined} className="relative flex h-full flex-1 flex-col overflow-hidden bg-white">
       <input
         ref={fileInputRef}
         type="file"
@@ -569,6 +658,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
       />
       {!rightSidebarCollapsed ? (
         <div
+          data-reader-side-panel
           aria-hidden="true"
           className={`pointer-events-none absolute inset-y-0 z-20 w-px transition-colors ${
             isResizingRightSidebar ? 'bg-blue-500' : 'bg-gray-200'
@@ -579,10 +669,11 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
 
       {/* Header Row 1 */}
       <div
+        data-reader-header
         className="grid border-b border-gray-200 bg-white flex-shrink-0"
         style={{ gridTemplateColumns: headerGridTemplate }}
       >
-        <div className="flex items-center justify-between border-r border-gray-200 px-4 py-3">
+        <div className="flex min-w-0 items-center justify-between border-r border-gray-200 px-4 py-3">
           <button
             onClick={onBack}
             className="inline-flex items-center justify-center rounded p-1.5 text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
@@ -592,6 +683,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
             <Library className="w-4 h-4" />
           </button>
           <button
+            data-reader-side-control
             onClick={() => setLeftSidebarCollapsed((prev) => !prev)}
             className="rounded p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
             title={leftSidebarCollapsed ? 'Expand left sidebar' : 'Collapse left sidebar'}
@@ -600,6 +692,10 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
           </button>
         </div>
 
+        <div className="wp-reader-mobile-tools">
+          <button type="button" aria-label={isZh ? '打开 AI 问答' : 'Open AI chat'} title="Ask AI"
+            onClick={openChat}><Sparkles size={17} /></button>
+        </div>
         <div className="flex items-center justify-center gap-8 px-6">
           {[
             { key: 'blog' as const, label: 'Blog' },
@@ -620,7 +716,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
           ))}
         </div>
 
-        <div className={rightSidebarCollapsed ? 'px-2' : 'px-3'}>
+        <div data-reader-side-control className={rightSidebarCollapsed ? 'px-2' : 'px-3'}>
           <div className="relative flex h-full items-center">
             <button
               onClick={() => setRightSidebarCollapsed((prev) => !prev)}
@@ -636,7 +732,6 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
                 {[
                   { key: 'home' as const, label: 'Home', icon: House },
                   { key: 'chat' as const, label: 'Chat', icon: Sparkles },
-                  { key: 'notes' as const, label: 'Notes', icon: StickyNote },
                   { key: 'comments' as const, label: 'Comments', icon: MessageSquare },
                   { key: 'info' as const, label: 'Info', icon: Info },
                 ].map((item) => (
@@ -662,6 +757,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
 
       {/* Header Row 2 */}
       <div
+        data-reader-toolbar
         className="grid border-b border-gray-200 bg-gray-50/80 flex-shrink-0"
         style={{ gridTemplateColumns: headerGridTemplate }}
       >
@@ -692,7 +788,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
           ) : null}
         </div>
 
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-2.5">
+        <div data-reader-main-tools className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-2.5">
           <div className="flex items-center gap-3">
             {activeTab === 'blog' ? (
               <div className="relative">
@@ -770,7 +866,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
             )}
           </div>
 
-          <div className="flex items-center justify-center gap-3">
+          <div className="wp-reader-navigation flex items-center justify-center gap-3">
             {activeTab === 'blog' ? (
               <div className="flex items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-1">
                 <button onClick={() => setBlogScale(Math.max(0.25, blogScale - 0.1))} className="rounded p-0.5 hover:bg-gray-100">
@@ -880,6 +976,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
               <>
                 <div className="flex items-center gap-1">
                   <button
+                    aria-label={isZh ? '上一页' : 'Previous page'}
                     onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
                     className="rounded p-1 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
@@ -891,6 +988,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
                     <span>/ {totalPages}</span>
                   </div>
                   <button
+                    aria-label={isZh ? '下一页' : 'Next page'}
                     onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages}
                     className="rounded p-1 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
@@ -921,7 +1019,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3">
+          <div className="wp-reader-file-actions flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -968,7 +1066,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
           </div>
         </div>
 
-        <div className={`flex items-center justify-end gap-4 py-2.5 ${rightSidebarCollapsed ? 'px-2' : 'px-5'}`}>
+        <div data-reader-side-control className={`flex items-center justify-end gap-4 py-2.5 ${rightSidebarCollapsed ? 'px-2' : 'px-5'}`}>
           {!rightSidebarCollapsed ? rightSidebarActions : null}
         </div>
       </div>
@@ -976,7 +1074,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
       {/* Main Content - Two Column Layout */}
       <div ref={mainContentRef} className="relative flex flex-1 min-h-0 overflow-hidden">
         {/* Left Sidebar - Preview and Structure */}
-        <div className={`w-56 border-r border-gray-200 bg-gray-50 flex min-h-0 flex-col flex-shrink-0 transition-all duration-300 ${leftSidebarCollapsed ? 'hidden' : ''}`}>
+        <div data-reader-side-panel className={`w-56 border-r border-gray-200 bg-gray-50 flex min-h-0 flex-col flex-shrink-0 transition-all duration-300 ${leftSidebarCollapsed ? 'hidden' : ''}`}>
           {/* Content */}
           <div className="flex-1 overflow-y-auto">
             {hasPaper && sidebarTab === 'preview' && (
@@ -1008,11 +1106,11 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
         </div>
 
         {/* Middle Content Area */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-gray-100">
+        <div ref={paperAreaRef} data-reader-paper-area className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-gray-100">
           {/* Content Area */}
           <div
             className="h-full min-h-0 flex-1 overflow-hidden bg-gray-100"
-            style={{ transform: `translateX(${contentCenterOffset}px)` }}
+            style={activeTab === 'paper' ? undefined : { transform: `translateX(${contentCenterOffset}px)` }}
           >
             {!activePaper ? emptyReaderView : null}
             {activePaper && activeTab === 'blog' && <BlogView paper={activePaper} language={blogLanguage} scale={blogScale} isFirstVisit={isFirstBlogVisit} />}
@@ -1024,7 +1122,14 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
                 selectionMode={readerTool === 'marquee'}
                 highlightTarget={paperHighlightTarget}
                 onClearHighlight={() => setPaperHighlightTarget(null)}
-                onTextSelect={handlePaperTextSelection}
+                onSelectPassage={selectPassage}
+                onPositionPassage={positionPassage}
+                editingNoteId={savedNote?.id}
+                onDismissPassage={dismissPassage}
+                activePassage={selection?.passage ?? null}
+                notes={notes}
+                onPageCount={setTotalPages}
+                onOpenNote={openSavedNote}
                 onConvertSelection={() => onOpenFigureToPPTX?.()}
               />
             )}
@@ -1043,6 +1148,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
 
         {!rightSidebarCollapsed ? (
           <div
+            data-reader-side-panel
             className="relative z-10 -ml-px w-0 flex-shrink-0"
           >
             <div
@@ -1060,15 +1166,23 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
           </div>
         ) : null}
 
-        {/* Right Sidebar - Comments & Notes */}
+        {mobilePanelOpen && <button type="button" className="wp-reader-drawer-backdrop"
+          aria-label={isZh ? '返回原文' : 'Back to paper'} onClick={() => setMobilePanelOpen(false)} />}
+        {/* Reader workspace */}
         <div
+          data-reader-side-panel data-reader-workspace data-mobile-open={mobilePanelOpen || undefined}
+          data-annotation-panel={(!rightSidebarCollapsed && rightSidebarTab === 'chat') || undefined}
           className={`bg-white flex-shrink-0 ${
             !isResizingRightSidebar && rightSidebarCollapsed ? 'hidden' : ''
           } ${isResizingRightSidebar ? '' : 'transition-all duration-300'}`}
           style={{ width: rightSidebarWidth }}
         >
+          <div className="wp-reader-drawer-heading"><strong>Ask AI</strong>
+            <button type="button" onClick={() => setMobilePanelOpen(false)} aria-label={isZh ? '关闭侧栏' : 'Close panel'}><X size={16} /></button>
+          </div>
           {activePaper ? (
             <CommentsPanel
+              key={paperId}
               paperId={paperId}
               paperTitle={activePaper.title}
               paperCategories={activePaper.categories}
@@ -1076,19 +1190,37 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
               comments={paperComments[paperId] ?? []}
               activeCitationId={paperHighlightTarget?.citationId ?? null}
               onSelectSummaryCitation={handleSummaryCitationSelect}
-              selectedExcerpt={selectedExcerpt}
-              onClearSelectedExcerpt={() => setSelectedExcerpt(null)}
+              passageQuestion={passageQuestion?.paperId === paperId ? passageQuestion : null}
+              newChatRevision={newChatRevision}
               onChangeTab={setRightSidebarTab}
               onOpenFigureToPPTX={onOpenFigureToPPTX}
             />
           ) : (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm leading-6 text-gray-500">
-              {isZh ? '上传文件后，这里会显示 AI 问答、笔记、评论和论文信息。' : 'After uploading a file, AI chat, notes, comments, and paper info will appear here.'}
+              {isZh ? '上传文件后，这里会显示 AI 问答、评论和论文信息。' : 'After uploading a file, AI chat, comments, and paper info will appear here.'}
             </div>
           )}
         </div>
       </div>
 
+      {activeTab === 'paper' && readerTool !== 'marquee' && selection && selection.paperId === paperId &&
+        (!selection.savedId || savedNote) && paperAreaRef.current && (
+        <PassageComposer key={selection.showSavedPreview ? selection.savedId : JSON.stringify(selection.passage.segments)}
+          showSavedPreview={selection.showSavedPreview ?? false}
+          passage={selection.passage} savedNote={savedNote} anchor={selection.anchor}
+          bounds={paperAreaRef.current.getBoundingClientRect()} zh={isZh} onAsk={askPassage}
+          onSave={(body, color) => saveAnnotation(color, body)} onHighlight={color => saveAnnotation(color)}
+          onDelete={() => { if (selection.savedId) deleteNote(selection.savedId); }} onDismiss={dismissPassage} />
+      )}
+      {deletedNotes?.paperId === paperId && !noteStorageError && <div className="wp-reader-undo">
+        <span role="status">{isZh ? `已删除 ${deletedNotes.notes.length} 条标注`
+          : `${deletedNotes.notes.length} ${deletedNotes.notes.length === 1 ? 'annotation' : 'annotations'} deleted`}</span>
+        <button type="button" onClick={undoDeletion}>{isZh ? '撤销' : 'Undo'}</button>
+      </div>}
+      {noteStorageError && <div role="alert" className="wp-reader-storage-error">
+        {isZh ? '笔记未能保存，请检查浏览器存储空间后重试。' : 'Could not save the note. Check your browser storage and try again.'}
+        <button onClick={() => setNoteStorageError(false)} aria-label={isZh ? '关闭' : 'Close'}><X size={14} /></button>
+      </div>}
       {showBlogShareModal && activePaper ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 px-4">
           <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">

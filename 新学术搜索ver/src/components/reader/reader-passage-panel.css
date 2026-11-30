@@ -1,0 +1,64 @@
+.wp-passage-thread {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  color: #23282f;
+}
+
+.wp-passage-source {
+  padding: 12px 14px;
+  border: 1px solid #e0e6ef;
+  border-radius: 10px;
+  background: white;
+}
+
+.wp-passage-source > span, .wp-passage-reply > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #59687a;
+}
+
+.wp-passage-source blockquote {
+  display: block;
+  width: 100%;
+  max-height: 9em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: 8px 0 0;
+  border-left: 3px solid #bad6ff;
+  padding: 0 0 0 10px;
+  color: #455367;
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.wp-passage-turn {
+  display: grid;
+  gap: 16px;
+  padding: 4px 0 8px;
+}
+
+.wp-passage-question {
+  justify-self: end;
+  max-width: 90%;
+  border-radius: 12px 12px 3px 12px;
+  background: #eaf2ff;
+  padding: 9px 13px;
+  color: #253853;
+}
+
+.wp-passage-question, .wp-passage-reply p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.wp-passage-reply { padding: 0 2px; }
+.wp-passage-reply > span { margin-bottom: 6px; }
+.wp-passage-reply svg { color: #287bd6; }
