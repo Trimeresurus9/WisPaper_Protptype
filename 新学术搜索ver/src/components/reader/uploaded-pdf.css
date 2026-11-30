@@ -1,0 +1,21 @@
+.wp-uploaded-pages { min-height: 100%; box-sizing: border-box; padding: 16px 12px; }
+.wp-uploaded-sheet { position: relative; margin: 0 auto 12px; background: white; box-shadow: 0 1px 5px #202c3d30; }
+.wp-uploaded-paint, .wp-uploaded-paint canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wp-uploaded-loading { padding: 28px; text-align: center; color: #667282; }
+.wp-uploaded-fallback { display: block; width: 100%; height: calc(100dvh - 110px); border: 0; }
+/* The geometry variables are written by PDF.js's TextLayer. */
+.wp-uploaded-text {
+  position: absolute; inset: 0; overflow: clip; text-align: initial; line-height: 1; letter-spacing: normal; word-spacing: normal;
+  transform-origin: 0 0; -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none;
+  --min-font-size: 1; --scale-round-x: 1px; --scale-round-y: 1px;
+}
+.wp-uploaded-text [role='presentation'] {
+  position: absolute; white-space: pre; color: transparent; cursor: text; transform-origin: 0 0;
+  -webkit-user-select: text; user-select: text;
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+.wp-uploaded-text ::selection { color: transparent; background-color: #3995f55c; }
+.wp-uploaded-text[data-main-rotation='90'] { transform: rotate(90deg) translateY(-100%); }
+.wp-uploaded-text[data-main-rotation='180'] { transform: rotate(180deg) translate(-100%, -100%); }
+.wp-uploaded-text[data-main-rotation='270'] { transform: rotate(270deg) translateX(-100%); }

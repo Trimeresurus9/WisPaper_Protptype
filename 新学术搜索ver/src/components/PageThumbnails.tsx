@@ -47,7 +47,7 @@ export function PageThumbnails({ currentPage, totalPages, onPageClick }: PageThu
             </div>
 
             {/* Hover overlay */}
-            <div className="absolute inset-0 bg-blue-600 bg-opacity-0 group-hover:bg-opacity-5 transition-opacity pointer-events-none"></div>
+            <div className="absolute inset-0 bg-transparent group-hover:bg-blue-600/5 transition-opacity pointer-events-none"></div>
           </button>
         ))}
       </div>
