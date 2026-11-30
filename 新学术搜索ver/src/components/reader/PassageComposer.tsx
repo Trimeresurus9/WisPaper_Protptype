@@ -9,7 +9,7 @@ import './passage-composer.css';
 interface Props {
   passage: Passage;
   savedNote?: ReaderNote;
-  showSavedPreview: boolean;
+  savedView?: 'preview' | 'edit';
   anchor: DOMRect;
   bounds: DOMRect;
   zh: boolean;
@@ -46,9 +46,9 @@ async function copyPassage(text: string) {
   }
 }
 
-export function PassageComposer({ passage, savedNote, showSavedPreview, anchor, bounds, zh, onAsk, onSave, onHighlight, onDelete, onDismiss }: Props) {
+export function PassageComposer({ passage, savedNote, savedView, anchor, bounds, zh, onAsk, onSave, onHighlight, onDelete, onDismiss }: Props) {
   const [mode, setMode] = useState<'ask' | 'note'>(savedNote ? 'note' : 'ask');
-  const [editing, setEditing] = useState(!showSavedPreview);
+  const [editing, setEditing] = useState(savedView !== 'preview');
   const [question, setQuestion] = useState('');
   const [note, setNote] = useState(savedNote?.body ?? '');
   const [color, setColor] = useState<NoteColor>(savedNote?.color ?? 'blue');
@@ -65,13 +65,13 @@ export function PassageComposer({ passage, savedNote, showSavedPreview, anchor, 
   const isAsk = mode === 'ask';
   const preview = !isAsk && !editing && !!savedNote;
   const value = isAsk ? question : note;
-  const focusInput = useRef(false);
+  const focusInput = useRef(savedView === 'edit');
   useLayoutEffect(() => {
     const origin = document.activeElement;
-    if (!showSavedPreview || !(origin instanceof HTMLElement) || !origin.matches('.wp-passage-mark-focus')) return;
+    if (!savedView || !(origin instanceof HTMLElement) || !origin.matches('.wp-passage-mark-focus')) return;
     keyboardAnchor.current = origin;
-    box.current?.querySelector<HTMLElement>('.wp-passage-saved > :first-child')?.focus({ preventScroll: true });
-  }, [showSavedPreview]);
+    if (savedView === 'preview') box.current?.querySelector<HTMLElement>('.wp-passage-saved > :first-child')?.focus({ preventScroll: true });
+  }, [savedView]);
   useLayoutEffect(() => {
     const field = input.current;
     if (!field) return;

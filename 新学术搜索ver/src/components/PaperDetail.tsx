@@ -25,7 +25,7 @@ interface PaperDetailProps {
 type TabType = 'blog' | 'paper' | 'translation';
 type SidebarTab = 'preview' | 'structure';
 type RightSidebarTab = 'home' | 'info' | 'chat' | 'history' | 'comments';
-type PassageSelection = { paperId: string; passage: Passage; anchor: DOMRect; savedId?: string; showSavedPreview?: boolean };
+type PassageSelection = { paperId: string; passage: Passage; anchor: DOMRect; savedId?: string; savedView?: 'preview' | 'edit' };
 type DeletedNotes = { paperId: string; notes: ReaderNote[]; expiresAt: number };
 type ReaderTool = 'single-page' | 'double-page' | 'flip' | 'click' | 'grab' | 'marquee' | 'pen' | 'eraser';
 type PaperHighlightTarget = {
@@ -271,8 +271,8 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
     setSelection(current => current?.passage === passage ? { ...current, anchor } : current);
   }, []);
 
-  const openSavedNote = (note: ReaderNote, anchor: DOMRect) => {
-    setSelection({ paperId, passage: note.passage, anchor, savedId: note.id, showSavedPreview: true });
+  const openSavedNote = (note: ReaderNote, anchor: DOMRect, savedView: 'preview' | 'edit' = 'preview') => {
+    setSelection({ paperId, passage: note.passage, anchor, savedId: note.id, savedView });
   };
 
   const openChat = () => {
@@ -358,7 +358,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
   useEffect(() => {
     if (!hasSelection) return;
     const outside = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || event.target.closest('[data-passage-composer]')) return;
+      if (!(event.target instanceof Element) || event.target.closest('[data-passage-composer], .wp-passage-note-dot')) return;
       setSelection(null);
     };
     const escape = (event: KeyboardEvent) => {
@@ -1125,6 +1125,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
                 onSelectPassage={selectPassage}
                 onPositionPassage={positionPassage}
                 editingNoteId={savedNote?.id}
+                anchorAtEnd={selection?.savedView === 'edit'}
                 onDismissPassage={dismissPassage}
                 activePassage={selection?.passage ?? null}
                 notes={notes}
@@ -1205,8 +1206,8 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
 
       {activeTab === 'paper' && readerTool !== 'marquee' && selection && selection.paperId === paperId &&
         (!selection.savedId || savedNote) && paperAreaRef.current && (
-        <PassageComposer key={selection.showSavedPreview ? selection.savedId : JSON.stringify(selection.passage.segments)}
-          showSavedPreview={selection.showSavedPreview ?? false}
+        <PassageComposer key={selection.savedView ? selection.savedId + ':' + selection.savedView : JSON.stringify(selection.passage.segments)}
+          savedView={selection.savedView}
           passage={selection.passage} savedNote={savedNote} anchor={selection.anchor}
           bounds={paperAreaRef.current.getBoundingClientRect()} zh={isZh} onAsk={askPassage}
           onSave={(body, color) => saveAnnotation(color, body)} onHighlight={color => saveAnnotation(color)}

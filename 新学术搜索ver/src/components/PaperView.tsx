@@ -22,7 +22,8 @@ interface PaperViewProps {
   onSelectPassage?: (passage: Passage, rect: DOMRect) => void;
   onPositionPassage?: (passage: Passage, rect: DOMRect) => void;
   onDismissPassage?: () => void;
-  onOpenNote?: (note: ReaderNote, rect: DOMRect) => void;
+  onOpenNote?: (note: ReaderNote, rect: DOMRect, intent?: 'edit') => void;
+  anchorAtEnd?: boolean;
   editingNoteId?: string;
   activePassage?: Passage | null;
   notes?: ReaderNote[];
@@ -46,6 +47,7 @@ export function PaperView({
   editingNoteId,
   onDismissPassage,
   onOpenNote,
+  anchorAtEnd,
   activePassage = null,
   notes = noNotes,
   onPageCount,
@@ -257,7 +259,7 @@ export function PaperView({
           : <SamplePaperPages pages={samplePages} scale={pdfScale} citation={highlightTarget?.elementId} />}
       </div>
       <PassageHighlights root={containerRef} content={contentRef} notes={notes} activePassage={activePassage}
-        onOpenNote={onOpenNote}
+        onOpenNote={selectionMode ? undefined : onOpenNote} anchorAtEnd={anchorAtEnd}
         editingNoteId={editingNoteId} scale={pdfScale} onPosition={onPositionPassage} onDismiss={onDismissPassage} />
       {selectionLayer}
     </div>
