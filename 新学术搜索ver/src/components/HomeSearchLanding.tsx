@@ -1,3 +1,4 @@
+import { marketingFeatureHref } from './feature-seo/routes';
 import React from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -1443,10 +1444,10 @@ export function HomeSearchLanding({
                   <Bot className="h-4 w-4 text-slate-500" />
                   <span className="mode-chip">Agent</span>
                 </button>
-                <button type="button" onClick={() => onNavigateToMarketingPage('idea-discovery')} className="mode-shell">
+                <a href={marketingFeatureHref('idea-discovery', language)} className="mode-shell">
                   <Sparkles className="h-4 w-4 text-slate-500" />
                   <span className="mode-chip">{isZh ? '灵感发现' : 'Idea Discovery'}</span>
-                </button>
+                </a>
                 <button type="button" onClick={onOpenFigureToPPTX} className="mode-shell">
                   <Presentation className="h-4 w-4 text-slate-500" />
                   <span className="mode-chip">PDF {isZh ? '转' : 'to'} PPT</span>
@@ -1745,14 +1746,10 @@ export function HomeSearchLanding({
             <h2 className="section-title">
               {isZh ? '从一次搜索，发展成系统性的文献综述' : 'Turn one search into a structured literature review'}
             </h2>
-            <button
-              type="button"
-              onClick={() => onNavigateToMarketingPage('ai-survey')}
-              className="primary-action mt-6"
-            >
-              <span>{isZh ? '进入AI Survey' : 'Go to AI Survey'}</span>
+            <a href={marketingFeatureHref('literature-review', language)} className="primary-action mt-6">
+              <span>{isZh ? '查看文献综述案例' : 'Explore a literature review'}</span>
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </a>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">

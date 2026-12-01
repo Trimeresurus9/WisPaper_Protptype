@@ -1,0 +1,97 @@
+import React, { useEffect, useState, type ReactNode } from 'react';
+import { ArrowUpRight, Check, ChevronDown, Globe2 } from 'lucide-react';
+import { Button } from '../coss-ui/button';
+import { Separator } from '../coss-ui/separator';
+import { featureLabels, featureOrigins, type FeatureRoute } from './routes';
+import type { Feature } from './content';
+import { useFeatureScope } from './FeatureSpecimenScope';
+
+const navigation: Feature[] = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
+
+// Resolve public-page relative URLs inside the component gallery without using window during SSR.
+export function resolveFeatureHref(href: string, basePath?: string) {
+  if (!basePath) return href;
+  const base = new URL(basePath, 'https://feature-preview.invalid');
+  const url = new URL(href, base);
+  return url.origin === base.origin ? url.pathname + url.search + url.hash : url.href;
+}
+
+export function FeaturePageFrame({ page, children }: { page: FeatureRoute; children: ReactNode }) {
+  const { feature, brand, locale } = page;
+  const { preview, basePath } = useFeatureScope();
+  const zh = locale === 'zh';
+  const [home, setHome] = useState('./home');
+
+  useEffect(() => {
+    const publicSite = /^(www\.)?wispaper\.ai$/i.test(window.location.hostname);
+    setHome(brand === 'wispaper' && !publicSite ? '/landing?lang=' + locale : './home');
+  }, [brand, locale]);
+
+  const link = (href: string) => resolveFeatureHref(href, preview ? basePath : undefined);
+  const homeHref = preview ? link('./home') : home;
+  const brandLink = <a href={homeHref} className="fs-brand">
+    <img src={'/feature-seo/' + brand + '.webp'} alt=""/>
+    <span>{brand === 'wispaper' ? 'WisPaper' : '切问学术'}</span>
+  </a>;
+  const toolsNav = <nav className="fs-nav" aria-label={zh ? '科研功能' : 'Research tools'}>
+    {navigation.map(item => <a key={item} href={link('./' + item)} aria-current={item === feature ? 'page' : undefined}>
+      {featureLabels[item][locale]}
+    </a>)}
+  </nav>;
+
+  return <div className={'fs-page fs-' + feature} lang={zh ? 'zh-CN' : 'en'}>
+    <header className="fs-header"><div className="fs-header-inner">
+      {brandLink}
+      <div className="fs-desktop-nav">{toolsNav}</div>
+      <details className="fs-mobile-nav" onKeyDown={event => {
+        if (event.key === 'Escape' && event.currentTarget.open) {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector('summary')?.focus();
+        }
+      }} onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}>
+        <summary>{zh ? '科研工具' : 'Tools'}<ChevronDown size={13} aria-hidden="true"/></summary>
+        {toolsNav}
+      </details>
+      <div className="fs-header-actions">
+        {brand === 'wispaper' && <Button variant="ghost" size="sm" className="fs-language"
+          render={<a href={link('../' + (zh ? 'en' : 'zh') + '/' + feature)} hrefLang={zh ? 'en' : 'zh-CN'}/>}>
+          <Globe2 size={15} aria-hidden="true"/>{zh ? 'English' : '中文'}
+        </Button>}
+        <a className="fs-signin" href="/app/home">{zh ? '登录' : 'Sign in'}</a>
+        <a className="fs-start" href="/app/home">{zh ? '免费开始' : 'Start free'}</a>
+      </div>
+    </div></header>
+    {preview ? <div>{children}</div> : <main>{children}</main>}
+    <footer className="fs-footer"><div>
+      {brandLink}
+      <Separator orientation="vertical" className="fs-footer-divider" aria-hidden="true"/>
+      <nav className="fs-footer-features" aria-label={zh ? '全部科研功能' : 'All research tools'}>
+        {navigation.map(item => <a key={item} href={link('./' + item)}>{featureLabels[item][locale]}</a>)}
+      </nav>
+      <span className="fs-footer-end">
+        <a href={homeHref}>{zh ? '官网首页' : 'Home'}<ArrowUpRight size={13} aria-hidden="true"/></a>
+        <a href={featureOrigins[brand] + '/privacy-policy'}>{zh ? '隐私政策' : 'Privacy policy'}</a>
+      </span>
+    </div></footer>
+  </div>;
+}
+
+type HeroProps = { title: string; form: ReactNode; eyebrow?: string; subtitle?: string; trust?: string[] };
+
+export function FeatureHero({ title, form, eyebrow, subtitle, trust }: HeroProps) {
+  const { id, preview } = useFeatureScope();
+  const Heading = preview ? 'h3' : 'h1';
+  return <section className="fs-hero" data-specimen={preview || undefined} aria-labelledby={id('fs-page-title')}>
+    <div className="fs-hero-glow" aria-hidden="true"/>
+    <div className="fs-hero-inner">
+      {eyebrow && <span className="fs-eyebrow">{eyebrow}</span>}
+      <Heading id={id('fs-page-title')} className="fs-title">{title}</Heading>
+      {subtitle && <p className="fs-subtitle">{subtitle}</p>}
+      {form}
+      {!!trust?.length && <ul className="fs-trust">{trust.map(item =>
+        <li key={item}><Check size={14} strokeWidth={2.4} aria-hidden="true"/>{item}</li>)}</ul>}
+    </div>
+  </section>;
+}
