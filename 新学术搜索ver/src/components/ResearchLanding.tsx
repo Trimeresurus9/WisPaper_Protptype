@@ -10,6 +10,9 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
+import { featureLabels, featureSlugs, marketingFeatureHref } from './feature-seo/routes';
+import { marketingSourceHref } from './feature-seo/sourceRoutes';
 import appLogo from '../assets/3ce02a66a6df7d8cd1f86de17846e94de4e9df61.png';
 import workspacePreview from '../../docs/screenshots/qa/search-shortcut-final.png';
 
@@ -100,11 +103,26 @@ export function ResearchLanding({
           <span className="text-[17px] font-semibold">WisPaper</span>
         </button>
 
-        <nav className="hidden items-center gap-9 text-sm text-[#2e3744] md:flex">
-          <button type="button" onClick={onSearch}>Search</button>
-          <button type="button" onClick={onOpenAgent}>Feature</button>
-          <button type="button" onClick={() => document.getElementById('home-faq')?.scrollIntoView({ behavior: 'smooth' })}>Resources</button>
-          <button type="button" onClick={onOpenPricing}>Pricing</button>
+        <nav className="flex items-center gap-2 text-sm text-[#2e3744] md:gap-9" aria-label={isZh ? '官网导航' : 'Site navigation'}>
+          <button className="hidden md:block" type="button" onClick={onSearch}>Search</button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="inline-flex items-center gap-1 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2">
+                {isZh ? '功能' : 'Features'}<ChevronDown className="h-3.5 w-3.5" aria-hidden="true"/>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="center" sideOffset={8} className="min-w-44 rounded-xl bg-white p-1.5 shadow-lg">
+              {featureSlugs.map(feature => (
+                <DropdownMenuItem key={feature} asChild className="cursor-pointer">
+                  <a href={marketingFeatureHref(feature,language)}>{featureLabels[feature][language]}</a>
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator/>
+              <DropdownMenuItem onSelect={onOpenAgent} className="cursor-pointer">{isZh ? '打开科研 Agent' : 'Open Research Agent'}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <a className="hidden md:block" href="#research-resources">Resources</a>
+          <button className="hidden md:block" type="button" onClick={onOpenPricing}>Pricing</button>
         </nav>
 
         <div className="flex items-center gap-2.5 text-sm">
@@ -248,7 +266,7 @@ export function ResearchLanding({
         </section>
       </main>
 
-      <footer className="bg-[#222831] px-6 py-16 text-white/72">
+      <footer id="research-resources" className="bg-[#222831] px-6 py-16 text-white/72">
         <div className="mx-auto grid max-w-[1120px] gap-10 md:grid-cols-[1.2fr_2fr]">
           <div>
             <div className="flex items-center gap-2.5 text-white"><img src={appLogo} alt="" className="h-9 w-9 rounded-[10px]" /><span className="font-semibold">WisPaper</span></div>
@@ -261,7 +279,25 @@ export function ResearchLanding({
               ['Pricing', ['Pricing']],
               ['Desktop App', ['Windows', 'macOS Apple Silicon', 'macOS Intel']],
             ].map(([title, links]) => (
-              <div key={title as string}><p className="text-sm font-medium text-white">{title as string}</p><div className="mt-4 space-y-3 text-xs text-white/48">{(links as string[]).map((link) => <p key={link}>{link}</p>)}</div></div>
+              <div key={title as string}>
+                <p className="text-sm font-medium text-white">{title as string}</p>
+                <div className="mt-4 space-y-3 text-xs text-white/48">
+                  {title === 'Features' && featureSlugs.map(feature => (
+                    <a key={feature} className="block hover:text-white" href={marketingFeatureHref(feature, language)}>
+                      {featureLabels[feature][language]}
+                    </a>
+                  ))}
+                  {(links as string[]).map(link => {
+                    if (link === 'Scholar Search') return <a key={link} className="block hover:text-white" href={marketingSourceHref('search',language)}>{isZh ? '学术搜索' : link}</a>;
+                    if (link === 'Surveys') return <a key={link} className="block hover:text-white" href={marketingSourceHref('survey',language)}>{isZh ? '综述案例' : 'Survey examples'}</a>;
+                    return <p key={link}>{link}</p>;
+                  })}
+                  {title === 'Resources' && <>
+                    <a className="block hover:text-white" href={marketingSourceHref('guide',language)}>{isZh ? '选题教程' : 'Research topic guide'}</a>
+                    <a className="block hover:text-white" href="/qiewen/zh/home">切问学术</a>
+                  </>}
+                </div>
+              </div>
             ))}
           </div>
         </div>

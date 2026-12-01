@@ -3,9 +3,10 @@
   import react from '@vitejs/plugin-react';
   import tailwindcss from '@tailwindcss/vite';
   import path from 'path';
+  import { featurePages } from './scripts/feature-pages';
 
   export default defineConfig({
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), featurePages()],
     resolve: {
       dedupe: ['react', 'react-dom'],
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
@@ -55,11 +56,19 @@
     },
     build: {
       target: 'esnext',
-      rollupOptions: { input: { app: 'index.html', htmlPreview: 'html-preview.html' } },
+      rollupOptions: {
+        input: {
+          app: 'index.html',
+          htmlPreview: 'html-preview.html',
+          featurePage: 'src/components/feature-seo/feature-client.tsx',
+          featureComponents: 'feature-components.html',
+        },
+      },
       outDir: 'build',
     },
     server: {
       host: '127.0.0.1',
+      allowedHosts: ['www.wispaper.ai', 'wispaper.ai', 'qiewenpaper.com', 'www.qiewenpaper.com'],
       port: 3000,
       strictPort: true,
       open: false,

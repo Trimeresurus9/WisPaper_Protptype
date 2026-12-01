@@ -1,6 +1,7 @@
 import { AgentSettingsLauncher } from "./agent-memory/AgentMemorySettings";
 import React, { useEffect, useState } from "react";
 import { htmlExamplePrompt } from "./browser-use/html/artifact";
+import { agentCreditState } from "../utils/mockCredits";
 import { BrowserResearch } from "./browser-use/BrowserResearch";
 import {
   ArrowUp,
@@ -1164,7 +1165,7 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
   const [canvasContextCount, setCanvasContextCount] = useState(0);
   const taskCompleted = planAccepted && todos.every((todo) => todo.status === "done" || todo.status === "skipped");
   const taskNeedsAttention = planAccepted && todos.some((todo) => todo.status === "waiting" || todo.status === "blocked" || todo.status === "failed");
-  const creditState = userCredits <= 0 ? "empty" : userCredits < 10000 ? "low" : "ok";
+  const creditState = agentCreditState(userCredits);
   const projectContext = launchContext.projectId || launchContext.projectTitle
     ? { id: launchContext.projectId, title: launchContext.projectTitle || "当前研究项目" }
     : undefined;

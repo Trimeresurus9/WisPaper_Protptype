@@ -24,6 +24,9 @@ import { ResearchCanvas } from "./components/ResearchCanvas";
 import { InstitutionManagement } from "./components/InstitutionManagement";
 import { FigureToPPTX } from "./components/FigureToPPTX";
 import { ImageToPPTX } from "./components/ImageToPPTX";
+import { FeatureAgentLaunch } from "./components/feature-seo/FeatureAgentLaunch";
+import { observeSiteEntry } from "./components/feature-seo/featureTaskState";
+import { isQiewenHost } from "./components/feature-seo/routes";
 import { useMockCredits } from "./utils/mockCredits";
 import { ExcelToFigure } from "./components/ExcelToFigure";
 import { ToolsPage } from "./components/ToolsPage";
@@ -179,7 +182,9 @@ export default function App() {
     try { sessionStorage.setItem(HOME_SESSION_KEY, JSON.stringify(session)); } catch {}
     setHomeSignedIn(true);
   };
-  const { credits: mockUserCredits, setCredits: setMockUserCredits, isDownloadPaid, payForDownload } = useMockCredits();
+  const { credits: mockUserCredits, ready: creditsReady, setCredits: setMockUserCredits, isDownloadPaid, payForDownload } = useMockCredits();
+  const featureTaskId = viewMode === 'academic-agent' && window.location.pathname === '/app/agent'
+    ? new URLSearchParams(window.location.search).get('featureTask') : null;
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [showNotificationDrawer, setShowNotificationDrawer] = useState(false);
   const [readerInitialFile, setReaderInitialFile] = useState<File | null>(null);
@@ -187,6 +192,9 @@ export default function App() {
   const [shortcutResults, setShortcutResults] = useState<Paper[] | null>(null);
 
   React.useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has('featureTask')) {
+      observeSiteEntry(isQiewenHost(window.location.hostname) || window.location.pathname.startsWith('/qiewen/') ? 'qiewen' : 'wispaper');
+    }
     if (window.location.pathname === '/app/search' || window.location.pathname === '/app/ai-feeds' || window.location.pathname === '/app/explore') {
       const mockRoleParam = new URLSearchParams(window.location.search).get('mockRole');
       const roleQuery = mockRoleParam ? `?${new URLSearchParams({mockRole: mockRoleParam})}` : '';
@@ -215,6 +223,7 @@ export default function App() {
     const nextPath = viewRoutes[viewMode] ?? '/';
     const isProjectDetail = viewMode === 'research-projects' && /^\/app\/projects\/\d+$/.test(window.location.pathname);
     const query = new URLSearchParams(window.location.search);
+    if (!featureTaskId) query.delete('featureTask');
     if (paperRoute && selectedPaper) query.set('paper', selectedPaper.id);
     else query.delete('paper');
     const nextUrl = nextPath + (query.size ? `?${query}` : '');
@@ -225,7 +234,7 @@ export default function App() {
     } else if (!isProjectDetail && JSON.stringify(window.history.state?.unifiedHomeTask) !== JSON.stringify(unifiedHomeTask)) {
       window.history.replaceState({ ...window.history.state, ...nextState, unifiedHomeTask }, '', nextUrl);
     }
-  }, [viewMode, selectedPaper?.id, homeAgentLaunch, initialAgentPrompt]);
+  }, [viewMode, selectedPaper?.id, homeAgentLaunch, initialAgentPrompt, featureTaskId]);
 
   React.useEffect(() => {
     if (selectedPaper) {
@@ -635,7 +644,9 @@ export default function App() {
           ) : viewMode === "idea-discovery" ? (
             <IdeaDiscovery />
           ) : viewMode === "academic-agent" ? (
-            isGuestAgent ? <BrowserResearch key={`guest-${agentKey}`} initialTask={initialAgentPrompt} initialSkill={homeAgentLaunch?.skill} guestLogin={{ onComplete: finishGuestLogin, onEdit: () => setViewMode("workspace-home") }} onBack={() => setViewMode("workspace-home")} onNavigate={handleWorkspaceNavigate}/> : <AcademicAgent
+            featureTaskId ? <FeatureAgentLaunch key={featureTaskId} id={featureTaskId} credits={mockUserCredits} creditsReady={creditsReady}
+              onActive={setAgentTaskActive} onRecharge={() => openRecharge()} onUpgrade={() => openPricing()} onNavigate={handleWorkspaceNavigate} />
+            : isGuestAgent ? <BrowserResearch key={`guest-${agentKey}`} initialTask={initialAgentPrompt} initialSkill={homeAgentLaunch?.skill} guestLogin={{ onComplete: finishGuestLogin, onEdit: () => setViewMode("workspace-home") }} onBack={() => setViewMode("workspace-home")} onNavigate={handleWorkspaceNavigate}/> : <AcademicAgent
               key={agentKey}
               initialPrompt={initialAgentPrompt}
               initialSkill={homeAgentLaunch?.prompt === initialAgentPrompt ? homeAgentLaunch.skill : undefined}

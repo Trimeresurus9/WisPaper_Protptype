@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 export const IMAGE_PPTX_DOWNLOAD_COST = 10_000;
+export const agentCreditState = (credits: number) => credits <= 0 ? 'empty' : credits < 10000 ? 'low' : 'ok';
 
 interface Wallet {
   credits: number;
@@ -53,6 +54,7 @@ class InsufficientCredits extends Error {}
 
 export function useMockCredits() {
   const [wallet, setWallet] = useState(initialWallet);
+  const [ready, setReady] = useState(false);
   const channel = useRef<BroadcastChannel | null>(null);
 
   function receive(next: Wallet) {
@@ -62,7 +64,7 @@ export function useMockCredits() {
   useEffect(() => {
     let active = true;
     const refresh = () => {
-      void accessWallet().then(next => { if (active) receive(next); }).catch(() => {});
+      void accessWallet().then(next => { if (active) receive(next); }).catch(() => {}).finally(() => { if (active) setReady(true); });
     };
     const updates = typeof BroadcastChannel === 'function' ? new BroadcastChannel(databaseName) : null;
     if (updates) updates.onmessage = refresh;
@@ -109,5 +111,5 @@ export function useMockCredits() {
     }
   }
 
-  return { credits: wallet.credits, setCredits, isDownloadPaid: (id: string) => wallet.paidDownloadIds.includes(id), payForDownload };
+  return { credits: wallet.credits, ready, setCredits, isDownloadPaid: (id: string) => wallet.paidDownloadIds.includes(id), payForDownload };
 }

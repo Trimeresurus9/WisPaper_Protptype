@@ -2,5 +2,48 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "buildCommand": "npm run build",
-  "outputDirectory": "build"
+  "outputDirectory": "build",
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/zh/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal)",
+      "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/feature-pages/qiewen/zh/:feature.html"
+    },
+    {
+      "source": "/:locale(en|zh)/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal)",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/feature-pages/wispaper/:locale/:feature.html"
+    },
+    {
+      "source": "/qiewen/zh/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal)",
+      "destination": "/feature-pages/qiewen/zh/:feature.html"
+    },
+    {
+      "source": "/:name(robots\\.txt|sitemap\\.xml|sitemap-features\\.xml)",
+      "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/feature-pages/qiewen/:name"
+    },
+    {
+      "source": "/:name(robots\\.txt|sitemap\\.xml|sitemap-features\\.xml)",
+      "destination": "/feature-pages/wispaper/:name"
+    },
+    {
+      "source": "/qiewen/:name(robots\\.txt|sitemap\\.xml|sitemap-features\\.xml)",
+      "destination": "/feature-pages/qiewen/:name"
+    },
+    {
+      "source": "/:locale(en|zh)/:source(home|scholar-search|survey|learn/research-topic-ideas)",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?(?:wispaper\\.ai|qiewenpaper\\.com)" }],
+      "destination": "/source-pages/wispaper/:locale/:source.html"
+    },
+    {
+      "source": "/qiewen/zh/:source(home|scholar-search|survey|learn/research-topic-ideas)",
+      "destination": "/source-pages/qiewen/zh/:source.html"
+    },
+    { "source": "/mock/:path*", "destination": "/index.html" },
+    { "source": "/scholar-search", "destination": "/index.html" },
+    { "source": "/app/:path*", "destination": "/index.html" },
+    { "source": "/landing", "destination": "/index.html" }
+  ]
 }

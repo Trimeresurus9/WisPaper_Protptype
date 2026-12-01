@@ -8,6 +8,7 @@ import "./browser-research.css";
 import { HtmlResult } from "./html/HtmlPreview";
 import { htmlExamplePrompt, makeHtmlArtifact, type HtmlArtifact } from "./html/artifact";
 import { AgentLoginCard } from "../AgentLoginCard";
+import { markFeatureTaskStarted, type LocalFeatureTask } from "../feature-seo/featureTaskState";
 import { AgentResponse, type ResponseStatus } from "./AgentResponse";
 import "./agent-workspace.css";
 import { AgentTaskNavigation, CommonFunctions, AuxiliaryWorkbench, workbenchTools, WorkbenchView, type WorkbenchDocument } from "./AgentWorkbench";
@@ -30,7 +31,7 @@ const phaseLabels: Record<Phase, string> = {ready:"等待开始", running:"正�
 const defaultPrompt = "读取这篇论文，整理论文信息、PDF 和官方代码，保存前让我确认。";
 const storageKey = "wispaper-browser-research-demo-materials";
 
-type ChatMessage = {role: "user" | "agent"; text: string; status?: ResponseStatus; file?: HtmlArtifact};
+type ChatMessage = {role: "user" | "agent"; text: string; status?: ResponseStatus; file?: HtmlArtifact; attachment?: File};
 
 function agentReply(task: string, skill?: string): ChatMessage {
   const file = makeHtmlArtifact(task, skill);
@@ -40,7 +41,7 @@ function agentReply(task: string, skill?: string): ChatMessage {
 type CreditState = "ok" | "low" | "empty";
 type CaseExperience = { item: AgentCase; step: number; view: 'result' | 'process'; onView: (view: 'result' | 'process') => void; onStep: (step: number) => void; onStartOwn: () => void };
 
-export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵感发现", projectContext, userCredits = 50000, creditState = "ok", onRecharge, onUpgrade, onNavigate, caseExperience, guestLogin}: {onBack: () => void; initialTask?: string; initialSkill?: string; projectContext?: {id: string; title: string}; userCredits?: number; creditState?: CreditState; onRecharge?: () => void; onUpgrade?: () => void; onNavigate?: (view: string) => void; caseExperience?: CaseExperience; guestLogin?: { onComplete: () => void; onEdit: () => void }}) {
+export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵感发现", projectContext, userCredits = 50000, creditState = "ok", onRecharge, onUpgrade, onNavigate, caseExperience, guestLogin, featureTask}: {onBack: () => void; initialTask?: string; initialSkill?: string; projectContext?: {id: string; title: string}; userCredits?: number; creditState?: CreditState; onRecharge?: () => void; onUpgrade?: () => void; onNavigate?: (view: string) => void; caseExperience?: CaseExperience; guestLogin?: { onComplete: () => void; onEdit: () => void }; featureTask?: LocalFeatureTask}) {
   const guestMode = !!guestLogin;
   // The task and preview share one simulated browser session. Inspecting a tab
   // does not redirect that session unless the user has taken control.
@@ -57,10 +58,30 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   const [tabsCreated, setTabsCreated] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
     if (!initialTask) return [];
-    const user: ChatMessage = { role: "user", text: initialTask };
+    const user: ChatMessage = { role: "user", text: initialTask, attachment: featureTask?.file ?? undefined };
     if (guestMode || creditState === "empty") return [user];
+    if (featureTask) return [user, { role: "agent", text: initialTask, status: "running" }];
     return [user, caseExperience ? { role: "agent", text: initialTask, status: "done" } : agentReply(initialTask, initialSkill)];
   });
+  const attachment = chatMessages[0]?.attachment;
+  const [attachmentUrl, setAttachmentUrl] = useState('');
+  useEffect(() => {
+    if (!attachment) return;
+    const url = URL.createObjectURL(attachment);
+    setAttachmentUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [attachment]);
+  const hasAgentReply = chatMessages.some(message => message.role === "agent");
+  useEffect(() => {
+    if (!featureTask || creditState === "empty" || hasAgentReply) return;
+    setChatMessages(messages => messages.some(message => message.role === "agent") ? messages
+      : [...messages, { role: "agent", text: initialTask, status: "running" }]);
+  }, [featureTask, creditState, hasAgentReply, initialTask]);
+  useEffect(() => {
+    if (featureTask && hasAgentReply) void markFeatureTaskStarted(featureTask).catch(() => {});
+  }, [featureTask, hasAgentReply]);
+  const brand = featureTask?.brand === "qiewen" ? "切问" : "WisPaper";
+  const taskText = (zh: string, en: string) => featureTask?.locale === "en" ? en : zh;
   const [workbench, setWorkbench] = useState<WorkbenchView>(chatMessages[1]?.file ? "files" : "common");
   const [activeDocument, setActiveDocument] = useState<string | undefined>(chatMessages[1]?.file ? "html-1" : undefined);
   const htmlFiles = chatMessages.flatMap((message, i) => message.file ? [{ id: `html-${i}`, file: message.file }] : []);
@@ -132,7 +153,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   const page = pages.find(p => p.id === displayedPage)!;
   const taskPage = pages.find(p => p.id === activePage)!;
   const completedSteps = phase === "done" ? 3 : step;
-  const askStatus = creditState === "empty" ? "等待补充积分" : responseRunning ? "正在生成" : responsePending ? "已暂停" : submitted ? phaseLabels[phase] : chatMessages.length ? "已完成" : "等待开始";
+  const askStatus = creditState === "empty" ? taskText("等待补充积分", "Awaiting credits") : responseRunning ? taskText("正在生成", "Running") : responsePending ? taskText("已暂停", "Paused") : submitted ? phaseLabels[phase] : chatMessages.length ? taskText("已完成", "Complete") : taskText("等待开始", "Ready");
   // Cases open the completed artifact in the native file viewer; the process is optional.
   const caseItem = caseExperience?.item;
   const caseStep = caseExperience?.step;
@@ -299,7 +320,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     <AgentTaskNavigation onBack={onBack} onNavigate={onNavigate} guest={!!caseItem || guestMode}/><div className={`br-workspace aw-workspace ${workbench === "browser" ? "aw-tracking-browser" : ""} ${panelOpen ? "" : "aw-panel-closed"}`}>
 
     <div className="br-columns">
-      <header className="aw-chat-header"><h1 title={title}>{title}</h1><div className="aw-header-actions"><span className={`br-status br-status-${phase}`} role="status"><i/>{guestMode ? "等待登录" : creditState === "empty" ? "等待补充积分" : responseRunning ? "正在生成" : responsePending ? "已暂停" : submitted ? phaseLabels[phase] : chatMessages.length ? "已完成" : "等待开始"}</span><TaskCreditsPopover note={guestMode ? "登录前不会执行任务或消耗 Credits。" : caseItem ? "本案例仅展示已完成记录，不产生任务执行或云主机保留消耗。" : undefined} executionCredits={caseItem || guestMode ? 0 : 1250} retentionCredits={caseItem || guestMode ? 0 : retentionCredits} onPreviewRetention={!caseItem && !guestMode && sandboxDemo ? setRetentionCredits : undefined}/><i className="aw-divider"/><button aria-label="复制任务链接" onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setNotice("原型页面链接已复制"),()=>setNotice("请复制地址栏中的原型链接"));}}><Share2 size={18}/></button>{!caseItem && !guestMode && <EnvironmentPopover environment={sandbox.environment} onRetention={sandbox.setRetention} demoEnabled={sandboxDemo} onDemo={changeDemo}/>}<button aria-label="新建研究任务" onClick={onBack}><MoreHorizontal size={19}/></button>{!panelOpen && <button aria-label="展开工作台" onClick={()=>setPanelOpen(true)}><PanelRight size={18}/></button>}</div></header>
+      <header className="aw-chat-header"><h1 title={title}>{title}</h1><div className="aw-header-actions"><span className={`br-status br-status-${phase}`} role="status"><i/>{guestMode ? "等待登录" : askStatus}</span><TaskCreditsPopover note={guestMode ? "登录前不会执行任务或消耗 Credits。" : caseItem ? "本案例仅展示已完成记录，不产生任务执行或云主机保留消耗。" : undefined} executionCredits={caseItem || guestMode ? 0 : 1250} retentionCredits={caseItem || guestMode ? 0 : retentionCredits} onPreviewRetention={!caseItem && !guestMode && sandboxDemo ? setRetentionCredits : undefined}/><i className="aw-divider"/><button aria-label="复制任务链接" onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setNotice("原型页面链接已复制"),()=>setNotice("请复制地址栏中的原型链接"));}}><Share2 size={18}/></button>{!caseItem && !guestMode && <EnvironmentPopover environment={sandbox.environment} onRetention={sandbox.setRetention} demoEnabled={sandboxDemo} onDemo={changeDemo}/>}<button aria-label="新建研究任务" onClick={onBack}><MoreHorizontal size={19}/></button>{!panelOpen && <button aria-label="展开工作台" onClick={()=>setPanelOpen(true)}><PanelRight size={18}/></button>}</div></header>
       {panelOpen && <header className={`aw-workbench-header ${workbench === "browser" ? "aw-browser-control-header" : ""}`}>
         {workbench === "browser" ? <>
           <div className="aw-tracking-heading"><strong>{currentAction}</strong><span role="status"><i className={phase === "running" ? "is-live" : ""}/>{phaseLabels[phase]} · {taskPage.domain}</span></div>
@@ -313,13 +334,24 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
       <section className="br-conversation" aria-label="Agent 研究对话">
         <div className="br-chat-scroll" ref={chatScroll}>
           {projectContext && <div className="aw-project-context"><FolderOpen size={15}/><span>当前项目</span><strong>{projectContext.title}</strong></div>}
-          {!guestMode && creditState === "empty" && <div className="aw-credit-notice is-empty" role="status"><strong>任务已保留，补充积分后即可启动</strong><p>当前余额为 0 Credits。你的任务内容和项目上下文不会丢失。</p><div><button onClick={onRecharge}>补充积分</button><button className="secondary" onClick={onUpgrade}>查看会员方案</button></div></div>}
-          {!guestMode && creditState === "low" && !lowCreditDismissed && <div className="aw-credit-notice" role="status"><strong>当前余额较低</strong><p>剩余 {userCredits.toLocaleString()} Credits，本次任务仍可继续。建议提前补充积分，避免后续步骤中断。</p><div><button onClick={onRecharge}>补充积分</button><button className="secondary" onClick={()=>setLowCreditDismissed(true)}>知道了</button></div></div>}
-          {chatMessages.map((message,index)=><div key={index} className={message.role === "user" ? "br-user-message" : "aw-chat-answer"}>{message.role === "agent" && <div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>WisPaper</strong></div>}{message.file ? <HtmlResult file={message.file} onOpen={() => openHtml(`html-${index}`)}/> : message.role === "agent" && message.status ? <AgentResponse task={message.text} status={message.status} onStatusChange={status=>updateResponseStatus(index,status)} canReplay={!caseItem && index === chatMessages.length - 1 && !submitted && !sandbox.preparing} casePreview={caseExperience ? {item:caseExperience.item,step:caseExperience.step,view:caseExperience.view,onOpenResult:openCaseResult} : undefined}/> : <p>{message.text}</p>}</div>)}
-          {guestLogin && <div className="agl-assistant"><div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>WisPaper</strong></div><AgentLoginCard onComplete={guestLogin.onComplete} onEdit={guestLogin.onEdit}/></div>}
+          {!guestMode && creditState === "empty" && <div className="aw-credit-notice is-empty" role="status"><strong>{taskText("任务已保留，补充积分后即可启动", "Your task is saved. Add credits to start.")}</strong><p>{taskText("当前余额为 0 Credits。你的任务内容和项目上下文不会丢失。", "Balance: 0 credits. Your instructions and attachments are saved.")}</p><div><button onClick={onRecharge}>{taskText("补充积分", "Add credits")}</button><button className="secondary" onClick={onUpgrade}>{taskText("查看会员方案", "View plans")}</button></div></div>}
+          {!guestMode && creditState === "low" && !lowCreditDismissed && <div className="aw-credit-notice" role="status"><strong>{taskText("当前余额较低", "Low credit balance")}</strong><p>{taskText(`剩余 ${userCredits.toLocaleString()} Credits，本次任务仍可继续。建议提前补充积分，避免后续步骤中断。`, `You have ${userCredits.toLocaleString()} credits left. This task can continue.`)}</p><div><button onClick={onRecharge}>{taskText("补充积分", "Add credits")}</button><button className="secondary" onClick={()=>setLowCreditDismissed(true)}>{taskText("知道了", "Dismiss")}</button></div></div>}
+          {chatMessages.map((message, index) => message.role === "user"
+            ? <div key={index} className="br-user-message"><p style={featureTask ? { whiteSpace: "pre-wrap" } : undefined}>{message.text}</p>
+                {message.attachment && attachmentUrl && <a className="feature-agent-attachment" href={attachmentUrl} download={message.attachment.name}><FileText size={15}/>{message.attachment.name}</a>}</div>
+            : <div key={index} className="aw-chat-answer">
+                <div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>{brand}</strong></div>
+                {message.file ? <HtmlResult file={message.file} onOpen={() => openHtml(`html-${index}`)}/>
+                  : message.status ? <AgentResponse task={message.text} status={message.status}
+                      onStatusChange={status => updateResponseStatus(index, status)}
+                      canReplay={!caseItem && index === chatMessages.length - 1 && !submitted && !sandbox.preparing}
+                      casePreview={caseExperience ? {item:caseExperience.item,step:caseExperience.step,view:caseExperience.view,onOpenResult:openCaseResult} : undefined}/>
+                    : <p>{message.text}</p>}
+              </div>)}
+          {guestLogin && <div className="agl-assistant"><div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>{brand}</strong></div><AgentLoginCard onComplete={guestLogin.onComplete} onEdit={guestLogin.onEdit}/></div>}
           {submitted && <>
             <div className="br-user-message">{submitted}<div><Globe2 size={12}/>{selected.length} 个网页 · {permission === "read" ? "仅阅读" : "阅读与操作"}</div></div>
-            <div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>WisPaper</strong><span>网页研究</span></div>
+            <div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>{brand}</strong><span>网页研究</span></div>
             <p className="br-response">{permission === "read" ? "我会读取已选择的页面，概括关键信息并保留来源。" : "我会核对论文信息，并在已选择的页面中整理可用的研究资源。保存前会请你确认。"}</p>
             <div className="aw-browser-task-card" data-browser-page={activePage}>
               <div className="aw-browser-task-title"><span><Globe2 size={19}/></span><div><strong>浏览器</strong><p>{currentAction}</p></div>{phase === "running" ? <LoaderCircle className="br-spin" size={16}/> : <span className="aw-card-status">{phaseLabels[phase]}</span>}</div>

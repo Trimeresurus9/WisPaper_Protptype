@@ -1,0 +1,24 @@
+.feature-task-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  border: 0;
+  border-radius: 15px;
+  background: white;
+  color: #252e39;
+}
+.feature-task-dialog::backdrop { background: rgb(17 28 43 / .44); }
+.feature-task-close { position: absolute; right: 12px; top: 10px; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 6px; background: white; color: #627080; cursor: pointer; }
+.feature-task-close:hover { background: #edf2f6; }
+.feature-task-dialog .agl-card { width: 100%; margin: 0; box-sizing: border-box; box-shadow: none; border: 0; }
+.feature-task-context { margin: 12px 0 18px; padding: 10px 13px; border-left: 2px solid #709fc5; background: #f5f8fa; font-size: 13px; overflow-wrap: anywhere; }
+.feature-task-context p { margin: 3px 0; line-height: 1.45; white-space: pre-wrap; max-height: 60px; overflow: auto; }
+.feature-task-error { color: #ad3837; font-size: 14px; margin: 9px 0; }
+.feature-agent-status { margin: auto; padding: 2rem; color: #334155; }
+.feature-agent-status button { margin-top: 12px; color: #1b668d; text-decoration: underline; }
+.feature-agent-attachment { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 8px; color: #24597a; font-size: 13px; overflow-wrap: anywhere; }
+.feature-agent-attachment svg { flex: none; }

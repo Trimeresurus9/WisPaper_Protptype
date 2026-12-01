@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
+import { featureLabels, featureSlugs, marketingFeatureHref } from './feature-seo/routes';
 import { HomeFaqSection } from './HomeFaqSection';
 import { HomeSearchLanding } from './HomeSearchLanding';
 import { LogoLoop } from './LogoLoop';
@@ -75,7 +76,6 @@ const featureMenuItems: Array<{ key: MarketingPageKey; label: string }> = [
   { key: 'agent', label: 'Agent' },
   { key: 'library', label: 'Library' },
   { key: 'paperclaw', label: 'PaperClaw' },
-  { key: 'idea-discovery', label: 'Idea Discovery' },
   { key: 'projects', label: 'Projects' },
   { key: 'ai-survey', label: 'AI Survey' },
   { key: 'translation', label: 'Translation' },
@@ -160,7 +160,15 @@ function HomeCtaBanner({
 
 export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onOpenRecharge, onStartSearch, onOpenFigureToPPTX }: HomePageProps) {
   const [activePage, setActivePage] = React.useState<MarketingPageKey>(getInitialMarketingPage);
-  const [language, setLanguage] = React.useState<'zh' | 'en'>('zh');
+  const [language, setLanguage] = React.useState<'zh' | 'en'>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'zh',
+  );
+  const changeLanguage = (locale: 'zh' | 'en') => {
+    setLanguage(locale);
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', locale);
+    window.history.replaceState(window.history.state, '', url);
+  };
   const isZh = language === 'zh';
   const isHomePage = activePage === 'home';
   const isSearchPage = activePage === 'search';
@@ -908,7 +916,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
     return (
       <ResearchLanding
         language={language}
-        onLanguageChange={setLanguage}
+        onLanguageChange={changeLanguage}
         onSearch={() => setActivePage('search')}
         onOpenWorkspace={onNavigateToWorkspace}
         onOpenLibrary={() => onNavigate?.('library')}
@@ -981,6 +989,11 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="center" className="w-56 rounded-2xl border-slate-200/90 bg-white/95 p-2 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
+                  {featureSlugs.map(feature => (
+                    <DropdownMenuItem key={feature} asChild className="cursor-pointer">
+                      <a href={marketingFeatureHref(feature, language)}>{featureLabels[feature][language]}</a>
+                    </DropdownMenuItem>
+                  ))}
                   {featureMenuItems.map((item) => (
                     <DropdownMenuItem key={item.key} className="cursor-pointer" onSelect={() => setActivePage(item.key)}>
                       {item.label}
@@ -1030,7 +1043,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             <div className="hidden items-center rounded-2xl border border-slate-200 bg-white p-1 md:inline-flex">
               <button
                 type="button"
-                onClick={() => setLanguage('zh')}
+                onClick={() => changeLanguage('zh')}
                 className={cn(
                   "rounded-[0.9rem] px-3 py-2 text-sm font-semibold transition",
                   isZh ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-950",
@@ -1040,7 +1053,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
               </button>
               <button
                 type="button"
-                onClick={() => setLanguage('en')}
+                onClick={() => changeLanguage('en')}
                 className={cn(
                   "rounded-[0.9rem] px-3 py-2 text-sm font-semibold transition",
                   !isZh ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-950",
@@ -1103,6 +1116,11 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             <div>
               <p className="text-sm font-semibold text-slate-950">Feature</p>
               <div className="mt-4 space-y-3 text-sm text-slate-500">
+                {featureSlugs.map(feature => (
+                  <a key={feature} href={marketingFeatureHref(feature, language)} className="block transition hover:text-slate-950">
+                    {featureLabels[feature][language]}
+                  </a>
+                ))}
                 {[{ key: 'search' as const, label: 'Scholar Search' }, ...featureMenuItems].map((item) => (
                   <button
                     key={item.key}

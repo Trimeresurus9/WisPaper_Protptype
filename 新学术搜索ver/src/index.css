@@ -1,5 +1,6 @@
 @import 'tailwindcss' source(none);
 @source './**/*.{js,ts,jsx,tsx}';
+@source not './components/ui/node_modules';
 @import 'tw-animate-css';
 @import './styles/globals.css';
 
