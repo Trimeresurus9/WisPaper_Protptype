@@ -1,0 +1,46 @@
+/* Conversion-first template: case wall, tabbed output, advantages, tutorial, closing input. */
+.v2-advantages { container: fx-section / inline-size; color: var(--ink); }
+.v2-advantages h2 {
+  margin: 0; color: var(--ink); font-size: clamp(23px, 2.6cqi, 32px); font-weight: 700; line-height: 1.3;
+  letter-spacing: -.015em; text-wrap: balance;
+}
+
+/* Tabs inside the output document */
+.v2-tabs { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid #eef0f3; background: #fff; }
+.fs-page .v2-tabs button {
+  position: relative; min-height: 40px; padding: 0 14px; border: 0; background: transparent; color: #6b7280; font-size: 14px; font-weight: 550;
+}
+.fs-page .v2-tabs button[aria-selected="true"] { color: #0b6fe0; }
+.fs-page .v2-tabs button[aria-selected="true"]::after { position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; content: ''; background: linear-gradient(90deg, #3ea3ff, #1b87ff); }
+.v2-table-wrap { margin: 0 18px 8px; overflow-x: auto; border: 1px solid #eef0f3; border-radius: 10px; }
+.v2-study-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.v2-study-table th, .v2-study-table td { padding: 8px 10px; text-align: start; vertical-align: top; line-height: 1.5; white-space: nowrap; }
+.v2-study-table th { background: #f8fafc; color: #4b5563; font-weight: 600; }
+.v2-study-table tr + tr td { border-top: 1px solid #f0f2f5; }
+.v2-study-table td:last-child { color: #15803d; }
+
+/* Advantages */
+.v2-advantages { background: #fff; }
+.v2-adv-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; }
+.v2-adv-cards li { padding: 20px; border: 1px solid #e3eefb; border-radius: 12px; background: #f6faff; }
+.v2-adv-cards h3 { font-size: 16px; font-weight: 650; }
+.v2-adv-cards p { margin-top: 6px; color: var(--fs-muted); font-size: 14px; line-height: 1.65; }
+.v2-compare-title { margin: 36px 0 0; color: var(--ink); font-size: clamp(18px, 1.8cqi, 22px); font-weight: 650; line-height: 1.4; }
+.v2-advantages .fx-compare { margin-top: 16px; }
+
+/* Closing input reuses the hero input surface */
+.v2-closing-form { max-width: 720px; margin: 22px auto 0; text-align: start; }
+.v2-closing-form .v2-closing-input {
+  display: block; width: 100%; min-height: 56px; max-height: 12rem; margin: 0; padding: 2px; resize: none;
+  border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.6;
+}
+.v2-closing-form .v2-closing-input::placeholder { color: #8a93a0; }
+
+@container fx-section (max-width: 900px) {
+  .v2-adv-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container fx-section (max-width: 640px) {
+  .v2-adv-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+.fs-page .v2-closing-upload { border: 0; cursor: pointer; }

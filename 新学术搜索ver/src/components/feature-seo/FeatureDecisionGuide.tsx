@@ -29,22 +29,23 @@ const resources: Record<Feature, Resource[]> = {
   ],
 };
 
-export default function FeatureDecisionGuide({ page, content }: { page: FeatureRoute; content: FeatureContent }) {
+export default function FeatureDecisionGuide({ page, content, faqOnly = false }: { page: FeatureRoute; content: FeatureContent; faqOnly?: boolean }) {
   const { locale, feature, brand } = page;
   const { id, preview, basePath } = useFeatureScope();
   const questions = [...content.questions, ...getLandingCopy(feature, brand, locale).questions];
+  const links = <div className="fs-guide-links">{resources[feature].map(({ path, label }) =>
+    <Button key={path} variant="link" size="sm" render={<a href={resolveFeatureHref('./' + path, preview ? basePath : undefined)}/>}>
+      {label[locale]}<ArrowUpRight size={14} aria-hidden="true"/>
+    </Button>,
+  )}</div>;
   return <div className="fs-guide"><div className="fs-guide-inner">
-    <section className="fs-guide-method" aria-labelledby={id('fs-method-heading')}>
+    {!faqOnly && <section className="fs-guide-method" aria-labelledby={id('fs-method-heading')}>
       <h2 id={id('fs-method-heading')}>{content.methodHeading}</h2>
       <dl className="fs-guide-points">
         {content.benefits.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
       </dl>
-      <div className="fs-guide-links">{resources[feature].map(({ path, label }) =>
-        <Button key={path} variant="link" size="sm" render={<a href={resolveFeatureHref('./' + path, preview ? basePath : undefined)}/>}>
-          {label[locale]}<ArrowUpRight size={14} aria-hidden="true"/>
-        </Button>,
-      )}</div>
-    </section>
+      {links}
+    </section>}
     <section className="fs-guide-faq" id={id('fs-faq')} aria-labelledby={id('fs-faq-heading')}>
       <h2 id={id('fs-faq-heading')}>{locale === 'zh' ? '常见问题' : 'Frequently asked questions'}</h2>
       <Card className="fs-questions">{questions.map(({ question, answer }) =>
@@ -55,6 +56,7 @@ export default function FeatureDecisionGuide({ page, content }: { page: FeatureR
           <p>{answer}</p>
         </details>,
       )}</Card>
+      {faqOnly && <div className="fs-faq-links">{links}</div>}
     </section>
   </div></div>;
 }

@@ -1,0 +1,85 @@
+/* "How to" timeline, following clawsgo.ai's "From a question to a cited deliverable":
+   step text · a line with nodes · content, with no card around the content. */
+.flow { container: flow / inline-size; background: #fff; color: var(--ink); }
+.flow .fx-inner { padding-block: var(--fs-section-space, 72px); }
+.flow h2 { max-width: 672px; margin: 0 auto; font-size: clamp(23px, 2.6cqi, 30px); font-weight: 650; line-height: 1.3; letter-spacing: -.015em; text-align: center; text-wrap: balance; }
+.flow-sub { max-width: 672px; margin: 16px auto 0; color: var(--fs-muted); font-size: 16px; line-height: 1.65; text-align: center; }
+
+.flow-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 48px; max-width: 768px; margin: 56px auto 0; }
+
+/* Left: time, step and one line, right-aligned against the line */
+.flow-step { text-align: right; }
+.flow-stamp { color: #8a93a0; font: 500 14px/1 'SF Mono', ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.flow-step h3 { margin-top: 12px; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.5; }
+.flow-step p:last-child { margin-top: 6px; color: var(--fs-muted); font-size: 14px; line-height: 1.65; text-wrap: pretty; }
+
+/* Middle: a hairline with a node at each step; right: the content */
+.flow-content { position: relative; min-width: 0; padding: 0 0 56px 40px; }
+.flow-content-last { padding-bottom: 0; }
+.flow-line { position: absolute; inset: 0 auto 0 0; width: 1px; background: #e5e7eb; }
+.flow-content-last .flow-line { bottom: auto; height: 12px; }
+.flow-node { position: absolute; top: 6px; left: 0; width: 7px; height: 7px; border-radius: 9999px; background: #1b87ff; transform: translateX(-3px); box-shadow: 0 0 0 4px #fff; }
+
+/* 1 · the request, typed out */
+.flow-bubble { width: fit-content; max-width: 85%; margin-inline-start: auto; padding: 10px 16px; border-radius: 16px; background: #f3f6fa; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.6; }
+.flow-caret { display: inline-block; margin-inline-start: 1px; }
+.flow-caret > span { display: inline-block; width: 1px; height: 14px; transform: translateY(3px); background: currentColor; }
+.flow:not([data-armed]) .flow-caret { display: none; }
+
+/* 2 · the run log, scrolling once through a faded window */
+.flow-agent { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.flow-agent-logo { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #3ea3ff, #1b87ff); }
+.flow-window { --ilo-scroll-window: 16rem; height: 16rem; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 78%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 78%, transparent); }
+.flow-log { margin: 0; padding: 12px 0 40px; list-style: none; }
+.flow-row-say { display: grid; gap: 2px; padding: 8px 0; color: rgb(35 40 47 / 90%); font-size: 13px; line-height: 1.55; }
+.flow-row-say b { font-weight: 550; }
+.flow-row-say span { color: #0b6fe0; font-size: 12px; }
+.flow-row-tool, .flow-row-file { display: flex; align-items: center; gap: 8px; min-height: 32px; color: #6e7989; font-size: 13px; font-weight: 500; }
+.flow-row-icon { display: inline-grid; flex: none; place-items: center; width: 14px; color: #8a93a0; }
+.flow-row-tool .flow-row-icon svg { color: #1b87ff; }
+.flow-row-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.flow-row-meta { flex: none; margin-inline-start: auto; color: #9aa3ae; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* 3 · the deliverable */
+.flow-deliver-meta { color: #8a93a0; font: 500 12px/1.4 'SF Mono', ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.flow-deliver-title { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.45; }
+.flow-deliver-title svg { flex: none; color: #1b87ff; }
+.flow-deliver ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.flow-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+.flow-file > svg { flex: none; color: #1b87ff; }
+.flow-file-name { display: grid; flex: 1; min-width: 0; }
+.flow-file-name b { overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.flow-file-name span { color: #8a93a0; font-size: 12px; }
+.flow-file a { display: inline-flex; flex: none; align-items: center; gap: 2px; min-height: 28px; padding: 0 10px; border: 1px solid #e5e7eb; border-radius: 8px; color: #0b6fe0; font-size: 12.5px; font-weight: 550; }
+.flow-file a:hover { border-color: #9ccaff; }
+
+/* Animation system, as in the reference: everything is set up paused with fixed delays and
+   runs once the section is in view. Only armed by JavaScript, so static HTML shows the result. */
+@keyframes ilo-item { 0% { opacity: 0; filter: blur(4px); transform: translateY(8px); } }
+@keyframes ilo-pop { 0% { opacity: 0; transform: translateX(-3px) scale(.4); } }
+@keyframes ilo-out { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ilo-blink { 0%, 45% { opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes ilo-scroll { 0% { transform: translateY(0); } }
+.flow[data-armed] .ilo-item { animation: ilo-item .45s cubic-bezier(.16, 1, .3, 1) both paused; }
+.flow[data-armed] .ilo-word { display: inline-block; white-space: pre; animation: ilo-item .28s cubic-bezier(.16, 1, .3, 1) both paused; }
+.flow[data-armed] .ilo-pop { animation: ilo-pop .35s cubic-bezier(.34, 1.56, .64, 1) both paused; }
+.flow[data-armed] .ilo-out { animation: ilo-out .25s ease-out both paused; }
+.flow[data-armed] .ilo-blink { animation: ilo-blink 1.1s linear infinite paused; }
+.flow[data-armed] .ilo-scroll { transform: translateY(min(0px, calc(var(--ilo-scroll-window) - 100%))); animation: ilo-scroll 2.4s ease-in-out both paused; }
+.flow[data-inview] :is(.ilo-item, .ilo-word, .ilo-pop, .ilo-out, .ilo-blink, .ilo-scroll) { animation-play-state: running; }
+/* Without the animation (no JavaScript or reduced motion) the log window can be scrolled. */
+.flow:not([data-armed]) .flow-window { overflow-y: auto; scrollbar-width: thin; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow :is(.ilo-item, .ilo-word, .ilo-pop, .ilo-out, .ilo-blink, .ilo-scroll) { animation: none !important; }
+}
+/* Narrow screens: one column; the step text sits beside the line too, as in the reference. */
+@container flow (max-width: 760px) {
+  .flow-grid { grid-template-columns: minmax(0, 1fr); margin-top: 36px; }
+  .flow-step { position: relative; padding: 0 0 20px 40px; text-align: left; }
+  .flow-step::before { position: absolute; inset: 0 auto 0 0; width: 1px; content: ''; background: #e5e7eb; }
+  .flow-content { padding-bottom: 44px; }
+  .flow-content-last .flow-line { height: 12px; }
+  .flow-bubble { max-width: 100%; }
+  .flow-window { --ilo-scroll-window: 15rem; height: 15rem; }
+}

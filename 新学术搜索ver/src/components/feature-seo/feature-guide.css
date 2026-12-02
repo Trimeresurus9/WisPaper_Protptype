@@ -5,6 +5,8 @@
 }
 .fs-guide-inner { padding-block: var(--fs-section-space, 72px); }
 .fs-guide-inner > section { min-width: 0; }
+.fs-guide-inner > .fs-guide-faq:first-child { margin-top: 0; }
+.fs-faq-links { grid-column: 2; }
 .fs-guide h2 {
   margin: 0;
   color: var(--ink);
