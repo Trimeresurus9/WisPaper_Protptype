@@ -15,7 +15,8 @@ import './feature-task-form.css';
 export type PageProps = FeatureRoute;
 
 export type TopicExample = { topic: string; reviewMode?: ReviewMode };
-export type Composer = { useExample: (example: TopicExample) => void };
+// launchWith lets a second input on the page (the closing call) reuse this form's settings and sign-in flow.
+export type Composer = { useExample: (example: TopicExample) => void; launchWith: (topic: string) => void; pickFile: () => void };
 
 const scopes = {
   // Hints restate each skill's own mode descriptions, including its time estimates.
@@ -78,6 +79,8 @@ export default function FeatureTaskForm({ page, content, composer, chips = [], c
   const fileInput = useRef<HTMLInputElement>(null);
   const settings = useRef<HTMLDialogElement>(null);
   const filledFromExample = useRef(false);
+  // Set when the closing call opens the picker, so a valid file goes straight to the settings.
+  const settingsAfterPick = useRef(false);
   const { start, onEdit, onReviewModeChange, feedback, busy } = useFeatureTask(literature ? { ...page, reviewMode } : page);
   // The prototype-only privacy note stays out of the crawlable HTML.
   const [mounted, setMounted] = useState(false);
@@ -114,7 +117,19 @@ export default function FeatureTaskForm({ page, content, composer, chips = [], c
     }
     form.current?.querySelector('textarea')?.focus();
   }
-  useImperativeHandle(composer, () => ({ useExample: fillExample }));
+  function launchWith(text: string) {
+    if (busy || review || !text.trim()) return;
+    filledFromExample.current = false;
+    setTopic(text); setError(''); setSampleNotice(''); onEdit();
+    if (literature || scope) settings.current?.showModal();
+    else start({ topic: text.trim(), options: options.trim(), file: null });
+  }
+  function pickFile() {
+    if (busy || !review) return;
+    settingsAfterPick.current = true;
+    fileInput.current?.click();
+  }
+  useImperativeHandle(composer, () => ({ useExample: fillExample, launchWith, pickFile }));
 
   function selectFile(next?: File) {
     if (!next) return;
@@ -129,6 +144,7 @@ export default function FeatureTaskForm({ page, content, composer, chips = [], c
       return;
     }
     setFile(next); setError(''); onEdit();
+    if (settingsAfterPick.current) { settingsAfterPick.current = false; settings.current?.showModal(); }
   }
 
   function launch() {

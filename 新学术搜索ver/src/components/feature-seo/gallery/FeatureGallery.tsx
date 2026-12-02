@@ -5,31 +5,34 @@ import { Select, SelectItem, SelectPopup, SelectTrigger } from '../../coss-ui/se
 import { ToggleGroup, ToggleGroupItem } from '../../coss-ui/toggle-group';
 import '../feature-seo.css';
 import { getContent } from '../content';
-import { getLandingCopy } from '../landingContent';
+import { brandName, getLandingCopy } from '../landingContent';
 import { featureLabels, featurePath, type FeatureRoute } from '../routes';
 import { FeaturePageFrame, FeatureHero } from '../FeatureLandingLayout';
 import { FeatureSpecimenScope } from '../FeatureSpecimenScope';
 import FeatureTaskForm, { type Composer, type TopicExample } from '../FeatureTaskForm';
-import FeatureWalkthrough from '../FeatureWalkthrough';
 import FeatureDecisionGuide from '../FeatureDecisionGuide';
+import FeatureCaseStudio from '../FeatureCaseStudio';
+import FeatureCapabilities from '../FeatureCapabilities';
 import SourceDialog from './SourceDialog';
 import { editions, features, featureIcons, modules, readSelection, selectionHref, type Edition, type ModuleId, type Selection } from './catalog';
 import './gallery.css';
 
-const moduleOrder: ModuleId[] = ['frame', 'hero', 'form', 'steps', 'guide'];
+const moduleOrder: ModuleId[] = ['frame', 'hero', 'form', 'steps', 'capabilities', 'guide'];
 
 function Specimen({ module, page, composer, onExample }: {
   module: ModuleId; page: FeatureRoute; composer?: React.Ref<Composer>; onExample: (example: TopicExample) => void;
 }) {
   const content = getContent(page.feature, page.brand, page.locale);
   const copy = getLandingCopy(page.feature, page.brand, page.locale);
-  const form = <FeatureTaskForm page={page} content={content} composer={composer ?? null} chips={copy.chips} chipsLabel={copy.examplesLabel}/>;
+  const form = <FeatureTaskForm page={page} content={content} composer={composer ?? null}/>;
   switch (module) {
     case 'frame': return <FeaturePageFrame page={page}>{null}</FeaturePageFrame>;
-    case 'hero': return <FeatureHero eyebrow={copy.eyebrow} title={content.title} subtitle={content.description} trust={copy.trust} form={form}/>;
+    case 'hero': return <FeatureHero eyebrow={copy.eyebrow} title={content.title} subtitle={content.description} form={form}/>;
     case 'form': return form;
-    case 'steps': return <FeatureWalkthrough page={page} onUseExample={onExample}/>;
-    case 'guide': return <FeatureDecisionGuide page={page} content={content}/>;
+    case 'steps': return copy.studio && copy.cases
+      ? <FeatureCaseStudio heading={copy.casesHeading ?? ''} cases={copy.cases} studio={copy.studio} locale={page.locale} agentName={brandName(page.brand)}/> : null;
+    case 'capabilities': return <FeatureCapabilities copy={copy} locale={page.locale}/>;
+    case 'guide': return <FeatureDecisionGuide page={page} content={content} faqOnly/>;
   }
 }
 

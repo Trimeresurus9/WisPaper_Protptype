@@ -1,4 +1,4 @@
-import { BookOpenText, PanelTop, PanelsTopLeft, SquarePen, TextQuote } from 'lucide-react';
+import { AppWindow, LayoutGrid, PanelTop, PanelsTopLeft, SquarePen, TextQuote } from 'lucide-react';
 import type { Brand, Feature, Locale } from '../content';
 
 export const features: Feature[] = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
@@ -18,8 +18,8 @@ export const modules = {
   },
   hero: {
     name: '首屏', component: 'FeatureHero', icon: PanelsTopLeft,
-    note: '首屏依次是功能标签、含主关键词的标题、副标题、输入框、示例或任务胶囊和可信度说明。提交按钮放在框内。',
-    files: ['FeatureLandingLayout.tsx', 'FeatureSeoPage.tsx', 'FeatureTaskForm.tsx', 'landingContent.ts', 'feature-seo.css', 'feature-task-form.css'],
+    note: '首屏依次是功能标签、含主关键词的标题、一句话副标题和输入框。提交按钮放在框内。',
+    files: ['FeatureLandingLayout.tsx', 'FeatureSeoPage.tsx', 'FeatureTaskForm.tsx', 'content.ts', 'feature-seo.css', 'feature-task-form.css'],
     primitives: ['field', 'textarea', 'button'],
   },
   form: {
@@ -29,14 +29,20 @@ export const modules = {
     primitives: ['field', 'label', 'textarea', 'button'],
   },
   steps: {
-    name: '案例步骤', component: 'CaseWorkbench', icon: BookOpenText,
-    note: '第二部分按顺序展示三个步骤。可逐步阅读选题过程、综述依据、评审意见或申请材料。',
-    files: ['CaseWorkbench.tsx', 'FeatureWalkthrough.tsx', 'IdeaWalkthrough.tsx', 'LiteratureWalkthrough.tsx', 'ReviewWalkthrough.tsx', 'ProposalWalkthrough.tsx', 'case-workbench.css', 'content.ts', 'proposalContent.ts'],
-    primitives: ['button'],
+    name: '案例窗口', component: 'FeatureCaseStudio', icon: AppWindow,
+    note: '左侧是真实案例的标题，右侧每个案例依次播放：提出任务、Agent 工作中、交付成果。窗口右上角是当前案例的回放链接。进入视野后播放一轮，悬停时停住，所有状态下高度不变。',
+    files: ['FeatureCaseStudio.tsx', 'feature-case-studio.css', 'landingContent.ts'],
+    primitives: [],
+  },
+  capabilities: {
+    name: '产物演示', component: 'FeatureCapabilities', icon: LayoutGrid,
+    note: '四张卡片各演示一项产物，进入视野时逐步出现一次，之后保持完成状态。次要信息用骨架条代替，突出每张卡的要点。',
+    files: ['FeatureCapabilities.tsx', 'feature-capabilities.css', 'landingContent.ts'],
+    primitives: [],
   },
   guide: {
     name: '使用问答', component: 'FeatureDecisionGuide', icon: TextQuote,
-    note: '方法说明与问答共用布局。展开问题、查看相关研究资源时，使用当前品牌和语言的内容。',
+    note: '落地页只显示常见问题，站内资源链接放在问题下方。展开问题时使用当前品牌和语言的内容。',
     files: ['FeatureDecisionGuide.tsx', 'feature-guide.css', 'content.ts', 'proposalContent.ts'],
     primitives: ['card', 'button'],
   },

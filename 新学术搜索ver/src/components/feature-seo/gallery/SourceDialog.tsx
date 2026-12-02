@@ -5,22 +5,15 @@ import { DialogClose, DialogDescription, DialogPopup, DialogTitle } from '../../
 import { modules, type ModuleId, type Selection } from './catalog';
 
 const loaders = import.meta.glob<string>([
-  '../{FeatureLandingLayout,FeatureSeoPage,FeatureTaskForm,featureTask,FeatureWalkthrough,CaseWorkbench,IdeaWalkthrough,LiteratureWalkthrough,ReviewWalkthrough,ProposalWalkthrough,FeatureDecisionGuide}.tsx',
-  '../{feature-seo,feature-task-form,case-workbench,feature-guide}.css',
-  '../{content,proposalContent,featureIcons,landingContent}.ts',
+  '../{FeatureLandingLayout,FeatureSeoPage,FeatureTaskForm,featureTask,FeatureCaseStudio,FeatureCapabilities,FeatureDecisionGuide}.tsx',
+  '../{feature-seo,feature-task-form,feature-case-studio,feature-capabilities,feature-guide}.css',
+  '../{content,proposalContent,landingContent,featureIcons}.ts',
   '../../coss-ui/{button,card,field,label,separator,textarea}.tsx',
 ], { query: '?raw', import: 'default' });
 
-const walkthroughFiles = {
-  'idea-discovery': 'IdeaWalkthrough.tsx',
-  'literature-review': 'LiteratureWalkthrough.tsx',
-  'paper-review': 'ReviewWalkthrough.tsx',
-  'nsfc-proposal': 'ProposalWalkthrough.tsx',
-};
-
 export default function SourceDialog({ module, feature }: { module: ModuleId; feature: Selection['feature'] }) {
   const info = modules[module];
-  const [file, setFile] = useState<string>(module === 'steps' && feature !== 'all' ? walkthroughFiles[feature] : info.files[0]);
+  const [file, setFile] = useState<string>(info.files[0]);
   const [code, setCode] = useState('');
   const [error, setError] = useState(false);
   const [copyState, setCopyState] = useState<'ready' | 'done' | 'manual'>('ready');
