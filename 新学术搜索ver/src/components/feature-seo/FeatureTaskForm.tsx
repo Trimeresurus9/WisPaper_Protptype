@@ -9,7 +9,8 @@ import type { Chip } from './landingContent';
 import { useFeatureTask } from './featureTask';
 import type { ReviewMode } from './featureTaskState';
 import { useFeatureScope } from './FeatureSpecimenScope';
-import { featureOrigins, type FeatureRoute } from './routes';
+import { featureLabels, featureOrigins, featureSlugs, type FeatureRoute } from './routes';
+import { featureIcons } from './featureIcons';
 import './feature-task-form.css';
 
 export type PageProps = FeatureRoute;
@@ -53,11 +54,15 @@ const scopes = {
   ],
 };
 
-export default function FeatureTaskForm({ page, content, composer, chips = [], chipsLabel }: {
+export default function FeatureTaskForm({ page, content, composer, chips = [], chipsLabel, chipsStart = false, skillQuickStart = false }: {
   page: PageProps; content: FeatureContent; composer: React.Ref<Composer>; chips?: Chip[]; chipsLabel?: string;
+  // Quick-start prompts: a click starts the task instead of only filling the box.
+  chipsStart?: boolean;
+  skillQuickStart?: boolean;
 }) {
   const { feature, brand, locale } = page;
   const { id, preview } = useFeatureScope();
+  const SkillIcon = featureIcons[feature];
   const zh = locale === 'zh';
   const review = feature === 'paper-review';
   const literature = feature === 'literature-review';
@@ -88,7 +93,12 @@ export default function FeatureTaskForm({ page, content, composer, chips = [], c
 
   function pickChip(chip: Chip) {
     if (busy) return;
-    if (chip.topic) { fillExample({ topic: chip.topic }); return; }
+    if (chip.topic && chipsStart) {
+      if (chip.scope) setScopeId(chip.scope);
+      launchWith(chip.topic, !!chip.scope);
+      return;
+    }
+    if (chip.topic) { fillExample({ topic: chip.topic }, skillQuickStart); return; }
     if (!chip.scope) return;
     setScopeId(chip.scope); setCommentsError(''); onEdit();
     if (review) {
@@ -99,9 +109,9 @@ export default function FeatureTaskForm({ page, content, composer, chips = [], c
     }
   }
 
-  function fillExample(example: TopicExample) {
+  function fillExample(example: TopicExample, replaceDraft = false) {
     if (busy || review) return;
-    if (topic.length && !filledFromExample.current) {
+    if (topic.length && !filledFromExample.current && !replaceDraft) {
       setSampleNotice(zh ? '已保留你填写的主题。' : 'Your existing topic has been kept.');
     } else {
       setTopic(example.topic);
@@ -117,11 +127,11 @@ export default function FeatureTaskForm({ page, content, composer, chips = [], c
     }
     form.current?.querySelector('textarea')?.focus();
   }
-  function launchWith(text: string) {
+  function launchWith(text: string, hasScope = false) {
     if (busy || review || !text.trim()) return;
     filledFromExample.current = false;
     setTopic(text); setError(''); setSampleNotice(''); onEdit();
-    if (literature || scope) settings.current?.showModal();
+    if (literature || scope || hasScope) settings.current?.showModal();
     else start({ topic: text.trim(), options: options.trim(), file: null });
   }
   function pickFile() {
@@ -220,6 +230,14 @@ export default function FeatureTaskForm({ page, content, composer, chips = [], c
               }
             }}/>
         </Field>}
+        {skillQuickStart && <label className="fs-skill-picker">
+          <SkillIcon size={15} aria-hidden="true"/>
+          <select name="skill" aria-label={zh ? '任务 Skill' : 'Task skill'} value={feature} disabled={busy}
+            onChange={event => window.location.assign('./' + event.target.value)}>
+            {featureSlugs.map(skill => <option key={skill} value={skill}>{featureLabels[skill][locale]}</option>)}
+          </select>
+          <ChevronDown size={12} aria-hidden="true"/>
+        </label>}
         <Button className="fs-submit" size="icon" type="submit" loading={busy}
           aria-label={nextLabel} title={nextLabel} aria-haspopup={feature === 'idea-discovery' ? undefined : 'dialog'}>
           <ArrowUp size={21} strokeWidth={2} aria-hidden="true"/>

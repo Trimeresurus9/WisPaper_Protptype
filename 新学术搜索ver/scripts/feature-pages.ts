@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer, type EnvironmentModuleNode, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite';
 import type { OutputBundle, OutputChunk } from 'rollup';
-import { featurePath, featureRoutes, isQiewenHost, matchFeatureRoute, type FeatureBrand, type FeatureRoute } from '../src/components/feature-seo/routes';
+import { featurePath, featureRoutes, featureVariant, isQiewenHost, matchFeatureRoute, type FeatureBrand, type FeatureRoute } from '../src/components/feature-seo/routes';
 import { markets, matchMarketHome, matchSourceRoute, sourcePath, sourceRoutes, type SourceRoute } from '../src/components/feature-seo/sourceRoutes';
 import { crawlFileContent, crawlFiles } from './feature-search-files';
 
@@ -11,7 +11,7 @@ const sourceRenderEntry = '/src/components/feature-seo/sourceRender.tsx';
 const clientEntry = '/src/components/feature-seo/feature-client.tsx';
 
 function staticPath(route: FeatureRoute) {
-  return 'feature-pages/' + route.brand + featurePath(route) + '.html';
+  return 'feature-pages/' + route.brand + featurePath(route) + (route.variant ? '.' + route.variant : '') + '.html';
 }
 
 function sourceStaticPath(route: SourceRoute) {
@@ -54,7 +54,7 @@ function resolveRequest(req: IncomingMessage, res: ServerResponse) {
       res.writeHead(308, { Location: url.pathname.slice(0, -1) + url.search }).end();
       return;
     }
-    if (route) return { route, file: staticPath(route) };
+    if (route) { const variant = featureVariant(url.search, route); const r = variant ? { ...route, variant } : route; return { route: r, file: staticPath(r) }; }
     if (source) return { source, file: sourceStaticPath(source) };
     if (home) return { home, file: 'source-pages/' + home.brand + '/' + home.locale + '/home.html' };
   }
@@ -122,6 +122,11 @@ export function featurePages(): Plugin {
         const { renderFeature } = await renderer.ssrLoadModule(renderEntry);
         for (const route of featureRoutes) {
           this.emitFile({ type: 'asset', fileName: staticPath(route), source: renderFeature(route, '/' + client.fileName, styles) });
+          // The archived third-round literature review page, for side-by-side comparison.
+          if (route.feature === 'literature-review') {
+            const v3 = { ...route, variant: 'v3' as const };
+            this.emitFile({ type: 'asset', fileName: staticPath(v3), source: renderFeature(v3, '/' + client.fileName, styles) });
+          }
         }
         const { renderHome, renderSource } = await renderer.ssrLoadModule(sourceRenderEntry);
         for (const market of markets) {

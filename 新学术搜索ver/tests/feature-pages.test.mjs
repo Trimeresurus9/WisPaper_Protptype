@@ -89,21 +89,28 @@ test('the hero offers one input, one submit action and optional chips before the
   for (const { host, locale } of editions) {
     for (const slug of features) {
       const { html } = await fetchPage('/' + locale + '/' + slug, host);
-      const caseStart = casePages.includes(slug) ? html.indexOf('<section class="v2-cases"') : html.indexOf(caseSection(html));
+      const caseStart = slug === 'literature-review' ? html.indexOf('<section class="l4 l4-proof"')
+        : casePages.includes(slug) ? html.indexOf('<section class="v2-cases"') : html.indexOf(caseSection(html));
       assert.ok(caseStart > 0, slug);
       const main = html.slice(html.indexOf('<main>'), caseStart);
       assert.ok(main.includes('class="fs-hero"'));
-      const hero = main.replace(/<dialog\b[\s\S]*?<\/dialog>/g, '');
+      // The hero's case recordings (literature review) have their own tabs and replay link.
+      const hero = main.replace(/<dialog\b[\s\S]*?<\/dialog>/g, '').replace(/<div class="fs-hero-media">[\s\S]*$/, '');
       assert.equal((hero.match(/<(?:input|textarea)\b/g) || []).length, 1, slug);
       assert.equal((hero.match(/<button\b[^>]*type="submit"/g) || []).length, 1, slug);
       // Every other hero button is an example or task chip that fills the form without submitting it.
       const buttons = hero.match(/<button\b[^>]*>/g) || [];
       for (const button of buttons) assert.match(button, /type="(?:submit|button)"/, slug);
-      // On the case-wall template the cases replace the chips.
+      // Four quick-start prompts; literature examples fill the topic before the user submits.
       const chips = buttons.filter(button => button.includes('fs-chip')).length;
-      assert.ok(casePages.includes(slug) ? chips === 0 : chips >= 2, slug + ' chips');
+      assert.equal(chips, slug === 'literature-review' ? 4 : 0, slug + ' chips');
       assert.match(hero, /class="fs-subtitle"/, slug);
-      assert.doesNotMatch(hero, /<a\b|<img\b|<article\b|<select\b|<fieldset\b|fs-reading-links/);
+      assert.doesNotMatch(hero, /<a\b|<img\b|<article\b|<fieldset\b|fs-reading-links/);
+      if (slug === 'literature-review') {
+        const picker = hero.match(/<select\b[^>]*name="skill"[^>]*>[\s\S]*?<\/select>/)?.[0];
+        assert.ok(picker, 'review skill picker');
+        assert.match(picker, /<option value="literature-review" selected="">(?:文献综述|Literature Review)<\/option>/);
+      } else assert.doesNotMatch(hero, /<select\b/);
     }
   }
 });
@@ -127,7 +134,7 @@ test('case walls cite verified replays and label their source in each edition', 
   };
   for (const { host, locale } of editions) {
     const brand = host === 'qiewenpaper.com' ? 'qiewen' : 'wispaper';
-    for (const feature of features) {
+    for (const feature of features.filter(item => item !== 'literature-review')) {
       const path = '/' + locale + '/' + feature;
       const { html } = await fetchPage(path, host);
       const wall = html.match(/<section class="v2-cases"[\s\S]*?<\/section>/)?.[0];
@@ -302,7 +309,7 @@ test('the case window replays each case as a workspace: request, agent steps, an
   };
   for (const { host, locale } of editions) {
     const brand = host === 'qiewenpaper.com' ? 'qiewen' : 'wispaper';
-    for (const feature of features) {
+    for (const feature of features.filter(item => item !== 'literature-review')) {
       const path = '/' + locale + '/' + feature;
       const { html } = await fetchPage(path, host);
       const studio = html.match(/<section class="v2-cases"[\s\S]*?<\/section>/)?.[0];
@@ -334,7 +341,7 @@ test('the case window replays each case as a workspace: request, agent steps, an
 
 test('case-wall pages show capability demos, the how-to module and a closing input', async () => {
   for (const { host, locale } of editions) {
-    for (const feature of features) {
+    for (const feature of features.filter(item => item !== 'literature-review')) {
       const path = '/' + locale + '/' + feature;
       const { html } = await fetchPage(path, host);
       // Both output views are in the static HTML, one panel hidden until selected.
@@ -370,24 +377,143 @@ test('case-wall pages show capability demos, the how-to module and a closing inp
   }
 });
 
-test('the quick-review card on the literature review page shows a public survey taxonomy', async () => {
-  const expected = {
-    wispaper: { root: 'Hypothesis Generation: Methods, Systems, Applications, and Evaluation', branch: 'Knowledge Graphs and Temporal Graph Methods', url: '/survey/hypothesis-generation-20260210' },
-    qiewen: { root: 'Vision-Language and Multimodal AI for Ultrasound Imaging and Medical Robotics', branch: 'Ultrasound Benchmarks, Datasets, and Training Pipelines', url: 'https://qiewenpaper.com/zh/survey/survey-on-ultrasound-vla-and-vlm-articles-20260228' },
-  };
+test('literature review search examples use the matching public survey for each brand', async () => {
+  for (const { host, locale } of editions) {
+    const { html } = await fetchPage('/' + locale + '/literature-review', host);
+    const taxonomy = html.match(/<p class="l4-root">([\s\S]*?)<\/ul>/)?.[0];
+    assert.ok(taxonomy);
+    const expected = host === 'qiewenpaper.com'
+      ? ['Vision-Language and Multimodal AI for Ultrasound Imaging and Medical Robotics', 'Ultrasound Benchmarks, Datasets, and Training Pipelines']
+      : ['Hypothesis Generation: Methods, Systems, Applications, and Evaluation', 'Knowledge Graphs and Temporal Graph Methods'];
+    for (const text of expected) assert.ok(taxonomy.includes(text), text);
+  }
+  for (const feature of ['idea-discovery', 'paper-review', 'nsfc-proposal']) {
+    assert.doesNotMatch((await fetchPage('/zh/' + feature)).html, /class="cap-tax"/, feature);
+  }
+});
+
+test('the literature review page puts the recordings in the hero and leads with real references', async () => {
   for (const { host, locale } of editions) {
     const brand = host === 'qiewenpaper.com' ? 'qiewen' : 'wispaper';
     const path = '/' + locale + '/literature-review';
     const { html } = await fetchPage(path, host);
-    assert.doesNotMatch(html, /<section class="tax"/, path + ' no separate section');
-    const cards = [...html.matchAll(/<article class="cap-card"[\s\S]*?<\/article>/g)].map(m => m[0]);
-    const second = cards[1] || '';
-    assert.match(second, /快速综述 · AI Survey|Quick review · AI Survey/, path + ' second card');
-    assert.match(second, /class="cap-tax"/, path + ' taxonomy in card');
-    for (const text of [expected[brand].root, expected[brand].branch, expected[brand].url]) assert.ok(second.includes(text), path + ' ' + text);
+    const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
+    assert.match(h1, locale === 'zh' ? /每一篇文献都真实可查/ : /every paper is real/, path + ' h1');
+    // Hero recordings: three tabs and a video on WisPaper; a placeholder on 切问 (no WisPaper UI).
+    const hero = html.match(/<section class="fs-hero"[\s\S]*?<\/section>/)?.[0] || '';
+    assert.match(hero, /class="lv-hero-video"/, path + ' hero media');
+    if (brand === 'wispaper') {
+      assert.equal((hero.match(/role="tab"/g) || []).length, 3, path + ' three recordings');
+      assert.match(hero, /<video[^>]*>[\s\S]*literature-review-01\.mp4/, path + ' first video');
+      assert.equal((html.match(/"@type":"VideoObject"/g) || []).length, 3, path + ' VideoObject');
+    } else {
+      assert.doesNotMatch(hero, /<video/, path + ' no WisPaper recording');
+      assert.doesNotMatch(html, /VideoObject/, path + ' no VideoObject');
+    }
+    // The case window and its heading are gone; the page is still.
+    assert.doesNotMatch(html, /class="v2-cases"|class="flow"|class="fx-output sp"|看一篇综述如何写成|See how a review comes together/, path + ' case window removed');
+    assert.match(html, /class="fs-page fs-literature-review"[^>]*data-still="true"/, path + ' still');
+    // Order after the hero; the scenarios were folded into the cards and the after section.
+    const order = ['l4 l4-proof', 'l4 l4-caps', 'v2-advantages', 'l4 l4-after', 'l4 l4-howto'].map(name => html.indexOf('<section class="' + name + '"'));
+    assert.doesNotMatch(html, /class="lv lv-scenarios"|付费墙/, path + ' merged, no paywall wording');
+    // The case switcher sits in the recording window's bottom bar, after the video and apart from the chips.
+    if (brand === 'wispaper') assert.ok(hero.indexOf('class="lv-hv-segs"') > hero.indexOf('<video'), path + ' switcher below video');
+    order.forEach((at, i) => assert.ok(at > 0 && (i === 0 || at > order[i - 1]), path + ' order ' + i));
+    assert.ok(html.indexOf('id="fs-faq"') > order.at(-1) && html.indexOf('<section class="fx-closing"') > html.indexOf('id="fs-faq"'), path + ' faq and closing last');
+    const proof = html.match(/<section class="l4 l4-proof"[\s\S]*?<\/section>/)?.[0] || '';
+    assert.ok(proof.includes('https://doi.org/10.1126/science.abd3980'), path + ' source link');
+    assert.equal((proof.match(/<dt>/g) || []).length, 4, path + ' four fields');
+    for (const pattern of locale === 'zh' ? [/多维拆解搜索/, /符合学科惯用的综述结构/, /精读全文/, /框架主图/] : [/sub-questions/, /A review structured for your field/, /Reads the full text/, /framework figure/])
+      assert.match(html, pattern, path + ' ' + pattern);
+    assert.doesNotMatch(html, /name="robots"/, path + ' indexable');
   }
-  for (const feature of ['idea-discovery', 'paper-review', 'nsfc-proposal']) {
-    assert.doesNotMatch((await fetchPage('/zh/' + feature)).html, /class="cap-tax"/, feature);
+});
+
+test('current literature reviews show a six-part discipline-specific outline and three comparison rows', async () => {
+  for (const { host, locale } of editions) {
+    const { html } = await fetchPage('/' + locale + '/literature-review', host);
+    const caps = html.match(/<section class="l4 l4-caps"[\s\S]*?<\/section>/)[0];
+    const outline = caps.match(/<ol class="l4-outline">([\s\S]*?)<\/ol>/)[1];
+    const sections = [...outline.matchAll(/<li>([^<]+)<\/li>/g)].map(match => match[1]);
+    assert.deepEqual(sections, locale === 'zh'
+      ? ['研究背景：海洋低云与气候', '分类框架：观测与模拟', '增亮效应的证据比较', '挑战与局限：船迹样本偏差', '未来方向：长期观测', '结论']
+      : ['Background: marine clouds', 'Framework: data and models', 'Comparing cooling estimates', 'Limits of ship-track evidence', 'Future work: longer records', 'Conclusions']);
+    assert.doesNotMatch(caps, /l4-retry|下载权限|换条路|Finds another way|Publisher PDF|Europe PMC/);
+    const comparison = html.match(/<table class="fx-compare"[\s\S]*?<\/table>/)[0];
+    const rows = [...comparison.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(match => match[1]);
+    assert.deepEqual(rows, locale === 'zh' ? ['文献真实性', '检索范围', '写完之后'] : ['Real references', 'Search coverage', 'After the review']);
+    assert.equal((comparison.match(/<td /g) || []).length, 6);
+  }
+});
+
+test('literature review copy qualifies citation claims and avoids arbitrary paper counts across editions', async () => {
+  for (const { host, locale } of editions) {
+    for (const version of ['', '?v=3']) {
+      const { html } = await fetchPage('/' + locale + '/literature-review' + version, host);
+      assert.match(html, locale === 'zh' ? /近乎零幻觉/ : /near-zero hallucinations/i);
+      assert.match(html, locale === 'zh' ? /关键文献/ : /key papers/i);
+      assert.doesNotMatch(html, /(?:近乎){2}|(?<!近乎)(?:零|0)\s*幻觉|(?<!near-)\bzero hallucinat|流派/i);
+      assert.doesNotMatch(html, /[3三]\s*(?:到|至|[–—~\-]|to)\s*[5五]\s*(?:篇|papers?)|20\s*(?:篇以上|\+\s*papers?|or more papers)/i);
+    }
+  }
+});
+
+test('literature review prerenders six closed FAQs with examples, contextual links and matching answers in structured data', async () => {
+  for (const { host, locale } of editions) {
+    const path = '/' + locale + '/literature-review';
+    const { html } = await fetchPage(path, host);
+    const faqHtml = html.match(/<section\b[^>]*id="fs-faq"[^>]*>([\s\S]*?)<\/section>/)[1];
+    const decode = text => text.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#x27;/g, "'");
+    const rows = [...faqHtml.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)];
+    const expected = locale === 'zh'
+      ? ['开题报告里的国内外研究现状怎么写？', 'AI 写文献综述会编造参考文献吗？怎么核实？', '怎么查我的论文选题有没有人做过？',
+        '怎么限定文献综述的范围，只看近五年的研究？', '写文献综述时找不到论文全文，只有摘要能引用吗？', '写文献综述，该选快速综述还是深度综述？']
+      : ['How do I compare research from my country and abroad in a thesis proposal?', 'Can AI invent references in a literature review? How do I check them?',
+        'How can I find out whether someone has already studied my thesis topic?', 'How do I limit my literature review to studies from the past five years?',
+        'Can I cite an abstract in a literature review if I cannot get the full paper?', 'Should I choose a quick review or a deep review?'];
+    assert.equal(rows.length, 6);
+    assert.equal((faqHtml.match(/<a\s/g) || []).length, 2, 'no duplicate links below the list');
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const entities = ld['@graph'].find(n => n['@type'] === 'FAQPage').mainEntity;
+    assert.equal(entities.length, rows.length);
+    rows.forEach(([, attrs, body], i) => {
+      assert.doesNotMatch(attrs, /\bopen\b/);
+      const question = decode(body.match(/<summary>([^<]+)<svg/)[1]);
+      assert.equal(question, expected[i]);
+      const answer = [...body.matchAll(/<(p|a)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(m => decode(m[2].replace(/<[^>]*>/g, ''))).join('\n\n');
+      assert.ok(answer.length > 0);
+      assert.equal(entities[i].name, question);
+      assert.equal(entities[i].acceptedAnswer.text, answer);
+      const links = [...body.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m => m[1]);
+      assert.deepEqual(links, i === 0 ? ['./survey'] : i === 2 ? ['./scholar-search'] : []);
+    });
+    if (locale === 'zh') {
+      assert.match(rows[0][2], /请梳理生成式 AI 反馈对大学生英语写作的影响，比较国内外研究如何衡量写作进步，并列出每项结论对应的论文。/);
+      assert.match(rows[3][2], /只看近五年发表、以大学生为对象的实证研究，排除面向中小学生的研究。/);
+    }
+  }
+});
+
+test('the third-round literature review page stays available at ?v=3, out of the index', async () => {
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  for (const edition of ['qiewen/zh', 'wispaper/:locale']) {
+    const archive = '/feature-pages/' + edition + '/literature-review.v3.html';
+    const rules = config.rewrites.filter(rule => rule.destination === archive);
+    assert.equal(rules.length, edition.startsWith('qiewen') ? 2 : 1);
+    for (const rule of rules) {
+      assert.ok(rule.has.some(item => item.type === 'query' && item.key === 'v' && item.value === '3'));
+      assert.ok(config.rewrites.indexOf(rule) < config.rewrites.findIndex(item => item.destination.endsWith('/:feature.html')));
+    }
+  }
+  for (const { host, locale } of editions) {
+    const path = '/' + locale + '/literature-review';
+    const { status, html } = await fetchPage(path + '?v=3', host);
+    assert.equal(status, 200, path);
+    assert.match(html, /<meta name="robots" content="noindex"/, path + ' noindex');
+    assert.match(html, /<link rel="canonical" href="[^"]*\/literature-review"/, path + ' canonical to live page');
+    assert.match(html, /class="v2-cases"/, path + ' case window kept');
+    assert.match(html, /<section class="flow"/, path + ' timeline kept');
+    assert.doesNotMatch(html, /data-still|class="lv-hero-video"/, path + ' third-round layout');
   }
 });
 
@@ -397,7 +523,7 @@ test('advantages and audience come before the FAQ and closing input, with search
     'paper-review': { zh: /为什么用 ?(?:WisPaper|切问) ?做投稿前 AI 审稿/, en: /Why use WisPaper for pre-submission peer review/ },
   };
   for (const { host, locale } of editions) {
-    for (const feature of features) {
+    for (const feature of features.filter(item => item !== 'literature-review')) {
       const path = '/' + locale + '/' + feature;
       const { html } = await fetchPage(path, host);
       const at = name => html.indexOf('<section class="' + name);

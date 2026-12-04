@@ -15,6 +15,20 @@
 .fs-input-surface:focus-within, .fs-input-surface.is-dragging {
   border-color: #3ea3ff; box-shadow: 0 0 0 4px rgb(62 163 255 / 16%), 0 18px 40px rgb(27 135 255 / 9%);
 }
+.fs-input-surface:has(.fs-skill-picker) { row-gap: 6px; }
+.fs-input-surface:has(.fs-skill-picker) .fs-text-field { grid-column: 1 / -1; }
+.fs-skill-picker {
+  position: relative; display: inline-flex; align-items: center; justify-self: start; align-self: center;
+  border-radius: 14px; background: #edf5ff; color: #146abe;
+}
+.fs-skill-picker svg { position: absolute; pointer-events: none; }
+.fs-skill-picker svg:first-child { left: 10px; }
+.fs-skill-picker svg:last-child { right: 9px; }
+.fs-skill-picker select {
+  appearance: none; field-sizing: content; min-height: 30px; padding: 4px 25px 4px 31px; border: 0;
+  border-radius: inherit; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+}
+.fs-skill-picker select:focus-visible { outline: 2px solid #1b87ff; outline-offset: 2px; }
 .fs-input-surface.has-error { border-color: #d14343; }
 .fs-input-surface.is-dragging { background: #f6faff; }
 .fs-text-field, .fs-topic-input { display: block; min-width: 0; }
@@ -57,6 +71,8 @@
   transition: border-color .15s ease, color .15s ease, background-color .15s ease;
 }
 .fs-page .fs-chip:hover { border-color: #9ccaff; color: #0b6fe0; }
+.fs-page .fs-chip:active { transform: translateY(1px); }
+.fs-page .fs-chip:focus-visible { outline: 2px solid #3ea3ff; outline-offset: 2px; }
 .fs-page .fs-chip[aria-pressed="true"] { border-color: #9ccaff; background: #edf5ff; color: #0b6fe0; font-weight: 550; }
 
 .fs-task-settings.fs-case-dialog {

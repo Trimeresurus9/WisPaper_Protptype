@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import FeatureSeoPage from '../src/components/feature-seo/FeatureSeoPage';
 import { getContent } from '../src/components/feature-seo/content';
 import { canonicalFeatureUrl, featureOrigins, type FeatureRoute } from '../src/components/feature-seo/routes';
-import { getLandingCopy } from '../src/components/feature-seo/landingContent';
+import { getLandingCopy, type FaqItem } from '../src/components/feature-seo/landingContent';
 
 // Feature artwork exists for three pages; the proposal page falls back to the brand mark.
 const artwork = new Set(['idea-discovery', 'literature-review', 'paper-review']);
@@ -11,6 +11,7 @@ const artwork = new Set(['idea-discovery', 'literature-review', 'paper-review'])
 function structuredData(route: FeatureRoute, canonical: string, brandName: string, lang: string) {
   const content = getContent(route.feature, route.brand, route.locale);
   const copy = getLandingCopy(route.feature, route.brand, route.locale);
+  const faq: FaqItem[] = !route.variant && copy.litV4 ? copy.litV4.faq : [...content.questions, ...copy.questions];
   const origin = featureOrigins[route.brand];
   const organization = { '@type': 'Organization', '@id': origin + '/#organization', name: brandName, url: origin,
     logo: origin + '/feature-seo/' + route.brand + '.webp' };
@@ -25,8 +26,17 @@ function structuredData(route: FeatureRoute, canonical: string, brandName: strin
         { '@type': 'ListItem', position: 1, name: brandName, item: origin },
         { '@type': 'ListItem', position: 2, name: content.name, item: canonical },
       ] },
-      { '@type': 'FAQPage', mainEntity: [...content.questions, ...copy.questions].map(({ question, answer }) => ({
-        '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+      // The case recordings in the hero of the current literature review page.
+      ...(!route.variant ? (copy.litV3?.video.recordings ?? []).map(video => ({ '@type': 'VideoObject', name: video.title, description: video.summary,
+        contentUrl: new URL(video.src, origin).href, thumbnailUrl: new URL('/feature-seo/' + route.feature + '.webp', origin).href,
+        uploadDate: copy.litV3?.video.uploadDate, duration: video.duration, inLanguage: lang })) : []),
+      // The single case recording slot of the archived version, once a file is set.
+      ...(copy.litV3?.video.src ? [{ '@type': 'VideoObject', name: copy.litV3.video.title, description: content.seoDescription,
+        contentUrl: new URL(copy.litV3.video.src, origin).href, thumbnailUrl: new URL(copy.litV3.video.poster ?? '/feature-seo/' + route.feature + '.webp', origin).href,
+        uploadDate: copy.litV3.video.uploadDate, duration: copy.litV3.video.duration, inLanguage: lang }] : []),
+      { '@type': 'FAQPage', mainEntity: faq.map(({ question, answer, example, resource }) => ({
+        '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer',
+          text: [answer, example, resource?.label[route.locale]].filter(Boolean).join('\n\n') },
       })) },
     ],
   };
@@ -47,6 +57,8 @@ export function renderFeature(route: FeatureRoute, script: string, styles: strin
       <title>{seoTitle}</title>
       <link rel="icon" type="image/webp" href={'/feature-seo/' + route.brand + '.webp'} />
       <meta name="description" content={seoDescription} />
+      {/* An archived variant points at the live page and stays out of the index. */}
+      {route.variant && <meta name="robots" content="noindex" />}
       <link rel="canonical" href={canonical} />
       {route.brand === 'wispaper' && <link rel="alternate" hrefLang="en" href={alternate('en')} />}
       <link rel="alternate" hrefLang="zh-CN" href={alternate('zh')} />

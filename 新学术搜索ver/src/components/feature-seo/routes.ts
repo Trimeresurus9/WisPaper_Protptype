@@ -1,7 +1,12 @@
 import type { Brand, Feature, Locale } from './content';
 
 export type { Brand as FeatureBrand, Feature as FeatureSlug, Locale as FeatureLocale } from './content';
-export type FeatureRoute = { brand: Brand; feature: Feature; locale: Locale };
+// `variant` keeps an earlier design reachable for comparison (?v=3); it is never indexed.
+export type FeatureRoute = { brand: Brand; feature: Feature; locale: Locale; variant?: 'v3' };
+
+export function featureVariant(search: string, route: FeatureRoute | null): FeatureRoute['variant'] {
+  return route?.feature === 'literature-review' && new URLSearchParams(search).get('v') === '3' ? 'v3' : undefined;
+}
 
 export const featureSlugs: Feature[] = ['paper-review', 'literature-review', 'idea-discovery', 'nsfc-proposal'];
 export const featureOrigins = { wispaper: 'https://www.wispaper.ai', qiewen: 'https://qiewenpaper.com' };

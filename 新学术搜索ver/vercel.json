@@ -6,6 +6,49 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/zh/literature-review",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:www\\.)?qiewenpaper\\.com"
+        },
+        {
+          "type": "query",
+          "key": "v",
+          "value": "3"
+        }
+      ],
+      "destination": "/feature-pages/qiewen/zh/literature-review.v3.html"
+    },
+    {
+      "source": "/:locale(en|zh)/literature-review",
+      "missing": [
+        {
+          "type": "host",
+          "value": "(?:www\\.)?qiewenpaper\\.com"
+        }
+      ],
+      "destination": "/feature-pages/wispaper/:locale/literature-review.v3.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "source": "/qiewen/zh/literature-review",
+      "destination": "/feature-pages/qiewen/zh/literature-review.v3.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": "3"
+        }
+      ]
+    },
+    {
       "source": "/zh/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal)",
       "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
       "destination": "/feature-pages/qiewen/zh/:feature.html"

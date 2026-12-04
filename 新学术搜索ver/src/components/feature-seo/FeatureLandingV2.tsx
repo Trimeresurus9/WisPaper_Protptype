@@ -5,29 +5,35 @@ import type { Composer } from './FeatureTaskForm';
 import { useFeatureScope } from './FeatureSpecimenScope';
 import type { LandingCopy } from './landingContent';
 import './feature-landing-v2.css';
+import './feature-tail.css';
+import { rv, useReveal } from './reveal';
 
 // Sections of the conversion-first template: advantages and the closing input.
 // The case player lives in FeatureCaseStudio, the output demos in FeatureCapabilities.
 
-export function FeatureAdvantages({ copy, content, locale }: { copy: LandingCopy; content: FeatureContent; locale: Locale }) {
+export function FeatureAdvantages({ copy, content, locale, tableOnly = false }: { copy: LandingCopy; content: FeatureContent; locale: Locale; tableOnly?: boolean }) {
   const { id } = useFeatureScope();
   const zh = locale === 'zh';
+  const reveal = useReveal<HTMLElement>();
   const ours = copy.eyebrow.split(' · ')[0];
   const generic = zh ? '通用 AI 聊天工具' : 'General AI chatbot';
-  return <section className="v2-advantages" aria-labelledby={id('v2-adv-title')}><div className="fx-inner">
-    <h2 id={id('v2-adv-title')}>{copy.advantagesHeading ?? copy.compareHeading}</h2>
-    <ul className="v2-adv-cards" role="list">{(copy.advantages ?? content.benefits).map(item => <li key={item.title}>
+  return <section className="v2-advantages" aria-labelledby={id('v2-adv-title')} {...(tableOnly ? reveal : {})}><div className="fx-inner">
+    {!tableOnly && <>
+      <h2 id={id('v2-adv-title')}>{copy.advantagesHeading ?? copy.compareHeading}</h2>
+      <ul className="v2-adv-cards" role="list">{(copy.advantages ?? content.benefits).map(item => <li key={item.title}>
       <h3>{item.title}</h3><p>{item.text}</p>
-    </li>)}</ul>
+      </li>)}</ul>
+    </>}
     {/* A visible heading, so the comparison is readable and indexable, not only labelled. */}
-    <h3 className="v2-compare-title" id={id('v2-compare-title')}>{copy.compareHeading}</h3>
-    <table className="fx-compare" aria-labelledby={id('v2-compare-title')}>
-      <thead><tr>
+    {tableOnly ? <h2 className="v2-compare-title v2-compare-solo rv" id={id('v2-adv-title')}>{copy.compareHeading}</h2>
+      : <h3 className="v2-compare-title" id={id('v2-compare-title')}>{copy.compareHeading}</h3>}
+    <table className="fx-compare" aria-labelledby={id(tableOnly ? 'v2-adv-title' : 'v2-compare-title')}>
+      <thead {...(tableOnly ? { className: "rv", style: rv(560) } : {})}><tr>
         <th scope="col"><span className="fs-visually-hidden">{zh ? '对比项' : 'Aspect'}</span></th>
         <th scope="col" className="fx-compare-ours">{ours}</th>
         <th scope="col">{generic}</th>
       </tr></thead>
-      <tbody>{copy.compare.map(row => <tr key={row.label}>
+      <tbody>{copy.compare.map((row, i) => <tr key={row.label} {...(tableOnly ? { className: "rv", style: rv(660 + i * 120) } : {})}>
         <th scope="row">{row.label}</th>
         <td className="fx-compare-ours" data-label={ours}><Check size={15} strokeWidth={2.4} aria-hidden="true"/>{row.ours}</td>
         <td data-label={generic}><X size={15} strokeWidth={2.2} aria-hidden="true"/>{row.generic}</td>
@@ -54,12 +60,15 @@ export function FeatureClosingInput({ copy, composer, placeholder, locale, uploa
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const zh = locale === 'zh';
-  return <section className="fx-closing" aria-labelledby={id('fx-closing-title')}><div className="fx-inner">
-    <h2 id={id('fx-closing-title')}>{copy.ctaHeading}</h2>
-    <p>{copy.ctaText}</p>
+  const reveal = useReveal<HTMLElement>(0.3);
+  const literature = Boolean(copy.litV3);
+  return <section className="fx-closing" aria-labelledby={id('fx-closing-title')} {...(literature ? reveal : {})}><div className="fx-inner">
+    {literature && <span className="fx-closing-glow" aria-hidden="true"/>}
+    <h2 id={id('fx-closing-title')} className={literature ? "rv" : undefined}>{copy.ctaHeading}</h2>
+    <p {...(literature ? { className: "rv", style: rv(110) } : {})}>{copy.ctaText}</p>
     {upload ? <button type="button" className="fx-closing-button v2-closing-upload" aria-haspopup="dialog" onClick={() => composer.current?.pickFile()}>
       <FileUp size={17} aria-hidden="true"/>{zh ? '选择 PDF 稿件' : 'Choose a PDF manuscript'}
-    </button> : <form className="v2-closing-form" onSubmit={event => {
+    </button> : <form className={literature ? "v2-closing-form rv" : "v2-closing-form"} style={literature ? rv(220) : undefined} onSubmit={event => {
       event.preventDefault();
       if (!text.trim()) { setError(zh ? '请先写下你的研究主题。' : 'Enter your research topic first.'); return; }
       setError(''); composer.current?.launchWith(text);

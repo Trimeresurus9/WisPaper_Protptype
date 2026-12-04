@@ -1,0 +1,153 @@
+/* Case window modelled on the Agent replay workspace. Fixed height in every state. */
+.v2-cases { container: fx-section / inline-size; background: linear-gradient(180deg, #fff, #f6faff); color: var(--ink); }
+.v2-cases .fx-inner { padding-block: clamp(8px, 1.5cqi, 20px) var(--fs-section-space, 72px); }
+.v2-cases h2 { margin: 0; color: var(--ink); font-size: clamp(22px, 2.4cqi, 30px); font-weight: 700; line-height: 1.3; letter-spacing: -.015em; text-align: center; }
+
+.l3s-studio {
+  margin-top: 16px; overflow: hidden; border: 1px solid #e3e8ef; border-radius: 16px; background: #fff;
+  box-shadow: 0 2px 6px rgb(17 24 39 / 4%), 0 30px 60px rgb(27 135 255 / 12%);
+}
+/* Window bar: dots on the left, the selected case's replay link on the right. */
+.l3s-window-bar { display: flex; align-items: center; height: 42px; padding: 0 10px 0 14px; border-bottom: 1px solid #eef0f3; background: linear-gradient(90deg, #f6faff, #f0f8ff); }
+.l3s-window-dots { display: inline-flex; gap: 6px; }
+.l3s-window-dots i { width: 10px; height: 10px; border-radius: 50%; background: #dfe5ec; }
+.l3s-case-replay {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 28px; margin-inline-start: auto; padding: 0 11px;
+  border: 1px solid #e3e8ef; border-radius: 30px; background: #fff; color: #0b6fe0; font-size: 12.5px; font-weight: 550;
+}
+.l3s-case-replay[hidden] { display: none; }
+.l3s-case-replay:hover { border-color: #9ccaff; }
+
+.l3s-studio-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); height: 400px; }
+
+/* Case list: titles only */
+.l3s-studio-side { min-height: 0; overflow-y: auto; padding: 12px 10px; border-inline-end: 1px solid #eef0f3; background: #fbfcfe; }
+.l3s-case-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fs-page .l3s-case-list button {
+  display: block; width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px;
+  background: transparent; color: #374151; font-size: 13px; font-weight: 600; line-height: 1.45; text-align: start;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.fs-page .l3s-case-list button:hover { background: #f1f6fd; }
+.fs-page .l3s-case-list button[aria-selected="true"] { border-color: #d6e7fb; background: #fff; color: #0b6fe0; box-shadow: 0 2px 8px rgb(27 135 255 / 10%); }
+.fs-page .l3s-case[data-soon] button { color: #b3bac4; font-weight: 500; cursor: default; }
+.fs-page .l3s-case[data-soon] button:hover { background: transparent; }
+
+/* Panel: chat pane and, when the replay has one, the side panel. */
+.l3s-case-panel { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.l3s-case-panel[data-panel] { grid-template-columns: minmax(0, 1fr) 320px; }
+.l3s-case-panel[hidden] { display: none; }
+
+/* Chat pane: newest content sits at the bottom, older messages scroll up out of view. */
+.l3s-ws-chat { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.l3s-ws-chat::before { position: absolute; inset: 0 0 auto; z-index: 1; height: 28px; content: ''; background: linear-gradient(#fff, rgb(255 255 255 / 0)); pointer-events: none; }
+.l3s-ws-scroll { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; height: 100%; padding: 18px 22px; }
+.l3s-msg { flex: none; min-width: 0; }
+.l3s-msg-user { display: flex; justify-content: flex-end; }
+.l3s-bubble {
+  max-width: 86%; padding: 10px 16px; border-radius: 16px 16px 0 16px; background: rgb(0 121 255 / 12%);
+  color: #23282f; font-size: 14px; line-height: 1.6;
+}
+.l3s-agent-name { display: flex; align-items: center; gap: 7px; color: #23282f; font-size: 14px; font-weight: 500; }
+.l3s-agent-logo { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, #3ea3ff, #1b87ff); }
+.l3s-process { display: flex; align-items: center; height: 24px; margin-top: 8px; overflow: hidden; color: #6e7989; font-size: 13.5px; white-space: nowrap; }
+.l3s-process > span { display: inline-flex; align-items: center; gap: 5px; }
+.l3s-process-working svg { color: #1b87ff; animation: l3s-spin 1.1s linear infinite; }
+.l3s-process-time { color: #6e7989; }
+.l3s-agent-work { display: grid; gap: 7px; margin-top: 10px; }
+.l3s-tools { display: grid; gap: 7px; margin: 6px 0 0; padding: 0; list-style: none; }
+.l3s-tools li { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #6e7989; font-size: 13.5px; }
+.l3s-tool-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.l3s-tool-name svg { flex: none; padding: 2px; border-radius: 50%; color: #fff; background: #3ea3ff; }
+.l3s-tool-meta { flex: none; color: rgb(110 121 137 / 60%); font-size: 12px; }
+
+/* Answer: the emphasis of the window */
+.l3s-msg-answer { display: grid; gap: 10px; }
+.l3s-done { display: flex; align-items: center; gap: 7px; color: #15803d; font-size: 14px; font-weight: 650; }
+
+/* The deliverable: a mini first page beside the key finding and the files */
+.l3s-deliver { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: start; padding: 14px; border: 1px solid #d6e7fb; border-radius: 14px; background: linear-gradient(180deg, #f6faff, #fff); }
+.l3s-deliver-page { display: grid; gap: 5px; align-content: start; height: 118px; padding: 10px 9px; border: 1px solid #e3e8ef; border-radius: 6px; background: #fff; box-shadow: 0 6px 16px rgb(17 24 39 / 8%); transform: rotate(-2deg); }
+.l3s-deliver-page-bar { display: block; width: 60%; height: 7px; margin-bottom: 4px; border-radius: 3px; background: linear-gradient(90deg, #3ea3ff, #1b87ff); }
+.l3s-deliver-page i { display: block; height: 4px; border-radius: 3px; background: #e6ebf1; }
+.l3s-deliver-page i.l3s-deliver-page-gap { margin-top: 6px; }
+.l3s-deliver-body { display: grid; gap: 8px; min-width: 0; }
+.l3s-deliver-kicker { overflow: hidden; color: #6b7280; font-size: 12px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.l3s-deliver .l3s-excerpt { padding: 0; border: 0; color: #23282f; font-size: 16px; font-weight: 650; line-height: 1.55; }
+.l3s-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.l3s-chips li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; background: #eef5ff; color: #0b4f9c; font-size: 11.5px; font-weight: 600; line-height: 1.7; white-space: nowrap; }
+.l3s-chips li svg { color: #1b87ff; }
+.l3s-chips li.l3s-chips-more { background: #f3f4f6; color: #6b7280; }
+.fs-page .l3s-start {
+  justify-self: end; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 0; border-radius: 30px;
+  color: #fff; background: linear-gradient(90deg, #3ea3ff, #1b87ff); font-size: 13px; font-weight: 600; box-shadow: 0 4px 12px rgb(27 135 255 / 22%);
+}
+.fs-page .l3s-start:hover { filter: brightness(1.05); }
+
+/* Side panel: the replay's search results or research plan */
+.l3s-ws-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: hidden; padding: 14px 16px; border-inline-start: 1px solid #eef0f3; background: #fff; }
+.l3s-ws-panel-title { flex: none; color: #23282f; font-size: 14.5px; font-weight: 500; }
+.l3s-ws-papers { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.l3s-paper { display: grid; gap: 6px; padding: 12px; border: 1px solid #eef0f3; border-radius: 10px; background: #fff; }
+.l3s-paper-head { display: flex; align-items: flex-start; gap: 8px; }
+.l3s-paper-head b { flex: 1; display: -webkit-box; overflow: hidden; color: #23282f; font-size: 13px; font-weight: 600; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.l3s-paper-status { flex: none; padding: 0 7px; border-radius: 16px; background: rgb(0 121 255 / 10%); color: #0079ff; font-size: 11.5px; line-height: 1.7; }
+.l3s-paper-info { overflow: hidden; color: rgb(43 100 42); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
+.l3s-paper-tags { display: flex; gap: 5px; }
+.l3s-paper-tags span { padding: 0 7px; border: 1px solid rgb(43 100 42 / 10%); border-radius: 16px; background: rgb(43 100 42 / 10%); color: rgb(52 118 89); font-size: 11px; line-height: 1.7; }
+.l3s-paper-cited { color: rgb(17 31 164); font-size: 11.5px; }
+.l3s-ws-doc { display: grid; gap: 14px; }
+.l3s-ws-doc-section { display: grid; gap: 6px; }
+.l3s-ws-doc-section b { color: #23282f; font-size: 13px; font-weight: 600; }
+.l3s-sk { display: block; height: 8px; border-radius: 6px; background: #e8edf3; }
+.l3s-sk-head { height: 10px; background: #dfe5ec; }
+
+/* Playback: every element keeps its space and fades in on its beat; the track scrolls to follow. */
+.l3s-studio[data-armed] .l3s-ws-scroll { justify-content: flex-start; height: auto; will-change: transform; transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
+.l3s-studio[data-armed] .l3s-ws-scroll[data-instant] { transition: none; }
+.l3s-studio[data-armed] .l3s-beat { opacity: 0; transform: translateY(10px); transition: opacity .55s cubic-bezier(.22, 1, .36, 1), transform .55s cubic-bezier(.22, 1, .36, 1); }
+.l3s-studio[data-armed] .l3s-beat[data-on] { opacity: 1; transform: none; }
+.l3s-studio[data-armed] .l3s-ws-scroll[data-instant] .l3s-beat { transition: none; }
+.l3s-tools li[data-running] { color: #0b6fe0; }
+.l3s-tools li[data-running] .l3s-tool-name svg { background: #1b87ff; box-shadow: 0 0 0 4px rgb(27 135 255 / 16%); }
+.l3s-tools li .l3s-tool-name svg { transition: box-shadow .3s ease; }
+/* The side panel: the placeholder crossfades into the first results. */
+.l3s-ws-stack { display: grid; min-height: 0; }
+.l3s-ws-stack > * { grid-area: 1 / 1; min-width: 0; }
+.l3s-ws-placeholder { display: grid; gap: 10px; align-content: start; transition: opacity .5s ease; }
+.l3s-ws-placeholder[data-off] { opacity: 0; }
+/* Crossfade between cases: the old case fades out, the new one fades in as it is shown. */
+@keyframes l3s-panel-in { from { opacity: 0; } }
+.l3s-case-panel { transition: opacity .32s ease; }
+.l3s-studio[data-armed] .l3s-case-panel { animation: l3s-panel-in .4s ease both; }
+.l3s-case-panel[data-fading] { opacity: 0; }
+/* Progress of the case that is playing */
+.fs-page .l3s-case-list button { position: relative; overflow: hidden; }
+.l3s-case-progress { position: absolute; inset: auto 10px 5px; height: 2px; border-radius: 2px; background: #e3eefb; }
+.l3s-case-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3ea3ff, #1b87ff); transform-origin: left; transition: transform .6s linear; }
+
+@keyframes l3s-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .l3s-process-working svg { animation: none; }
+  .l3s-ws-scroll, .l3s-beat, .l3s-case-panel, .l3s-ws-placeholder { transition: none !important; animation: none !important; }
+}
+/* Narrow screens: case strip above a full-width chat; the side panel is left out. */
+@container fx-section (max-width: 760px) {
+  .l3s-studio-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 420px; height: auto; }
+  .l3s-studio-side { padding: 10px; border-inline-end: 0; border-bottom: 1px solid #eef0f3; }
+  .l3s-case-list { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; }
+  .l3s-case-list li { flex: 0 0 72%; scroll-snap-align: start; }
+  .fs-page .l3s-case-list button { height: 64px; border-color: #e5e7eb; background: #fff; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .l3s-case-panel[data-panel] { grid-template-columns: minmax(0, 1fr); }
+  .l3s-ws-panel { display: none; }
+  .l3s-ws-scroll { gap: 12px; padding: 14px; }
+  .l3s-deliver { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .l3s-deliver-page { height: 86px; padding: 8px 7px; }
+  .l3s-deliver .l3s-excerpt { font-size: 14.5px; }
+  .l3s-bubble { max-width: 94%; font-size: 13.5px; }
+}
+/* Mid widths: keep the chat readable by narrowing the side panel. */
+@container fx-section (max-width: 1040px) and (min-width: 761px) {
+  .l3s-studio-body { grid-template-columns: 200px minmax(0, 1fr); }
+  .l3s-case-panel[data-panel] { grid-template-columns: minmax(0, 1fr) 260px; }
+}
