@@ -16,7 +16,8 @@ export function resolveFeatureHref(href: string, basePath?: string) {
   return url.origin === base.origin ? url.pathname + url.search + url.hash : url.href;
 }
 
-export function FeaturePageFrame({ page, children }: { page: FeatureRoute; children: ReactNode }) {
+// `still` turns off every scroll-triggered entrance on the page; hover and toggles still respond.
+export function FeaturePageFrame({ page, children, still = false }: { page: FeatureRoute; children: ReactNode; still?: boolean }) {
   const { feature, brand, locale } = page;
   const { preview, basePath } = useFeatureScope();
   const zh = locale === 'zh';
@@ -39,7 +40,7 @@ export function FeaturePageFrame({ page, children }: { page: FeatureRoute; child
     </a>)}
   </nav>;
 
-  return <div className={'fs-page fs-' + feature} lang={zh ? 'zh-CN' : 'en'}>
+  return <div className={'fs-page fs-' + feature} lang={zh ? 'zh-CN' : 'en'} data-still={still || undefined}>
     <header className="fs-header"><div className="fs-header-inner">
       {brandLink}
       <div className="fs-desktop-nav">{toolsNav}</div>
@@ -78,9 +79,9 @@ export function FeaturePageFrame({ page, children }: { page: FeatureRoute; child
   </div>;
 }
 
-type HeroProps = { title: string; form: ReactNode; eyebrow?: string; subtitle?: string; trust?: string[] };
+type HeroProps = { title: string; form: ReactNode; eyebrow?: string; subtitle?: string; trust?: string[]; media?: ReactNode };
 
-export function FeatureHero({ title, form, eyebrow, subtitle, trust }: HeroProps) {
+export function FeatureHero({ title, form, eyebrow, subtitle, trust, media }: HeroProps) {
   const { id, preview } = useFeatureScope();
   const Heading = preview ? 'h3' : 'h1';
   return <section className="fs-hero" data-specimen={preview || undefined} aria-labelledby={id('fs-page-title')}>
@@ -93,5 +94,6 @@ export function FeatureHero({ title, form, eyebrow, subtitle, trust }: HeroProps
       {!!trust?.length && <ul className="fs-trust">{trust.map(item =>
         <li key={item}><Check size={14} strokeWidth={2.4} aria-hidden="true"/>{item}</li>)}</ul>}
     </div>
+    {media && <div className="fs-hero-media">{media}</div>}
   </section>;
 }

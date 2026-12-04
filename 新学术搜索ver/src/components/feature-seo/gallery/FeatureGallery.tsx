@@ -32,7 +32,7 @@ function Specimen({ module, page, composer, onExample }: {
     case 'steps': return copy.studio && copy.cases
       ? <FeatureCaseStudio heading={copy.casesHeading ?? ''} cases={copy.cases} studio={copy.studio} locale={page.locale} agentName={brandName(page.brand)}/> : null;
     case 'capabilities': return <FeatureCapabilities copy={copy} locale={page.locale}/>;
-    case 'guide': return <FeatureDecisionGuide page={page} content={content} faqOnly/>;
+    case 'guide': return <FeatureDecisionGuide page={page} content={content} faqOnly items={copy.litV4?.faq}/>;
   }
 }
 

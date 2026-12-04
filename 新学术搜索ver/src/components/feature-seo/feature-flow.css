@@ -83,3 +83,20 @@
   .flow-bubble { max-width: 100%; }
   .flow-window { --ilo-scroll-window: 15rem; height: 15rem; }
 }
+
+.flow-role { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #f3f4f6; color: #6b7280; font: 600 11px/1.7 'SF Mono', ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; }
+.flow-role[data-agent] { background: rgb(0 121 255 / 10%); color: #0b6fe0; }
+.fs-literature-review .flow-step h3 { margin-top: 10px; }
+
+
+/* The tutorial steps that are yours: a quiet checklist under the request or the deliverable */
+.flow-you { display: grid; gap: 12px; margin-top: 16px; }
+.flow-you-step b { display: block; color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.flow-you-step ul { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.flow-you-step li { position: relative; padding-inline-start: 14px; color: var(--fs-muted); font-size: 13px; line-height: 1.6; }
+.flow-you-step li::before { position: absolute; top: .62em; left: 2px; width: 5px; height: 5px; border-radius: 50%; content: ''; background: #b3bac4; }
+.flow-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.flow-modes span { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 12px; color: #6b7280; font-size: 12px; line-height: 1.5; }
+.flow-modes span:first-child { border-color: #9ccaff; background: #f3f8ff; }
+.flow-modes b { color: var(--ink); font-size: 13px; font-weight: 600; }
+.flow-content-last .flow-you { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e5e7eb; }

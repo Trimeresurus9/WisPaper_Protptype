@@ -1,0 +1,6 @@
+/* Shared entrance for the closing sections (see reveal.ts), same curve as the timeline cards. */
+@keyframes rv-item { 0% { opacity: 0; filter: blur(4px); transform: translateY(8px); } }
+@keyframes rv-glow { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(1); } 50% { opacity: .9; transform: translate(-50%, -50%) scale(1.06); } }
+[data-armed] .rv { animation: rv-item .5s cubic-bezier(.16, 1, .3, 1) both paused; }
+[data-armed][data-inview] .rv { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .rv { animation: none !important; } }

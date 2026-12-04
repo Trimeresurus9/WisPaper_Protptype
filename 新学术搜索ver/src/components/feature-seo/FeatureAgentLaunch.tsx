@@ -4,7 +4,8 @@ import { readHomeSession } from '../home-task-config';
 import { agentCreditState } from '../../utils/mockCredits';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { FeatureLogin, signInToFeatureTask } from './featureTask';
-import { featureName, featurePrompt, loadFeatureTask, trackFeatureInteraction, type LocalFeatureTask } from './featureTaskState';
+import { featureLabels } from './routes';
+import { featurePrompt, loadFeatureTask, trackFeatureInteraction, type LocalFeatureTask } from './featureTaskState';
 
 type Props = {
   id: string; credits: number; creditsReady: boolean; onActive: (active: boolean) => void;
@@ -45,7 +46,7 @@ export function FeatureAgentLaunch({ id, credits, creditsReady, onActive, onRech
       setSignedIn(true);
     } catch { setFailed(true); }
   }} />;
-  return <BrowserResearch initialTask={featurePrompt(task)} initialSkill={featureName(task)} featureTask={task}
+  return <BrowserResearch initialTask={featurePrompt(task)} initialSkill={featureLabels[task.feature][task.locale]} featureTask={task}
     userCredits={credits} creditState={agentCreditState(credits)} onRecharge={onRecharge}
     onUpgrade={onUpgrade} onBack={back} onNavigate={onNavigate} />;
 }

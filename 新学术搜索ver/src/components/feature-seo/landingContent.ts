@@ -1,4 +1,6 @@
 import type { Brand, Feature, Locale } from './content'
+import type { FeatureRoute } from './routes'
+import { sourceSlugs } from './sourceRoutes'
 
 // Sections added around the hero and case: chips, output preview, steps, audiences and comparison.
 // Feature claims follow the four Agent skills (academic-literature, idea-dialogue, peer-reviewer, nsfc-proposal).
@@ -10,7 +12,9 @@ export type PreviewRow = { tag: string; tone?: 'major' | 'minor' | 'done' | 'doi
 export type CaseCard = {
   discipline: string; title: string; summary: string; url?: string; topic?: string; soon?: boolean; replayLabel?: string
   mode?: string; outputs?: string[]; excerpt?: string; request?: string
+  steps?: string[]
   ws?: Workspace
+  replayElapsed?: string
 }
 // What the replay's own workspace showed: the side panel, delivered files and total processing time.
 export type Paper = { title: string; status: 'Perfect' | 'Partial'; info: string; tags: string[]; cited: number }
@@ -20,7 +24,11 @@ export type Workspace = {
   fileCount?: number
   panel: { kind: 'papers'; title: string; papers: Paper[] } | { kind: 'doc'; title: string; sections?: string[] }
 }
-export type Tutorial = { heading: string; intro: string; toolLabel: string; flowHeading?: string; steps: { title: string; points: string[]; tool: string }[] }
+export type Tutorial = {
+  heading: string; intro: string; toolLabel: string; flowHeading?: string
+  steps: { title: string; points: string[]; tool: string; phase?: 0 | 1 | 2 }[]
+  modes?: { label: string; text: string }[]
+}
 // Capability cards: each plays a short demo of one deliverable (DeepSeek Harness style).
 // Secondary content is drawn as skeleton bars: a number is a bar's width in %, null a skeleton cell.
 export type DocLine = { t: 'h' | 'p'; text?: string; sk?: number[]; tag?: string; tone?: PreviewRow['tone'] }
@@ -35,7 +43,49 @@ export type Capability = { title: string; text: string } & (
   | { kind: 'taxonomy'; root: string; branches: { title: string; cites: number }[]; more: number; refs: string; link: string; url: string }
 )
 export type Studio = { working: string; steps: string[]; done: string }
+export type LitV3 = {
+  proof: { kicker: string; heading: string; lead: string; fieldNote: string; open: string; caption: string; contrast: string
+    citation: { cite: string; title: string; url: string; fields: [string, string][] }
+    pending: { label: string; field: string; text: string } }
+  // To show the recording, set src (e.g. /feature-seo/videos/literature-review.mp4), poster, duration (ISO 8601, e.g. PT1M30S)
+  // and uploadDate (e.g. 2026-12-10); the player and the VideoObject structured data switch on automatically.
+  video: { heading: string; lead: string; title: string; placeholder: string; src?: string; poster?: string; duration?: string; uploadDate?: string
+    labels: { ask: string; work: string; result: string; more: string }
+    // Screen recordings shown in the hero of the current version (WisPaper editions only).
+    recordings?: { title: string; summary: string; src: string; duration: string; url?: string }[]; uploadDate?: string }
+  points: { heading: string; lead: string; cards: { title: string; text: string; caption: string; kind: 'split' | 'retry' | 'read' }[]
+    split: { root: string; branches: string[]; more: number }; retry: { state: 'fail' | 'turn' | 'ok'; text: string }[]
+    read: { full: string; fullWhere: string; abstract: string } }
+  scenarios: { heading: string; problemLabel: string; solutionLabel: string
+    items: { title: string; problem: string; solution: string; link?: { label: string; url: string } }[] }
+  after: { heading: string; lead: string; items: { title: string; text: string; example?: string }[]; link: string }
+}
+// Literature review, fourth round: one message per section, no repeats.
+export const reviewFaqResources = {
+  survey: { path: sourceSlugs.survey, label: { zh: '阅读公开综述样例', en: 'Read a published review example' } },
+  search: { path: sourceSlugs.search, label: { zh: '检索主题相关论文', en: 'Find papers on your topic' } },
+}
+export type FaqItem = {
+  question: string; answer: string; example?: string; resource?: { path: string; label: Record<Locale, string> }
+}
+export type LitV4 = {
+  proof: { heading: string; lead: string; docTitle: string; docMeta: string
+    para: ({ t: string } | { cite: string; on?: boolean })[]
+    citation: { cite: string; title: string; url: string; fields: [string, string][] }
+    fieldNote: string; open: string; points: { title: string; text: string }[] }
+  caps: { heading: string; lead: string; cards: { title: string; text: string }[]
+    split: { query: string; root: string; branches: string[]; more: number }
+    outline: { title: string; sections: string[] }
+    note: { title: string; source: string; rows: [string, string][] } }
+  after: { heading: string; lead: string
+    figure: { title: string; text: string; ask: string; boxes: string[]; link?: { label: string; url: string } }
+    project: { title: string; text: string; name: string; chats: { title: string; state: string }[]; ask: string; link: string } }
+  howto: { heading: string; intro: string; steps: { title: string; points: string[] }[] }
+  faq: FaqItem[]
+}
 export type LandingCopy = {
+  litV3?: LitV3
+  litV4?: LitV4
   studio?: Studio
   capabilities?: Capability[]
   casesHeading?: string
@@ -71,7 +121,7 @@ export type LandingCopy = {
 export const brandName = (brand: Brand) => brand === 'qiewen' ? '切问学术' : 'WisPaper'
 const shortName = (brand: Brand) => brand === 'qiewen' ? '切问' : 'WisPaper'
 
-function zh(feature: Feature, brand: Brand): LandingCopy {
+function zh(feature: Feature, brand: Brand, variant?: FeatureRoute['variant']): LandingCopy {
   const B = shortName(brand)
   // Latin brand names take spaces inside Chinese text; 切问 does not.
   const spaced = (name: string) => /^[A-Za-z]/.test(name) ? ' ' + name + ' ' : name
@@ -163,11 +213,11 @@ function zh(feature: Feature, brand: Brand): LandingCopy {
     }
     case 'literature-review': return {
       studio: { working: '正在检索并撰写综述', steps: ['检索论文', '筛选最相关的文献', '按研究路线分组', '逐节撰写综述', '由检索记录生成参考文献'], done: '综述已完成' },
-      casesHeading: '看看别人用它写了什么综述',
+      casesHeading: '从真实案例，看一篇综述如何写成',
       cases: literatureCases(brand, 'zh'),
       advantagesHeading: '为什么用' + spaced(B) + '写文献综述',
       advantages: [
-        { title: '参考文献真实可查', text: '每篇引用都来自学术检索结果，可以直接打开原文，不会出现编造的文献。' },
+        { title: '参考文献真实可查', text: '引用来自学术检索结果，可以打开原文核对。' },
         { title: '每条结论都有出处', text: '每篇论文附证据笔记，标明结论来自全文还是摘要，写进论文前方便逐条核对。' },
         { title: '写出研究现状和研究空白', text: '按研究路线归纳已有工作，指出结论分歧和尚未解决的问题，而不是逐篇罗列摘要。' },
       ],
@@ -178,18 +228,19 @@ function zh(feature: Feature, brand: Brand): LandingCopy {
         toolLabel: '用 ' + B,
         steps: [
           { title: '定范围', points: ['写清研究问题、时间范围和子方向', '范围太大时，先拆成 2–3 个子问题'], tool: '输入主题时一并写明' },
-          { title: '检索与筛选', points: ['用一句话描述问题去检索，不只堆关键词', '查新读 3–5 篇，领域综述读 20 篇以上'], tool: '快速综述一次深度检索，深度综述按子问题检索' },
+          { title: '检索与筛选', points: ['用一句话描述问题去检索，不只堆关键词', '查新时先读最接近的工作，写领域综述时再补齐各研究方向的代表文献'], tool: '快速综述一次深度检索，深度综述按子问题检索' },
           { title: '按研究路线分组', points: ['按方法或观点归类，不要逐篇复述', '画一张分类图，看清各条路线'], tool: '快速综述自动生成分类图' },
           { title: '写出分歧和空白', points: ['每组写主要结论和彼此矛盾的地方', '说明矛盾的原因和尚未解决的问题'], tool: '综述按分歧组织，并提出判断' },
           { title: '核对引用', points: ['每条结论回到原文核对', '注意适用条件和论文版本'], tool: '参考文献由检索记录生成，每篇附证据笔记' },
         ],
       },
       eyebrow: '文献综述 · AI Survey',
-      examplesLabel: '试试',
+      examplesLabel: '快速开始',
       chips: [
-        { label: '大模型幻觉检测', topic: '梳理近五年大语言模型幻觉检测的研究，比较主要方法、评测数据集和结论。' },
-        { label: '肠道菌群与抑郁症', topic: '综述肠道菌群与抑郁症关系的研究，区分动物实验、观察性研究和临床试验的证据。' },
-        { label: '有没有人做过', topic: '帮我看看有没有人做过用检索增强方法生成代码的研究，列出最接近的几项工作，并说明它们和我的想法有什么不同。' },
+        { label: '大模型幻觉检测进展', topic: '梳理近五年大语言模型幻觉检测的研究现状，比较主要方法、评测数据集和结论。' },
+        { label: '代码生成选题查新', topic: '帮我看看有没有人做过用检索增强方法生成代码的研究，列出最接近的几项工作，并说明它们和我的想法有什么不同。' },
+        { label: '分子性质预测的相关工作', topic: '为一篇关于图神经网络预测分子性质的论文写相关工作，按方法路线归纳已有研究。' },
+        { label: '肠道菌群研究空白', topic: '梳理肠道菌群与抑郁症关系的研究，指出证据不足和尚未解决的问题。' },
       ],
       trust: ['免费试用', '几分钟出稿', '引用来自真实检索'],
       output: {
@@ -207,14 +258,14 @@ function zh(feature: Feature, brand: Brand): LandingCopy {
         points: [
           { title: '快速综述 · AI Survey', text: '只读摘要，几分钟出稿' },
           { title: '深度综述', text: '按子问题检索，可读全文' },
-          { title: '3 篇到 20 篇以上', text: '从查新到领域综述' },
+          { title: '自定检索范围', text: '注明要覆盖的年份、研究对象和方法' },
         ],
       },
       stepsHeading: '怎么用',
       steps: [
-        { title: '输入主题', text: '可注明年份、方向或篇幅' },
-        { title: '选择模式', text: '快速综述或深度综述' },
-        { title: '阅读核对', text: '点开引用即可看原论文' },
+        { title: '提出问题，选择模式', text: '写清问题和范围，再选快速或深度综述。' },
+        { title: '检索、归纳并撰写', text: '检索论文、按研究路线分组、写出分歧，引用自动生成。' },
+        { title: '拿到综述，逐条核对', text: '写进论文前，回到原文核对每条结论。' },
       ],
       audienceHeading: '谁适合用 AI 写文献综述',
       audiences: [
@@ -222,13 +273,18 @@ function zh(feature: Feature, brand: Brand): LandingCopy {
         { title: '写论文相关工作的作者', text: '对比已有方法和结论，找准自己工作的位置。' },
         { title: '进入新领域的研究者', text: '先查有没有人做过，再决定研究方向。' },
       ],
-      compareHeading: 'AI 写文献综述，和通用聊天工具有什么区别？',
+      compareHeading: 'AI 写文献综述，和通用 AI 工具有什么区别？',
       compare: [
-        { label: '参考文献', ours: '来自学术检索结果，可打开原文', generic: '可能编造查不到的文献' },
-        { label: '写法', ours: '按研究路线综合，提出判断', generic: '逐篇复述摘要' },
-        { label: '核对', ours: '每篇论文都有证据笔记', generic: '难以追溯结论出处' },
+        { label: '文献真实性', ours: '每篇文献和引用字段都来自真实检索，可直达原刊', generic: '可能编造查不到的文献' },
+        { label: '检索范围', ours: '自动拆解子方向，交叉检索', generic: '你输入什么就只查什么' },
+        ...(variant === 'v3' ? [{ label: '遇到无权限文献', ours: '自动找开放获取版本或预印本替代', generic: '报错，或直接跳过' }] : []),
+        { label: '写完之后', ours: '同一个 Agent 里接着画框架图、找创新点', generic: '输出一篇文字就结束' },
       ],
       questions: [
+        { question: 'AI 写的文献综述会编造参考文献吗？', answer: '有可能，写进论文前仍需核实。综述里的每一篇论文和每个引用字段（作者、年份、期刊、DOI）都来自真实检索结果，逐字照抄，不凭记忆补；检索记录缺失的字段会留空并标“待核验”。每条引用都可以一键直达原刊核对。' },
+        { question: '遇到没有下载权限的论文怎么办？', answer: B + ' 会自动调整检索策略，寻找内容最接近的开放获取版本或预印本；确实拿不到全文的，会标明“仅依据摘要”。' },
+        { question: '综述写完，能接着画框架图吗？', answer: '可以。在同一个对话里说“根据综述结构画一张机制主图”，就能得到可放进 PPT 汇报的结构图。' },
+        { question: '可以控制综述里的论文数量吗？', answer: '可以在主题里说明希望覆盖的文献数量和范围，实际纳入哪些论文取决于它们与问题的相关性。' },
         { question: '快速综述和深度综述有什么区别？', answer: '快速综述只读摘要，几分钟给出简短综述和分类图。深度综述按子问题检索、可精读全文，耗时更长。' },
         { question: '只想查查有没有人做过，可以吗？', answer: '可以。写下你的想法，' + B + ' 会找出最接近的几项工作并说明差别。' },
         { question: '能写“国内外研究现状”吗？', answer: '可以。输入课题方向并注明“国内外研究现状”，综述会按研究路线整理代表工作和尚未解决的问题。' },
@@ -394,7 +450,7 @@ function zh(feature: Feature, brand: Brand): LandingCopy {
   }
 }
 
-function en(feature: Feature): LandingCopy {
+function en(feature: Feature, variant?: FeatureRoute['variant']): LandingCopy {
   const about = {
     question: 'What is WisPaper?',
     answer: 'WisPaper is an AI research agent for scholarly search, idea discovery, literature reviews, paper review and more. Papers are cited only from search results.',
@@ -486,7 +542,7 @@ function en(feature: Feature): LandingCopy {
       cases: literatureCases('wispaper', 'en'),
       advantagesHeading: 'Why use WisPaper for your literature review',
       advantages: [
-        { title: 'Real, checkable references', text: 'Every citation comes from scholarly search results and links to the paper. No invented references.' },
+        { title: 'Real, checkable references', text: 'Every citation comes from scholarly search results and links to the paper for verification.' },
         { title: 'A source for every claim', text: 'Each paper has an evidence note showing whether a claim rests on the full text or the abstract.' },
         { title: 'The state of the art and the gaps', text: 'It groups prior work by approach and points out disagreements and open questions.' },
       ],
@@ -497,18 +553,19 @@ function en(feature: Feature): LandingCopy {
         toolLabel: 'With WisPaper',
         steps: [
           { title: 'Set the scope', points: ['State the question, years and subtopics', 'Split a broad topic into 2–3 sub-questions'], tool: 'Add the scope to your topic' },
-          { title: 'Search and screen', points: ['Describe the problem in a sentence, not just keywords', '3–5 papers for a novelty check, 20+ for a survey'], tool: 'Quick: one deep search. Deep: one per sub-question' },
+          { title: 'Search and screen', points: ['Describe the problem in a sentence, not just keywords', 'For a novelty check, read the closest studies first; for a field review, include key papers from each area'], tool: 'Quick: one deep search. Deep: one per sub-question' },
           { title: 'Group by approach', points: ['Group by method or view, not paper by paper', 'Draw a taxonomy to see each line of work'], tool: 'Quick review draws the taxonomy' },
           { title: 'Write disagreements and gaps', points: ['State each group’s findings and conflicts', 'Explain why they conflict and what is open'], tool: 'Organised around disagreements, with a view' },
           { title: 'Verify citations', points: ['Check each claim against the original', 'Note the conditions and paper version'], tool: 'References from search records, with evidence notes' },
         ],
       },
       eyebrow: 'Literature Review · AI Survey',
-      examplesLabel: 'Try',
+      examplesLabel: 'Quick start',
       chips: [
-        { label: 'LLM hallucination', topic: 'Review research from the past five years on detecting hallucinations in large language models. Compare the main methods, benchmarks and findings.' },
-        { label: 'Gut microbiome', topic: 'Review research on the gut microbiome and depression. Separate evidence from animal studies, observational studies and clinical trials.' },
-        { label: 'Has anyone done this?', topic: 'Is there prior work on retrieval-augmented code generation? List the closest studies and how they differ from my idea.' },
+        { label: 'Survey LLM hallucination detection', topic: 'Review five years of research on detecting hallucinations in large language models. Compare the main methods, benchmarks and findings.' },
+        { label: 'Check prior work on code generation', topic: 'Is there prior work on retrieval-augmented code generation? List the closest studies and how they differ from my idea.' },
+        { label: 'Compare molecular prediction methods', topic: 'Write the related-work section for a paper on graph neural networks for molecular property prediction, grouped by approach.' },
+        { label: 'Find gaps in microbiome research', topic: 'Review research on the gut microbiome and depression, and point out where the evidence is thin or the questions are still open.' },
       ],
       trust: ['Free to try', 'Ready in minutes', 'Citations from real search'],
       output: {
@@ -526,14 +583,14 @@ function en(feature: Feature): LandingCopy {
         points: [
           { title: 'Quick review · AI Survey', text: 'Abstracts only, ready in minutes' },
           { title: 'Deep review', text: 'Per sub-question, full texts' },
-          { title: '3 to 20+ papers', text: 'From novelty check to survey' },
+          { title: 'Custom search scope', text: 'Specify the years, populations and methods to cover' },
         ],
       },
       stepsHeading: 'How it works',
       steps: [
-        { title: 'Enter a topic', text: 'Add years, subtopics or length' },
-        { title: 'Pick a mode', text: 'Quick or deep review' },
-        { title: 'Read and check', text: 'Open any citation' },
+        { title: 'Ask, and pick a mode', text: 'State the question and scope, then choose a quick or deep review.' },
+        { title: 'Search, group and write', text: 'It searches, groups papers by approach and states disagreements. References are generated.' },
+        { title: 'Get the review, then verify', text: 'Check each claim against the original before you cite it.' },
       ],
       audienceHeading: 'Who uses an AI literature review tool',
       audiences: [
@@ -541,13 +598,18 @@ function en(feature: Feature): LandingCopy {
         { title: 'Authors writing related work', text: 'Compare prior methods and findings to position your contribution.' },
         { title: 'Researchers entering a new field', text: 'Check for prior work before you commit to a direction.' },
       ],
-      compareHeading: 'AI literature review vs. a general-purpose chatbot',
+      compareHeading: 'AI literature review vs. general-purpose AI tools',
       compare: [
-        { label: 'References', ours: 'From scholarly search, linked to the paper', generic: 'May invent references' },
-        { label: 'Writing', ours: 'A synthesis that takes a view', generic: 'One summary per paper' },
-        { label: 'Checking', ours: 'An evidence note per paper', generic: 'Hard to trace a claim' },
+        { label: 'Real references', ours: 'Every paper and citation detail comes from real search results', generic: 'May invent references that do not exist' },
+        { label: 'Search coverage', ours: 'Splits the topic into sub-questions and searches each', generic: 'Searches only the words you typed' },
+        ...(variant === 'v3' ? [{ label: 'Paywalled papers', ours: 'Finds open-access versions or preprints instead', generic: 'Errors out or skips them' }] : []),
+        { label: 'After the review', ours: 'Keep going in the same agent: figures, research ideas', generic: 'Stops at a block of text' },
       ],
       questions: [
+        { question: 'Does an AI literature review invent references?', answer: 'It can. Check the original paper before you cite it. Every paper and every citation detail (authors, year, venue, DOI) is copied from real search results, never filled in from memory. Missing fields stay empty and are marked “to verify”, and every reference links to the source.' },
+        { question: 'What if a paper is behind a paywall?', answer: 'WisPaper changes its search strategy and looks for the closest open-access version or preprint. If the full text is still unavailable, the paper is marked as abstract-only.' },
+        { question: 'Can it draw a framework figure after the review?', answer: 'Yes. In the same conversation, ask it to draw a mechanism figure from the review structure and you get a figure ready for your slides.' },
+        { question: 'Can I control how many papers are included?', answer: 'You can specify a target number of papers and the scope in your request. Which studies belong in the review depends on their relevance to your question.' },
         { question: 'Quick or deep review?', answer: 'Quick reads abstracts and delivers a short survey with a taxonomy figure in minutes. Deep searches each sub-question, can read full texts and takes longer.' },
         { question: 'Can I just check for prior work?', answer: 'Yes. Describe your idea and WisPaper finds the closest studies and how they differ.' },
         about, cost('the literature review tool'),
@@ -712,11 +774,22 @@ function en(feature: Feature): LandingCopy {
   }
 }
 
-export function getLandingCopy(feature: Feature, brand: Brand, locale: Locale): LandingCopy {
+export function getLandingCopy(feature: Feature, brand: Brand, locale: Locale, variant?: FeatureRoute['variant']): LandingCopy {
   const lang: Locale = locale === 'en' && brand === 'wispaper' ? 'en' : 'zh'
-  const copy = lang === 'en' ? en(feature) : zh(feature, brand)
-  const cases = copy.cases?.map(card => ({ ...card, ws: card.url ? workspace(card.url, lang) : undefined }))
-  return { ...copy, cases, capabilities: capabilities(feature, lang, brand) }
+  const copy = lang === 'en' ? en(feature, variant) : zh(feature, brand, variant)
+  const cases = copy.cases?.map(card => {
+    const ws = card.url ? workspace(card.url, lang) : undefined
+    return { ...card, ws: ws && card.replayElapsed ? { ...ws, elapsed: card.replayElapsed } : ws }
+  })
+  const base = { ...copy, cases, capabilities: capabilities(feature, lang, brand) }
+  if (feature !== 'literature-review') return base
+  const modes = lang === 'zh'
+    ? [{ label: '快速综述', text: '只读摘要，几分钟出稿' }, { label: '深度综述', text: '按子问题检索，精读全文' }]
+    : [{ label: 'Quick review', text: 'Abstracts only, minutes' }, { label: 'Deep review', text: 'Per sub-question, full text' }]
+  const phases = [0, 1, 1, 1, 2] as const
+  return { ...base, litV3: literatureV3(brand, lang), litV4: literatureV4(brand, lang),
+    cases: cases?.map(card => ({ ...card, steps: card.url ? caseSteps(card.url, lang) : undefined })),
+    tutorial: copy.tutorial && { ...copy.tutorial, modes, steps: copy.tutorial.steps.map((step, i) => ({ ...step, phase: phases[i] })) } }
 }
 
 // Demo content is illustrative and labelled as such on the page (output.previewNote).
@@ -870,6 +943,218 @@ function quickReviewTaxonomy(brand: Brand, locale: Locale): Capability {
   }
 }
 
+// The fourth-round citation and sample outline share the marine cloud brightening topic.
+// Search directions come from a public survey.
+function literatureV4(brand: Brand, locale: Locale): LitV4 {
+  const zh = locale === 'zh'
+  const qiewen = brand === 'qiewen'
+  const B = shortName(brand)
+  const sp = qiewen ? B : ' ' + B + ' '
+  const data = qiewen ? ultrasoundTaxonomy : hypothesisTaxonomy
+  const branches = data.branches.slice(0, 3).map(b => b.title)
+  const more = Math.max(0, data.branches.length - 3)
+  const citation = { cite: '[3]', title: 'Aerosol-cloud-climate cooling overestimated by ship-track data', url: 'https://doi.org/10.1126/science.abd3980',
+    fields: [[zh ? '作者' : 'Authors', 'Glassmeier, Hoffmann, Johnson, Yamaguchi, Carslaw, Feingold'], [zh ? '年份' : 'Year', '2021'],
+      [zh ? '期刊' : 'Venue', 'Science'], ['DOI', '10.1126/science.abd3980']] as [string, string][] }
+  const figureLink = qiewen ? undefined : { label: zh ? '看案例：综述 + 概览图' : 'See a case: review plus overview figure', url: 'https://www.wispaper.ai/app/agent/8f681472-691e-42da-bc4a-7adb4ab4ec01' }
+  if (!zh) return {
+    proof: { heading: 'Every reference is real, down to each field',
+      lead: 'Authors, year, venue and DOI are copied from search results, never written from memory. Click any citation to open the source.',
+      docTitle: 'Marine cloud brightening: evidence and uncertainty', docMeta: 'Literature review · 3.2 Cloud adjustments',
+      para: [{ t: 'Satellite records show low clouds over shipping lanes reflecting more sunlight as aerosol rises ' }, { cite: '[2]' },
+        { t: '. Over hours to days, however, cloud water and cover adjust and offset part of the brightening, so ship-track estimates overstate the cooling ' }, { cite: '[3]', on: true }, { t: '.' }],
+      citation, fieldNote: 'From search results', open: 'Open the source',
+      points: [{ title: 'Real from the first draft', text: 'Every paper arrives with its details from the search, so you edit an argument instead of hunting for references.' },
+        { title: 'Check any citation in one click', text: 'Each reference opens the published paper, so checking before you cite takes seconds.' },
+        { title: 'Missing details are flagged', text: 'If a detail cannot be found, the review says so instead of inventing a plausible page number.' }] },
+    caps: { heading: 'Searches wider, goes further, reads deeper', lead: 'Check how closely prior work matches your idea, or explore each subtopic to compare methods.',
+      cards: [
+        { title: 'Splits the topic into sub-questions', text: 'Searching each subtopic helps uncover key papers that the original keywords might miss.' },
+        { title: 'A review structured for your field', text: 'Introduce the topic and explain the methods or how studies are grouped. Compare findings, discuss challenges and limitations, then outline future directions and draw conclusions.' },
+        { title: 'Reads the full text', text: 'Body, figures and conclusions, not just the abstract. Each paper gets an evidence note on what the claims rest on.' },
+      ],
+      split: { query: 'Hypothesis generation with AI', root: data.root, branches, more },
+      outline: { title: 'Cloud brightening · Contents', sections: ['Background: marine clouds', 'Framework: data and models', 'Comparing cooling estimates', 'Limits of ship-track evidence', 'Future work: longer records', 'Conclusions'] },
+      note: { title: 'Evidence note · Glassmeier 2021', source: 'Source: full text', rows: [['Body', 'Cloud water adjustments offset part of the brightening'], ['Figures', 'Ship-track estimates against longer-term ones'], ['Conclusion', 'Ship-track data overstate the cooling']] } },
+    after: { heading: 'After the review, keep going',
+      lead: 'The literature review is part of the WisPaper research agent, which keeps working in the background on long tasks.',
+      figure: { title: 'Draw the framework figure', text: 'Ask for a mechanism figure from the review structure and get one ready for your slides.', ask: 'Draw a mechanism figure from the review structure',
+        boxes: ['Aerosol', 'Droplets', 'Cloud brightness', 'Adjustments'], link: figureLink },
+      project: { title: 'Pick up in the same project', text: 'New conversations in a project read what is already there, so there is no need to re-upload files or explain again.',
+        name: 'Marine cloud brightening', chats: [{ title: 'Literature review', state: 'Done' }, { title: 'Find research gaps', state: 'New' }], ask: 'Find research gaps based on the review above', link: 'Find research ideas' } },
+    howto: { heading: 'How to write a literature review in 5 steps', intro: 'A good review answers three questions: what the field studies, where findings differ, and what is missing.',
+      steps: [
+        { title: 'Set the scope', points: ['State the question, years and sub-topics', 'If it is too broad, split it into 2–3 sub-questions'] },
+        { title: 'Search and screen', points: ['Describe the question in a sentence, not a pile of keywords', 'Start with the closest studies, then look for key papers from any areas they leave out'] },
+        { title: 'Group by approach', points: ['Group by method or view; do not summarise paper by paper', 'Draw a taxonomy to see each line of work'] },
+        { title: 'Write disagreements and gaps', points: ['Give each group its main findings and where they conflict', 'Explain why, and what is still open'] },
+        { title: 'Verify citations', points: ['Check each claim against the original', 'Mind the conditions and the paper version'] },
+      ] },
+    faq: [
+      { question: 'How do I compare research from my country and abroad in a thesis proposal?',
+        answer: 'Break your topic into specific questions. For each one, compare where findings agree, where they differ and what evidence is missing. This helps you explain what your study will add.',
+        example: 'For example: “Review how generative AI feedback affects university students’ writing in English. Compare how studies in China and elsewhere measure improvement, and cite the papers behind each finding.”', resource: reviewFaqResources.survey },
+      { question: 'Can AI invent references in a literature review? How do I check them?',
+        answer: 'Yes. AI can invent a reference or cite a real paper for a claim it does not support. Look up the title or DOI to confirm the paper exists, then check the claim against the original. WisPaper citations link to their sources and flag missing details for verification.' },
+      { question: 'How can I find out whether someone has already studied my thesis topic?',
+        answer: 'Search for the key concepts using synonyms in both Chinese and English. Compare the closest studies with yours: who or what did they study, which methods did they use and what did they find? No results does not mean the topic is new.', resource: reviewFaqResources.search },
+      { question: 'How do I limit my literature review to studies from the past five years?',
+        answer: 'Specify the publication period, population and type of study. Say what to leave out as well.',
+        example: 'For example: “Include only empirical studies published in the past five years that focus on university students. Exclude studies of primary or secondary school students.”' },
+      { question: 'Can I cite an abstract in a literature review if I cannot get the full paper?',
+        answer: 'Use the abstract for screening and cite only what it explicitly reports. For a specific claim about methods, figures or limitations, check the full text. Try an open version from the journal, a copy in the author’s repository or access through your library.' },
+      { question: 'Should I choose a quick review or a deep review?',
+        answer: 'Choose Quick review (formerly AI Survey) to get your bearings: it uses abstracts to produce a short overview and a diagram of the main research areas. Choose Deep review to compare methods and findings: it searches each sub-question and compares the evidence across papers, using full texts where available.' },
+    ],
+  }
+  return {
+    proof: { heading: '每一条引用都真实可查，细到每个字段',
+      lead: '作者、年份、期刊、DOI 逐字取自检索结果，不凭记忆填写。点开任意一条引用，直达原刊。',
+      docTitle: '海洋云增亮：证据与不确定性', docMeta: '文献综述 · 3.2 云的调整效应',
+      para: [{ t: '卫星观测显示，航道上空的低云在气溶胶增加后反射更多阳光' }, { cite: '[2]' },
+        { t: '；但在数小时到数天内，云的含水量和覆盖面积会随之调整，抵消部分增亮，基于船迹的估计因此高估了降温效果' }, { cite: '[3]', on: true }, { t: '。' }],
+      citation, fieldNote: '来自检索结果', open: '直达原刊',
+      points: [{ title: '初稿里的引用就是真的', text: '每篇论文连同作者、期刊、DOI 一起从检索带进综述，不用再逐条找来源。' },
+        { title: '写进论文前，点一下就能核对', text: '每条引用都链接到原刊，核对一条只要几秒。' },
+        { title: '缺失的字段标为待核验', text: '检索里找不到的信息会直接告诉你，而不是凭空补一个看似合理的页码。' }] },
+    caps: { heading: '检索更全，找得更远，读得更深', lead: '想判断选题是否有人做过，可以先查最接近的工作；要比较不同方法，再按子问题深入读。',
+      cards: [
+        { title: '多维拆解搜索', text: '把选题拆成多个子方向分别检索，找出只用原关键词容易漏掉的关键文献。' },
+        { title: '符合学科惯用的综述结构', text: '引言交代研究背景，随后说明方法或分类框架。正文比较研究发现，讨论挑战与局限，再指出未来方向，最后归纳结论。' },
+        { title: '精读全文', text: '正文、图表和结论都读，而不是只读摘要；每篇论文附证据笔记，写明依据在哪里。' },
+      ],
+      split: { query: '用 AI 生成科研假设', root: data.root, branches, more },
+      outline: { title: '海洋云增亮综述 · 目录', sections: ['研究背景：海洋低云与气候', '分类框架：观测与模拟', '增亮效应的证据比较', '挑战与局限：船迹样本偏差', '未来方向：长期观测', '结论'] },
+      note: { title: '证据笔记 · Glassmeier 2021', source: '来源：全文', rows: [['正文', '云水调整会抵消部分增亮'], ['图表', '船迹估计与更长时间尺度估计的对比'], ['结论', '船迹数据高估了降温效应']] } },
+    after: { heading: '综述之后，接着做',
+      lead: '文献综述是' + (qiewen ? '切问学术' : ' WisPaper ') + '学术 Agent 的一项功能，Agent 能在后台持续完成长任务。',
+      figure: { title: '画一张框架主图', text: '导师要一张综述框架图？接着说一句，就能得到可放进 PPT 的结构图。', ask: '根据刚才的综述结构，画一张机制主图',
+        boxes: ['气溶胶', '云滴', '云反照率', '调整效应'], link: figureLink },
+      project: { title: '在同一个项目里接着找创新点', text: '同一方向的对话放进一个项目，新对话会自动读取已有内容，不用重新上传文件、交代背景。',
+        name: '海洋云增亮', chats: [{ title: '文献综述', state: '已完成' }, { title: '找创新点', state: '新对话' }], ask: '基于前面的综述，帮我找创新点', link: '去找创新点' } },
+    howto: { heading: '文献综述怎么写？5 个步骤', intro: '好的综述回答三个问题：这个领域在研究什么、结论在哪里不同、还缺什么。写开题报告的国内外研究现状、论文的相关工作，都可以按这 5 步来。',
+      steps: [
+        { title: '定范围', points: ['写清研究问题、时间范围和子方向', '范围太大时，先拆成 2–3 个子问题'] },
+        { title: '检索与筛选', points: ['用一句话描述问题去检索，不只堆关键词', '查新时先读最接近的工作，写领域综述时再补齐各研究方向的代表文献'] },
+        { title: '按研究路线分组', points: ['按方法或观点归类，不要逐篇复述', '画一张分类图，看清各条路线'] },
+        { title: '写出分歧和空白', points: ['每组写主要结论和彼此矛盾的地方', '说明矛盾的原因和尚未解决的问题'] },
+        { title: '核对引用', points: ['每条结论回到原文核对', '注意适用条件和论文版本'] },
+      ] },
+    faq: [
+      { question: '开题报告里的国内外研究现状怎么写？',
+        answer: '先把选题拆成几个具体问题，再围绕每个问题比较国内外研究：哪些结论一致，哪些还有分歧，哪些问题还缺少证据。这样比逐篇罗列“谁做了什么”更容易写出自己的研究切入点。',
+        example: '例如：“请梳理生成式 AI 反馈对大学生英语写作的影响，比较国内外研究如何衡量写作进步，并列出每项结论对应的论文。”', resource: reviewFaqResources.survey },
+      { question: 'AI 写文献综述会编造参考文献吗？怎么核实？',
+        answer: '有可能。AI 可能编造文献，也可能引用真实论文，却写出原文不支持的结论。先用题名或 DOI 确认论文存在，再读原文核对它是否支持这条论断。' + sp + '的引用可以点开查看来源，缺失的字段会标为“待核验”。' },
+      { question: '怎么查我的论文选题有没有人做过？',
+        answer: '把选题拆成几个核心概念，为每个概念列出中英文同义词，换几组词检索。挑出最接近的论文，比较研究对象、方法和结论，看它们回答的是不是同一个问题。没搜到不等于没人做过。', resource: reviewFaqResources.search },
+      { question: '怎么限定文献综述的范围，只看近五年的研究？',
+        answer: '写明发表时间、研究对象和研究类型，也列出要排除的范围。',
+        example: '例如：“只看近五年发表、以大学生为对象的实证研究，排除面向中小学生的研究。”' },
+      { question: '写文献综述时找不到论文全文，只有摘要能引用吗？',
+        answer: '摘要可以用来初筛，也可以引用其中明确写出的信息。涉及具体方法、数据或适用条件时，要回到全文核实。可以找期刊的开放版本、作者存档，或通过图书馆获取全文。' },
+      { question: '写文献综述，该选快速综述还是深度综述？',
+        answer: '刚接触一个领域，想先看有哪些研究方向，选快速综述（原 AI Survey）：根据摘要生成简短综述和分类图。要比较不同研究的方法、结论和分歧，选深度综述：按子问题检索，有全文时精读全文，逐篇对照证据。' },
+    ],
+  }
+}
+
+// Screen recordings of three WisPaper literature review cases (1360×800, H.264). They show the
+// WisPaper interface, so 切问 pages do not use them.
+function recordings(brand: Brand, locale: Locale) {
+  if (brand === 'qiewen') return undefined
+  const zh = locale === 'zh'
+  const agent = 'https://www.wispaper.ai/app/agent/'
+  return [
+    { title: zh ? '腕戴睡眠监测设备的准确性' : 'Wrist-worn sleep trackers vs PSG', summary: zh ? '医学 · 对比多导睡眠图，附证据表和引用核查' : 'Medicine · evidence table and citation audit',
+      src: '/feature-seo/videos/literature-review-01.mp4', duration: 'PT11S', url: agent + 'a7f01cb9-f86c-471f-b307-d79f9d839dea' },
+    { title: zh ? '大语言模型在策略蒸馏综述' : 'On-policy distillation for LLMs', summary: zh ? '计算机科学 · 380 篇论文，附引用网络' : 'Computer science · 380 papers and a citation network',
+      src: '/feature-seo/videos/literature-review-02.mp4', duration: 'PT10S', url: agent + 'e60bed7d-e235-4fbd-920b-510d4784dbff' },
+    { title: zh ? '海洋云增亮：证据与不确定性' : 'Marine cloud brightening: evidence and uncertainty', summary: zh ? '地球科学 · 综述 + 概览图' : 'Earth science · review plus overview figure',
+      src: '/feature-seo/videos/literature-review-03.mp4', duration: 'PT13S', url: agent + '8f681472-691e-42da-bc4a-7adb4ab4ec01' },
+  ]
+}
+
+function literatureV3(brand: Brand, locale: Locale): LitV3 {
+  const zh = locale === 'zh'
+  const B = shortName(brand)
+  // Latin brand names take spaces inside Chinese text; 切问 does not.
+  const sp = brand === 'qiewen' ? B : ' ' + B + ' '
+  const data = brand === 'qiewen' ? ultrasoundTaxonomy : hypothesisTaxonomy
+  const SHOW = 5
+  const citation = { cite: '[3]', title: 'Aerosol-cloud-climate cooling overestimated by ship-track data', url: 'https://doi.org/10.1126/science.abd3980',
+    fields: [[zh ? '作者' : 'Authors', 'Glassmeier, Hoffmann, Johnson, Yamaguchi, Carslaw, Feingold'], [zh ? '年份' : 'Year', '2021'],
+      [zh ? '期刊' : 'Venue', 'Science'], ['DOI', '10.1126/science.abd3980']] as [string, string][] }
+  if (!zh) return {
+    proof: { kicker: 'Real references · near-zero hallucinations', heading: 'Every paper and every citation detail comes from real search',
+      lead: 'Authors, year, venue and DOI are copied from search results, never filled in from memory. Every reference in the review links straight to the source.',
+      fieldNote: 'from search results', open: 'Open the source', caption: 'A real reference from a published review case',
+      contrast: 'General AI tools can invent references that look right but do not exist. In a thesis, that is academic misconduct.',
+      citation, pending: { label: 'To verify', field: 'Volume and pages', text: 'Missing from the search record, so the field is left empty and flagged, not guessed.' } },
+    video: { heading: 'See how a review comes together, from a real case', lead: 'From the question to the finished review, without editing.',
+      title: 'From question to delivered review', placeholder: 'Screen recording coming soon', recordings: recordings(brand, 'en'), uploadDate: '2026-12-03',
+      labels: { ask: 'The request', work: 'What the agent did', result: 'What it delivered', more: 'More real cases' } },
+    points: { heading: 'Searches wider, digs further, reads deeper', lead: 'Start with the closest studies for a novelty check, or search each subtopic for a broader review.',
+      cards: [
+        { kind: 'split', title: 'Multi-angle search', text: 'Searching each sub-question helps uncover key papers that the original keywords might miss.', caption: 'Example: the research directions of a published review' },
+        { kind: 'retry', title: 'Keeps searching when blocked', text: 'When a paper is paywalled, it does not stop or skip it. It changes strategy and finds the closest open-access version or preprint.', caption: 'From the processing notes of real replays' },
+        { kind: 'read', title: 'Reads the full text', text: 'Body, figures and conclusions, not just the abstract. Each paper gets an evidence note saying what the claims rest on.', caption: 'Evidence notes in a review' },
+      ],
+      split: { root: data.root, branches: data.branches.slice(0, SHOW).map(b => b.title), more: Math.max(0, data.branches.length - SHOW) },
+      retry: [{ state: 'fail', text: 'Publisher PDF blocked (403)' }, { state: 'turn', text: 'Change strategy: look for open-access copies and preprints' }, { state: 'ok', text: '19 full texts retrieved via Europe PMC and PLoS' }],
+      read: { full: 'Source: full text', fullWhere: 'Section 4 · Figure 3 · Table 2', abstract: 'Source: abstract only (full text unavailable)' } },
+    scenarios: { heading: 'Three common literature review problems, solved', problemLabel: 'The problem', solutionLabel: 'With WisPaper', items: [
+      { title: 'Writing a review, afraid of a narrow view or fake references', problem: 'Most AI tools search only what you type and may cite papers that do not exist. If that is caught, it is misconduct.',
+        solution: 'WisPaper splits the topic into sub-questions and cross-searches them. Every claim rests on a real paper you can open with one click.' },
+      { title: 'Stuck behind a paywall', problem: 'Looking for the latest review on medical LLMs, the key journal paper is paywalled and the AI tool errors out or skips it.',
+        solution: 'Iterative search: it notices the block, changes strategy and finds the closest open-access paper or preprint with concrete results.' },
+      { title: 'Review done, now your supervisor wants a framework figure', problem: 'Most review tools stop at a block of text. A figure means another tool.',
+        solution: 'In the same agent, ask it to draw a mechanism figure from the review structure, and get a figure ready for your slides.',
+        link: { label: 'See a case: review plus overview figure', url: 'https://www.wispaper.ai/app/agent/8f681472-691e-42da-bc4a-7adb4ab4ec01' } },
+    ] },
+    after: { heading: 'After the review, keep going in the same project',
+      lead: 'The literature review is one part of the WisPaper research agent, which runs in the background on long tasks such as literature research, paper reproduction and long reviews.',
+      items: [
+        { title: 'New conversations pick up where you left off', text: 'Put conversations on one topic in a project. A new conversation reads what is already there, so there is no need to re-upload files or explain the background again.', example: '“Find research gaps based on the review above”' },
+        { title: 'One task per conversation, one topic per project', text: 'Keep the review, idea discovery and paper review in separate conversations so nothing gets lost in a long thread, and keep different topics in different projects.' },
+      ], link: 'Find research ideas' },
+  }
+  return {
+    proof: { kicker: '真实文献 · 文献与引用近乎零幻觉', heading: '每一篇文献、每一个引用字段，都来自真实检索',
+      lead: '作者、年份、期刊、DOI 逐字取自检索结果，不凭记忆填补；写进综述的每条引用，都能一键直达原刊核对。',
+      fieldNote: '来自检索结果', open: '直达原刊', caption: '示例：公开综述案例中引用的一篇真实论文',
+      contrast: '通用 AI 可能编造看似合理、却查不到的文献；写进论文被查出来，就是学术不端。',
+      citation, pending: { label: '待核验', field: '卷期页码', text: '检索记录里没有，字段留空并标出，不凭记忆补全。' } },
+    video: { heading: '从真实案例，看一篇综述如何写成', lead: '从提问到交付，完整录屏，不剪辑。',
+      title: '从提问到交付一篇综述', placeholder: '录屏制作中', recordings: recordings(brand, 'zh'), uploadDate: '2026-12-03',
+      labels: { ask: '用户的请求', work: 'Agent 做了什么', result: '交付了什么', more: '更多真实案例' } },
+    points: { heading: '检索更全，找得更远，读得更深', lead: '查新时聚焦最接近的工作，写领域综述时按子方向梳理关键文献。',
+      cards: [
+        { kind: 'split', title: '多维拆解搜索', text: '把选题拆成多个子方向交叉检索，找出只用原关键词容易漏掉的关键文献。', caption: '示例：一篇公开综述拆出的研究方向' },
+        { kind: 'retry', title: '多轮自主迭代搜索', text: '遇到没有权限的文献，不卡住也不跳过，自动调整策略，找内容最接近的开放获取文献或预印本。', caption: '来自真实回放的处理记录' },
+        { kind: 'read', title: '精读全文', text: '从正文到图表和结论都读，而不是只读摘要；每篇论文附证据笔记，标明依据从哪里来。', caption: '综述里的证据笔记' },
+      ],
+      split: { root: data.root, branches: data.branches.slice(0, SHOW).map(b => b.title), more: Math.max(0, data.branches.length - SHOW) },
+      retry: [{ state: 'fail', text: '出版商 PDF 无权限（403）' }, { state: 'turn', text: '调整策略：查找开放获取版本与预印本' }, { state: 'ok', text: '通过 Europe PMC、PLoS 获取 19 篇全文' }],
+      read: { full: '来源：全文', fullWhere: '第 4 节 · 图 3 · 表 2', abstract: '来源：仅摘要（全文不可得）' } },
+    scenarios: { heading: '文献综述的三个常见难题，' + sp.trimStart() + '怎么解决', problemLabel: '难题', solutionLabel: sp.trim() + (brand === 'qiewen' ? '的做法' : ' 的做法'), items: [
+      { title: '开题写综述，怕视角太窄、漏掉分支、出现假文献', problem: '通用 AI 往往你输入什么就只查什么，还可能编造引用；一旦被查出来，就是学术不端。',
+        solution: '自动把选题拆成多个子方向交叉检索，每句结论都有真实文献支撑，可一键核验、直达原刊。' },
+      { title: '调研卡在付费墙，关键文献下载不了', problem: '查医疗大模型的最新进展时，顶级期刊的综述没有数据库权限，普通 AI 工具报错或直接跳过。',
+        solution: '多轮自主迭代检索：发现无权限后自动调整策略，找出内容最接近、带具体实验数据的开放获取文献或预印本。' },
+      { title: '综述写完，导师又要一张框架主图', problem: '多数综述工具输出一篇文字就结束了，画图还得换工具。',
+        solution: '在同一个 Agent 里接着说“根据刚才的综述结构画一张机制主图”，直接得到可放进 PPT 汇报的高清结构图。',
+        link: brand === 'wispaper' ? { label: '看案例：综述 + 概览图', url: 'https://www.wispaper.ai/app/agent/8f681472-691e-42da-bc4a-7adb4ab4ec01' } : undefined },
+    ] },
+    after: { heading: '综述之后，在同一个项目里接着做',
+      lead: '文献综述是' + (brand === 'qiewen' ? '切问学术' : ' WisPaper ') + '学术 Agent 的一项功能。学术 Agent 能在后台持续运行，完成文献调研、实验复现和长篇综述。',
+      items: [
+        { title: '新对话自动接上进度', text: '把同一方向的对话放进一个项目，新开对话时会自动读取已有内容，不用重新上传文件、重复交代背景。', example: '“基于前面的综述，帮我找创新点”' },
+        { title: '一个任务一个对话，一个方向一个项目', text: '综述、找灵感、评审拆到不同对话里做，避免一个对话太长丢失前面的信息；研究多个方向时各建一个项目，互不串台。' },
+      ], link: '去找创新点' },
+  }
+}
+
 export const moreFeatureText: Record<Feature, Record<Locale, string>> = {
   'idea-discovery': { zh: '从模糊方向到研究计划', en: 'From a vague idea to a plan' },
   'literature-review': { zh: '几分钟得到带引用的综述', en: 'A cited review in minutes' },
@@ -888,7 +1173,7 @@ function workspace(url: string, locale: Locale): Workspace | undefined {
   const planTitle = t('研究计划', 'Research Plan')
   const id = url.split('/').pop()
   switch (id) {
-    case 'e60bed7d-e235-4fbd-920b-510d4784dbff': return {
+    case 'e60bed7d-e235-4fbd-920b-510d4784dbff': return { elapsed: '7m45s',
       files: [{ name: t('综述正文', 'Survey'), meta: 'MD · 150.9 KB' }, { name: t('文献整理', 'Literature notes'), meta: 'MD · 408.4 KB' }], fileCount: 5,
       panel: { kind: 'doc', title: t('文献综述', 'Literature review') } }
     case 'a7f01cb9-f86c-471f-b307-d79f9d839dea': return { elapsed: '43m46s',
@@ -898,7 +1183,7 @@ function workspace(url: string, locale: Locale): Workspace | undefined {
         { title: 'Performance of consumer wrist-worn sleep tracking devices compared to polysomnography: a meta-analysis', status: 'Partial', info: 'Young Jeong Lee, Jae Yong Lee, Yun Jin Kang, Ji Ho Choi - Journal of Clinical Sleep Medicine, 2024', tags: ['Q2', 'IF 3.4'], cited: 15 },
         { title: 'Evaluating Accuracy in Five Commercial Sleep-Tracking Devices Compared to Research-Grade Actigraphy and Polysomnography', status: 'Partial', info: 'Kyle A. Kainec, Jamie Caccavaro, Annika Berlin, Rebecca M. C. Spencer - Sensors, 2024', tags: ['Q2', 'IF 4'], cited: 44 },
       ] } }
-    case '8f681472-691e-42da-bc4a-7adb4ab4ec01': return { elapsed: '47m18s',
+    case '8f681472-691e-42da-bc4a-7adb4ab4ec01': return { elapsed: '11m20s',
       files: [{ name: t('综述正文', 'Review'), meta: 'MD · 55.0 KB' }, { name: t('引用核查', 'Citation checks'), meta: 'MD · 10.6 KB' }, { name: t('证据概览图', 'Evidence overview figure'), meta: 'SVG · 28.0 KB' }], fileCount: 7,
       panel: { kind: 'papers', title: papersTitle, papers: [
         { title: 'Model analysis of biases in the satellite-diagnosed aerosol effect on the cloud liquid water path', status: 'Perfect', info: 'Harri Kokkola, Juha Tonttila, Pekka Kolmonen, Antti Arola - Atmospheric Chemistry and Physics, 2025', tags: ['Q1', 'IF 5.7'], cited: 2 },
@@ -922,20 +1207,40 @@ function workspace(url: string, locale: Locale): Workspace | undefined {
     case '6d35a223-2ee2-42c6-bddd-5a58852d63b5': return {
       files: [{ name: t('执行摘要与索引', 'Executive summary'), meta: 'MD · 19.8 KB' }], fileCount: 1,
       panel: { kind: 'doc', title: planTitle } }
-    case '3f001d71-68ac-4613-9903-ba71705828ed': return {
+    case '3f001d71-68ac-4613-9903-ba71705828ed': return { elapsed: '6m50s',
       files: [{ name: '综述正文', meta: 'MD' }],
       panel: { kind: 'papers', title: papersTitle, papers: [
         { title: 'Meta-path guided policy distillation for resilient coordination in autonomous unmanned swarm', status: 'Perfect', info: 'Xingye Han, Huifang Wang, Yuqing Lin, Siwen Wei - PLOS ONE, 2025', tags: ['Q2', 'IF 2.6'], cited: 0 },
         { title: 'FedHPD: Heterogeneous Federated Reinforcement Learning via Policy Distillation', status: 'Perfect', info: 'Wenzheng Jiang, Ji Wang, Cheston Tan, Flint Xiaofeng Fan - AAMAS, 2025', tags: ['CCF-B'], cited: 0 },
         { title: 'FedCruise: Collaborative Cruise Guidance With Federated Policy Distillation in Multiple Ride-Hailing Platforms', status: 'Partial', info: 'Guolin Sun, Gerald Tietaa Maale, Daniel Ayepah-Mensah, Jun Jiang - IEEE Internet of Things Journal, 2024', tags: ['Q1', 'IF 8.9'], cited: 1 },
       ] } }
-    case 'cb94fd9d-7f64-45f6-b8fb-4bcc4f3fcef0': return { files: [{ name: '系统综述', meta: 'MD' }], panel: { kind: 'doc', title: '文献综述' } }
+    case 'cb94fd9d-7f64-45f6-b8fb-4bcc4f3fcef0': return { elapsed: '9m40s', files: [{ name: '系统综述', meta: 'MD' }], panel: { kind: 'doc', title: '文献综述' } }
     case 'e1943646-356b-4c46-b5dd-70dd5837c448': return { elapsed: '3m34s', files: [{ name: '研究与实验计划', meta: 'MD' }], panel: { kind: 'doc', title: planTitle, sections: planSections('zh') } }
     case '7b392c44-b0c3-45e1-9688-5c09bbd69038': return { files: [{ name: '研究与实验计划', meta: 'MD' }], panel: { kind: 'doc', title: planTitle, sections: planSections('zh') } }
     case '2a4ccfc4-d11a-4147-bcff-ec23a1719547': return { files: [{ name: '研究方案', meta: 'MD' }, { name: '研究与实验计划', meta: 'MD' }], panel: { kind: 'doc', title: planTitle, sections: planSections('zh') } }
     case 'ea004b93-b949-40ad-bd80-54168385b2a5': return { files: [{ name: '立论依据' }, { name: '研究方案' }], panel: { kind: 'doc', title: planTitle } }
   }
   return undefined
+}
+
+// Tool steps for each case, condensed from its replay's tool calls and progress notes
+// (search counts, full texts parsed, what was checked). Wording is edited for the page.
+const CASE_STEPS: Record<string, { zh: string[]; en?: string[] }> = {
+  'a7f01cb9-f86c-471f-b307-d79f9d839dea': {
+    zh: ['检索论文 · 6 组子问题', '筛掉无关结果，获取开放全文', '读取 19 篇全文，提取证据', '逐篇整理设备型号与一致性指标'],
+    en: ['Search papers · 6 facets', 'Drop off-topic hits, fetch open-access PDFs', 'Read 19 full texts and extract evidence', 'Tabulate devices and agreement metrics'] },
+  'e60bed7d-e235-4fbd-920b-510d4784dbff': {
+    zh: ['检索论文 · 33 组查询', '解析 60 篇全文', '按目标函数与失效模式分组', '生成引用网络，撰写综述'],
+    en: ['Search papers · 33 queries', 'Parse 60 full texts', 'Group by objective and failure mode', 'Build the citation network and write'] },
+  '8f681472-691e-42da-bc4a-7adb4ab4ec01': {
+    zh: ['检索论文 · 15 组查询', '检索结果原样写入引用台账', '解析 31 篇全文，写证据笔记', '无下载权限的论文改用摘要并标注'],
+    en: ['Search papers · 15 queries', 'Feed raw results into the citation ledger', 'Parse 31 full texts into evidence notes', 'Fall back to abstracts where downloads are blocked'] },
+  '3f001d71-68ac-4613-9903-ba71705828ed': { zh: ['检索在策略蒸馏相关论文', '筛选教师与学生不同系列的实验', '整理代表论文对照表', '撰写综述正文'] },
+  'cb94fd9d-7f64-45f6-b8fb-4bcc4f3fcef0': { zh: ['读取上传的 Baker 综述', '检索 30 余篇最新文献', '分析折叠与酶催化的难度差异', '写成 10 章系统综述'] },
+}
+function caseSteps(url: string, locale: Locale) {
+  const steps = CASE_STEPS[url.split('/').pop() ?? '']
+  return steps ? (locale === 'en' ? steps.en : steps.zh) : undefined
 }
 
 // Replay cases for the case studio, checked against each replay's mode tag or output files.
@@ -955,24 +1260,24 @@ function literatureCases(brand: Brand, locale: Locale): CaseCard[] {
       url: qwAgent + 'cb94fd9d-7f64-45f6-b8fb-4bcc4f3fcef0', topic: '综述蛋白质设计大模型的研究进展，从结构预测到从头设计，并分析尚未解决的问题。' },
     { discipline: '医学', title: '更多中文综述案例', summary: '临床与公共卫生方向的综述回放整理中。', soon: true },
   ]
-  if (locale === 'zh') return englishReplay([
+  if (locale === 'zh') return [
+    { discipline: '医学', title: '腕戴睡眠监测设备的准确性', summary: '对比多导睡眠图，附证据表和引用核查。', mode: '文献综述', replayElapsed: '9m12s',
+      outputs: ['证据综述', '证据表', '引用核查', '模拟同行评审'], excerpt: '区分睡眠–觉醒判断与睡眠分期，分别评估准确性。',
+      url: wpAgent + 'a7f01cb9-f86c-471f-b307-d79f9d839dea', topic: '评估腕戴睡眠监测设备与多导睡眠图（PSG）的一致性，区分睡眠–觉醒判断和睡眠分期。' },
     { discipline: '计算机科学', title: '大语言模型在策略蒸馏综述', summary: '基于 380 篇论文，附可追溯的引用网络。', mode: '文献综述',
       outputs: ['综述正文', '380 篇论文语料', '引用网络'], excerpt: '梳理目标函数、失效模式、稳定方法和跨模型系列的师生迁移。',
       url: wpAgent + 'e60bed7d-e235-4fbd-920b-510d4784dbff', topic: '梳理大语言模型在策略蒸馏（on-policy distillation）的研究，包括目标函数、失效模式和稳定方法。' },
-    { discipline: '医学', title: '腕戴睡眠监测设备的准确性', summary: '对比多导睡眠图，附证据表和引用核查。', mode: '文献综述',
-      outputs: ['证据综述', '证据表', '引用核查', '模拟同行评审'], excerpt: '区分睡眠–觉醒判断与睡眠分期，分别评估准确性。',
-      url: wpAgent + 'a7f01cb9-f86c-471f-b307-d79f9d839dea', topic: '评估腕戴睡眠监测设备与多导睡眠图（PSG）的一致性，区分睡眠–觉醒判断和睡眠分期。' },
     { discipline: '环境科学', title: '海洋云增亮：证据与不确定性', summary: '区分观测与模型推断，附证据图和概览图。', mode: '文献综述',
       outputs: ['综述正文', '引用核查', '证据图', '概览图'], excerpt: '核对原论文后，修订了部分定量说法和适用范围。',
       url: wpAgent + '8f681472-691e-42da-bc4a-7adb4ab4ec01', topic: '梳理海洋云增亮的物理机制和不确定性，区分观测结果、模型推断和未解决的问题。' },
-  ])
+  ]
   return [
+    { discipline: 'Medicine', title: 'Wrist-worn sleep trackers vs PSG', summary: 'An evidence review with an evidence table and citation audit.', mode: 'Literature review', replayElapsed: '9m12s',
+      outputs: ['Evidence review', 'Evidence table', 'Citation audit', 'Simulated peer review'], excerpt: 'Sleep–wake detection and sleep staging are assessed separately.',
+      url: wpAgent + 'a7f01cb9-f86c-471f-b307-d79f9d839dea', topic: 'Review how well wrist-worn sleep trackers agree with polysomnography in adults, separating sleep–wake detection from sleep staging.' },
     { discipline: 'Computer Science', title: 'On-policy distillation for LLMs', summary: 'A survey built on 380 papers with a citation network.', mode: 'Literature review',
       outputs: ['Survey', '380-paper corpus', 'Citation network'], excerpt: 'Objectives, failure modes, stabilisation and cross-family teacher–student transfer.',
       url: wpAgent + 'e60bed7d-e235-4fbd-920b-510d4784dbff', topic: 'Survey on-policy distillation for large language models: objectives, failure modes and stabilisation methods.' },
-    { discipline: 'Medicine', title: 'Wrist-worn sleep trackers vs PSG', summary: 'An evidence review with an evidence table and citation audit.', mode: 'Literature review',
-      outputs: ['Evidence review', 'Evidence table', 'Citation audit', 'Simulated peer review'], excerpt: 'Sleep–wake detection and sleep staging are assessed separately.',
-      url: wpAgent + 'a7f01cb9-f86c-471f-b307-d79f9d839dea', topic: 'Review how well wrist-worn sleep trackers agree with polysomnography in adults, separating sleep–wake detection from sleep staging.' },
     { discipline: 'Environmental Science', title: 'Marine cloud brightening', summary: 'Observations separated from model inference.', mode: 'Literature review',
       outputs: ['Review', 'Citation checks', 'Evidence map', 'Overview figure'], excerpt: 'Checking the originals led to revised figures and scope.',
       url: wpAgent + '8f681472-691e-42da-bc4a-7adb4ab4ec01', topic: 'Review the physical mechanisms and uncertainties of marine cloud brightening, separating observations, model inference and open questions.' },
