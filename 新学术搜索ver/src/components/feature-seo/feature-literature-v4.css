@@ -101,14 +101,23 @@
 .l4-project li[data-on] em { color: #0f766e; }
 .l4-project-chat { display: grid; align-content: start; gap: 2px; }
 
-/* How to: heading beside the list */
+/* How to: one row per step, followed by a separate mode comparison. */
 .l4-howto .fx-inner { padding-bottom: clamp(56px, 7cqi, 96px); }
-.l4-howto-inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6cqi, 88px); align-items: start; }
-.l4-steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid #e5e7eb; }
-.l4-steps > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 18px 0; border-bottom: 1px solid #e5e7eb; }
-.l4-step-no { color: #1b87ff; font: 600 13px/1.8 'SF Mono', ui-monospace, Menlo, Consolas, monospace; }
-.l4-steps h3 { font-size: 16px; font-weight: 600; line-height: 1.7; }
-.l4-steps ul { display: grid; gap: 2px; margin: 4px 0 0; padding-inline-start: 18px; color: var(--fs-muted); font-size: 14px; line-height: 1.7; }
+.l4-howto .l4-head { max-width: 920px; }
+.l4-howto h2 { scroll-margin-top: 88px; }
+.l4-howto h2:lang(zh-CN) { word-break: keep-all; overflow-wrap: anywhere; }
+.l4-howto .l4-head p { max-width: 800px; }
+.l4-steps { margin: clamp(24px, 3cqi, 36px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.l4-steps > li { display: grid; grid-template-columns: 32px minmax(155px, .32fr) minmax(0, 1fr); column-gap: clamp(12px, 2.5cqi, 32px); align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.l4-step-no { color: var(--wp-blue-strong); font: 600 14px/1.5 'SF Mono', ui-monospace, Menlo, Consolas, monospace; }
+.l4-steps h3, .l4-howto-modes dt { font-size: 17px; font-weight: 600; line-height: 1.5; }
+.l4-steps p, .l4-howto-modes dd { color: var(--fs-muted); font-size: 15px; line-height: 1.7; }
+.l4-howto-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 28px 0 0; padding: 24px 0; border-radius: var(--fs-radius-panel); background: #f5f7fa; }
+.l4-howto-modes > div { padding-inline: clamp(20px, 2.4cqi, 32px); }
+.l4-howto-modes > div + div { border-inline-start: 1px solid #d9dfe6; }
+.l4-howto-modes dt { display: flex; align-items: center; gap: 9px; }
+.l4-howto-modes svg { color: var(--wp-blue-strong); }
+.l4-howto-modes dd { margin: 6px 0 0; text-wrap: balance; }
 
 /* Compare table and FAQ sit in the same rhythm on this page */
 .fs-literature-review[data-still] .v2-advantages .fx-inner { padding-block: clamp(56px, 7cqi, 96px) 0; }
@@ -123,13 +132,17 @@
 }
 @container l4 (max-width: 900px) {
   .l4-cards-2 { grid-template-columns: minmax(0, 1fr); max-width: 620px; }
-  .l4-howto-inner { grid-template-columns: minmax(0, 1fr); }
   .l4-stage-proof { height: auto; padding: 24px; display: grid; gap: 16px; }
   .l4-doc, .l4-cite { position: static; width: auto; min-height: 0; }
   .l4-doc { padding: 20px; }
   .l4-doc .l4-sk:nth-last-child(-n+2) { display: none; }
 }
 @container l4 (max-width: 640px) {
+  .l4-steps > li { grid-template-columns: 24px minmax(0, 1fr); gap: 4px 12px; padding-block: 16px; }
+  .l4-steps p { grid-column: 2; }
+  .l4-howto-modes { grid-template-columns: 1fr; margin-top: 24px; padding: 0 18px; }
+  .l4-howto-modes > div { padding: 18px 0; }
+  .l4-howto-modes > div + div { border-inline-start: 0; border-block-start: 1px solid #d9dfe6; }
   .l4-points { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .l4-points li + li { margin-top: 16px; }
   .l4-card { padding: 20px; border-radius: 20px; }

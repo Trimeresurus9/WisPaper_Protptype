@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, Check, FileText, FolderOpen, List, MessageSquare, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, FolderOpen, List, MessageSquare, Search, Zap } from 'lucide-react';
 import { useFeatureScope } from './FeatureSpecimenScope';
 import { resolveFeatureHref } from './FeatureLandingLayout';
 import type { LitV4 } from './landingContent';
@@ -115,17 +115,24 @@ export function Lit4After({ after }: { after: LitV4['after'] }) {
   </div></section>;
 }
 
-// 4 · How to write a literature review: heading beside a numbered list.
+// 4 · The five steps and a comparison of review modes.
 export function Lit4HowTo({ howto }: { howto: LitV4['howto'] }) {
   const { id } = useFeatureScope();
-  return <section className="l4 l4-howto" aria-labelledby={id('l4-howto-title')}><div className="fx-inner l4-howto-inner">
+  return <section className="l4 l4-howto" aria-labelledby={id('l4-howto-title')}><div className="fx-inner">
     <header className="l4-head">
       <h2 id={id('l4-howto-title')}>{howto.heading}</h2>
       <p>{howto.intro}</p>
     </header>
     <ol className="l4-steps">{howto.steps.map((step, i) => <li key={step.title}>
       <span className="l4-step-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-      <div><h3>{step.title}</h3><ul>{step.points.map(point => <li key={point}>{point}</li>)}</ul></div>
+      <h3>{step.title}</h3><p>{step.text}</p>
     </li>)}</ol>
+    <dl className="l4-howto-modes">{howto.modes.map((mode, i) => {
+      const Icon = i === 0 ? Zap : BookOpen;
+      return <div key={mode.title}>
+        <dt><Icon size={19} strokeWidth={1.8} aria-hidden="true"/>{mode.title}</dt>
+        <dd>{mode.text}</dd>
+      </div>;
+    })}</dl>
   </div></section>;
 }

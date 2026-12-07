@@ -80,7 +80,7 @@ export type LitV4 = {
   after: { heading: string; lead: string
     figure: { title: string; text: string; ask: string; boxes: string[]; link?: { label: string; url: string } }
     project: { title: string; text: string; name: string; chats: { title: string; state: string }[]; ask: string; link: string } }
-  howto: { heading: string; intro: string; steps: { title: string; points: string[] }[] }
+  howto: { heading: string; intro: string; steps: { title: string; text: string }[]; modes: { title: string; text: string }[] }
   faq: FaqItem[]
 }
 export type LandingCopy = {
@@ -982,13 +982,18 @@ function literatureV4(brand: Brand, locale: Locale): LitV4 {
         boxes: ['Aerosol', 'Droplets', 'Cloud brightness', 'Adjustments'], link: figureLink },
       project: { title: 'Pick up in the same project', text: 'New conversations in a project read what is already there, so there is no need to re-upload files or explain again.',
         name: 'Marine cloud brightening', chats: [{ title: 'Literature review', state: 'Done' }, { title: 'Find research gaps', state: 'New' }], ask: 'Find research gaps based on the review above', link: 'Find research ideas' } },
-    howto: { heading: 'How to write a literature review in 5 steps', intro: 'A good review answers three questions: what the field studies, where findings differ, and what is missing.',
+    howto: { heading: 'Describe your topic in one sentence and get a literature review you can use',
+      intro: 'See where studies agree, where they differ, and what remains unanswered.',
       steps: [
-        { title: 'Set the scope', points: ['State the question, years and sub-topics', 'If it is too broad, split it into 2–3 sub-questions'] },
-        { title: 'Search and screen', points: ['Describe the question in a sentence, not a pile of keywords', 'Start with the closest studies, then look for key papers from any areas they leave out'] },
-        { title: 'Group by approach', points: ['Group by method or view; do not summarise paper by paper', 'Draw a taxonomy to see each line of work'] },
-        { title: 'Write disagreements and gaps', points: ['Give each group its main findings and where they conflict', 'Explain why, and what is still open'] },
-        { title: 'Verify citations', points: ['Check each claim against the original', 'Mind the conditions and the paper version'] },
+        { title: 'State your question', text: 'Describe your topic in one sentence. No need to come up with keywords: if the question is broad, WisPaper breaks it into 2–3 smaller ones.' },
+        { title: 'Find relevant studies', text: 'The search automatically finds and screens representative papers for each subtopic. Start with the closest matches to check for prior work, or expand to 20 or more papers for a review.' },
+        { title: 'Group studies by approach', text: 'Instead of summarizing one paper at a time, the review groups studies by method and perspective. A diagram shows how the approaches fit together.' },
+        { title: 'Find disagreements and gaps', text: 'See what each line of research concludes, where findings conflict and why. An unanswered question can be the starting point for your own study.' },
+        { title: 'Trace each claim to its source', text: 'Each finding points to a specific paper, with the conditions it applies to and the version cited, so you can check the evidence before you cite it.' },
+      ],
+      modes: [
+        { title: 'Quick mode', text: 'Get a concise review and a diagram of the main approaches in minutes. Use it to get your bearings or check for similar work.' },
+        { title: 'Standard mode', text: 'Search each subtopic in depth and draw on full texts for a more complete review. Use it when writing a proposal or paper.' },
       ] },
     faq: [
       { question: 'How do I compare research from my country and abroad in a thesis proposal?',
@@ -1032,13 +1037,18 @@ function literatureV4(brand: Brand, locale: Locale): LitV4 {
         boxes: ['气溶胶', '云滴', '云反照率', '调整效应'], link: figureLink },
       project: { title: '在同一个项目里接着找创新点', text: '同一方向的对话放进一个项目，新对话会自动读取已有内容，不用重新上传文件、交代背景。',
         name: '海洋云增亮', chats: [{ title: '文献综述', state: '已完成' }, { title: '找创新点', state: '新对话' }], ask: '基于前面的综述，帮我找创新点', link: '去找创新点' } },
-    howto: { heading: '文献综述怎么写？5 个步骤', intro: '好的综述回答三个问题：这个领域在研究什么、结论在哪里不同、还缺什么。写开题报告的国内外研究现状、论文的相关工作，都可以按这 5 步来。',
+    howto: { heading: '一句话说清你的课题，拿到一篇能直接用的文献综述',
+      intro: '看清已有研究的共识、分歧和空白。',
       steps: [
-        { title: '定范围', points: ['写清研究问题、时间范围和子方向', '范围太大时，先拆成 2–3 个子问题'] },
-        { title: '检索与筛选', points: ['用一句话描述问题去检索，不只堆关键词', '查新时先读最接近的工作，写领域综述时再补齐各研究方向的代表文献'] },
-        { title: '按研究路线分组', points: ['按方法或观点归类，不要逐篇复述', '画一张分类图，看清各条路线'] },
-        { title: '写出分歧和空白', points: ['每组写主要结论和彼此矛盾的地方', '说明矛盾的原因和尚未解决的问题'] },
-        { title: '核对引用', points: ['每条结论回到原文核对', '注意适用条件和论文版本'] },
+        { title: '说出你的问题', text: '用一句话描述课题就行，不用自己凑关键词。范围太大时，会帮你拆成 2–3 个子问题。' },
+        { title: '自动检索与筛选', text: '按子方向分别检索，补齐各条路线的代表性文献。只是查新就先看最接近的几篇，要写综述就扩展到 20 篇以上。' },
+        { title: '按研究路线归类', text: '按方法和观点分组，不逐篇复述。同时生成一张分类图，各条路线一眼就能看清。' },
+        { title: '找出分歧和空白', text: '写出每条路线的主要结论、彼此矛盾的地方和原因，以及还没解决的问题。你的选题切入点往往就在这里。' },
+        { title: '引用可追溯', text: '结论对应到具体文献，并注明适用条件和论文版本，方便你核对、放心引用。' },
+      ],
+      modes: [
+        { title: '快速模式', text: '几分钟出一份简明综述和分类图，适合快速摸底、查新。' },
+        { title: '标准模式', text: '分方向深度检索，可以精读全文，生成更完整的综述，适合开题和写论文。' },
       ] },
     faq: [
       { question: '开题报告里的国内外研究现状怎么写？',
