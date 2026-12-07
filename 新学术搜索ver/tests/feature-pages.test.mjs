@@ -446,14 +446,31 @@ test('current literature reviews show a six-part discipline-specific outline and
   }
 });
 
-test('literature review copy qualifies citation claims and avoids arbitrary paper counts across editions', async () => {
+test('literature review copy qualifies citations and gives a paper count only in the current search step', async () => {
   for (const { host, locale } of editions) {
     for (const version of ['', '?v=3']) {
       const { html } = await fetchPage('/' + locale + '/literature-review' + version, host);
       assert.match(html, locale === 'zh' ? /近乎零幻觉/ : /near-zero hallucinations/i);
       assert.match(html, locale === 'zh' ? /关键文献/ : /key papers/i);
       assert.doesNotMatch(html, /(?:近乎){2}|(?<!近乎)(?:零|0)\s*幻觉|(?<!near-)\bzero hallucinat|流派/i);
-      assert.doesNotMatch(html, /[3三]\s*(?:到|至|[–—~\-]|to)\s*[5五]\s*(?:篇|papers?)|20\s*(?:篇以上|\+\s*papers?|or more papers)/i);
+      let otherCopy = html;
+      if (!version) {
+        const howto = html.match(/<section class="l4 l4-howto"[\s\S]*?<\/section>/)[0];
+        const steps = [...howto.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
+        assert.equal(steps.length, 5);
+        assert.match(howto, /id="l4-howto-title"/);
+        const subtitle = locale === 'zh'
+          ? '看清已有研究的共识、分歧和空白。'
+          : 'See where studies agree, where they differ, and what remains unanswered.';
+        assert.ok(howto.includes('<p>' + subtitle + '</p>'), host + ' ' + locale + ' how-to subtitle');
+        const count = locale === 'zh' ? '20 篇以上' : '20 or more papers';
+        assert.ok(steps[1].includes(count));
+        otherCopy = html.replace(howto, howto.replace(steps[1], steps[1].replace(count, '')));
+        assert.deepEqual([...howto.matchAll(/<dt>[\s\S]*?<\/svg>([^<]+)<\/dt>/g)].map(match => match[1]),
+          locale === 'zh' ? ['快速模式', '标准模式'] : ['Quick mode', 'Standard mode']);
+        assert.doesNotMatch(howto, /<button\b|role="button"/);
+      }
+      assert.doesNotMatch(otherCopy, /[3三]\s*(?:到|至|[–—~\-]|to)\s*[5五]\s*(?:篇|papers?)|20\s*(?:篇以上|\+\s*papers?|or more papers)/i);
     }
   }
 });
