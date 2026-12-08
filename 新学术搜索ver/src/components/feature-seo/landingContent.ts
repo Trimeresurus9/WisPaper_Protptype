@@ -78,8 +78,8 @@ export type LitV4 = {
     outline: { window: string; docTitle: string; sections: string[] }
     note: { window: string; paper: string; source: string; rows: [string, string][] } }
   after: { heading: string; lead: string
-    figure: { title: string; text: string; ask: string; boxes: string[]; link?: { label: string; url: string } }
-    project: { title: string; text: string; name: string; chats: { title: string; state: string }[]; ask: string; link: string } }
+    figure: { title: string; text: string; window: string; ask: string; stages: [string, string, string, string]; file: string; link?: { label: string; url: string } }
+    project: { title: string; text: string; window: string; name: string; chats: [string, string]; ask: string; reading: string; files: [string, string, string]; link: string } }
   howto: { heading: string; intro: string; steps: { title: string; text: string }[]; modes: { title: string; text: string }[] }
   faq: FaqItem[]
 }
@@ -981,10 +981,12 @@ function literatureV4(brand: Brand, locale: Locale): LitV4 {
       note: { window: 'Evidence note', paper: 'Glassmeier et al. · 2021', source: 'Source: full text', rows: [['Body', 'Changes in cloud water offset some brightening'], ['Figures', 'Ship tracks compared with longer-term estimates'], ['Conclusion', 'Ship tracks overstate the cooling effect']] } },
     after: { heading: 'After the review, keep going',
       lead: 'The literature review is part of the WisPaper research agent, which keeps working in the background on long tasks.',
-      figure: { title: 'Draw the framework figure', text: 'Ask for a mechanism figure from the review structure and get one ready for your slides.', ask: 'Draw a mechanism figure from the review structure',
-        boxes: ['Aerosol', 'Droplets', 'Cloud brightness', 'Adjustments'], link: figureLink },
+      figure: { title: 'Draw the framework figure', text: 'Ask for a mechanism figure from the review structure and get one ready for your slides.',
+        window: 'Marine cloud brightening', ask: 'Draw a mechanism diagram for sections 2–4 of the review.',
+        stages: ['Aerosols', 'Cloud droplets', 'Cloud albedo', 'Adjustments'], file: 'Evidence overview', link: figureLink },
       project: { title: 'Pick up in the same project', text: 'New conversations in a project read what is already there, so there is no need to re-upload files or explain again.',
-        name: 'Marine cloud brightening', chats: [{ title: 'Literature review', state: 'Done' }, { title: 'Find research gaps', state: 'New' }], ask: 'Find research gaps based on the review above', link: 'Find research ideas' } },
+        window: 'Projects', name: 'Marine cloud brightening', chats: ['Literature review', 'Find research gaps'],
+        ask: 'Help me find research gaps in this review.', reading: 'Project files reviewed', files: ['Review', 'Citation checks', 'Evidence overview'], link: 'Find research ideas' } },
     howto: { heading: 'Describe your topic in one sentence and get a literature review you can use',
       intro: 'See where studies agree, where they differ, and what remains unanswered.',
       steps: [
@@ -1034,10 +1036,12 @@ function literatureV4(brand: Brand, locale: Locale): LitV4 {
       note: { window: '证据笔记', paper: 'Glassmeier 等 · 2021', source: '来源：全文', rows: [['正文', '云水调整会抵消部分增亮'], ['图表', '对照船迹与更长时间尺度的估计'], ['结论', '船迹数据高估降温效应']] } },
     after: { heading: '综述之后，接着做',
       lead: '文献综述是' + (qiewen ? '切问学术' : ' WisPaper ') + '学术 Agent 的一项功能，Agent 能在后台持续完成长任务。',
-      figure: { title: '画一张框架主图', text: '导师要一张综述框架图？接着说一句，就能得到可放进 PPT 的结构图。', ask: '根据刚才的综述结构，画一张机制主图',
-        boxes: ['气溶胶', '云滴', '云反照率', '调整效应'], link: figureLink },
+      figure: { title: '画一张框架主图', text: '导师要一张综述框架图？接着说一句，就能得到可放进 PPT 的结构图。',
+        window: '海洋云增亮', ask: '按综述第 2–4 节，画一张机制图',
+        stages: ['气溶胶', '云滴', '云反照率', '调整效应'], file: '证据概览图', link: figureLink },
       project: { title: '在同一个项目里接着找创新点', text: '同一方向的对话放进一个项目，新对话会自动读取已有内容，不用重新上传文件、交代背景。',
-        name: '海洋云增亮', chats: [{ title: '文献综述', state: '已完成' }, { title: '找创新点', state: '新对话' }], ask: '基于前面的综述，帮我找创新点', link: '去找创新点' } },
+        window: '项目', name: '海洋云增亮', chats: ['文献综述', '找创新点'],
+        ask: '基于这篇综述，帮我找创新点', reading: '已读取项目资料', files: ['综述正文', '引用核查', '证据概览图'], link: '去找创新点' } },
     howto: { heading: '一句话说清你的课题，拿到一篇能直接用的文献综述',
       intro: '看清已有研究的共识、分歧和空白。',
       steps: [
