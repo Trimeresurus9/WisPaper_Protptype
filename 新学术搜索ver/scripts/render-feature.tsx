@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import FeatureSeoPage from '../src/components/feature-seo/FeatureSeoPage';
 import { getContent } from '../src/components/feature-seo/content';
 import { canonicalFeatureUrl, featureOrigins, type FeatureRoute } from '../src/components/feature-seo/routes';
+import { literatureHeroCases } from '../src/components/feature-seo/literatureCaseSources';
 import { getLandingCopy, type FaqItem } from '../src/components/feature-seo/landingContent';
 
 // Feature artwork exists for three pages; the proposal page falls back to the brand mark.
@@ -26,12 +27,14 @@ function structuredData(route: FeatureRoute, canonical: string, brandName: strin
         { '@type': 'ListItem', position: 1, name: brandName, item: origin },
         { '@type': 'ListItem', position: 2, name: content.name, item: canonical },
       ] },
-      // The case recordings in the hero of the current literature review page.
-      ...(!route.variant ? (copy.litV3?.video.recordings ?? []).map(video => ({ '@type': 'VideoObject', name: video.title, description: video.summary,
-        contentUrl: new URL(video.src, origin).href, thumbnailUrl: new URL('/feature-seo/' + route.feature + '.webp', origin).href,
-        uploadDate: copy.litV3?.video.uploadDate, duration: video.duration, inLanguage: lang })) : []),
+      ...(!route.variant && route.feature === 'literature-review' && route.brand === 'wispaper' ? [{
+        '@type': 'ItemList', name: route.locale === 'zh' ? '综述案例' : 'Review cases',
+        itemListElement: literatureHeroCases.map((item, i) => ({
+          '@type': 'ListItem', position: i + 1, name: item.copy[route.locale].name, url: item.url,
+        })),
+      }] : []),
       // The single case recording slot of the archived version, once a file is set.
-      ...(copy.litV3?.video.src ? [{ '@type': 'VideoObject', name: copy.litV3.video.title, description: content.seoDescription,
+      ...(route.variant && copy.litV3?.video.src ? [{ '@type': 'VideoObject', name: copy.litV3.video.title, description: content.seoDescription,
         contentUrl: new URL(copy.litV3.video.src, origin).href, thumbnailUrl: new URL(copy.litV3.video.poster ?? '/feature-seo/' + route.feature + '.webp', origin).href,
         uploadDate: copy.litV3.video.uploadDate, duration: copy.litV3.video.duration, inLanguage: lang }] : []),
       { '@type': 'FAQPage', mainEntity: faq.map(({ question, answer, example, resource }) => ({

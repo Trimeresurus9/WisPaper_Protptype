@@ -12,6 +12,7 @@ import { FeatureAdvantages, FeatureAudienceCards, FeatureClosingInput } from './
 import FeatureFlow from './FeatureFlow';
 import { LitAfter, LitHeroVideo, LitPoints, LitProof, LitScenarios, LitVideo } from './FeatureLiteratureV3';
 import { Lit4After, Lit4Caps, Lit4HowTo, Lit4Proof } from './FeatureLiteratureV4';
+import LiteratureHeroCases from './LiteratureHeroCases';
 import LiteratureCaseStudio from './LiteratureCaseStudio';
 import FeatureCapabilities from './FeatureCapabilities';
 import FeatureCaseStudio from './FeatureCaseStudio';
@@ -27,13 +28,12 @@ export default function FeatureSeoPage(page: FeatureRoute) {
   // one exists, the animated case window until then), what the search does differently, scenarios
   // and what comes after. Motion is kept, as on the other pages.
   const lit = copy.litV3;
-  // Fourth round (current): the recordings sit in the hero, the case window and its heading are
-  // gone, and the page is still: no scroll entrances, only hover, toggles and the video itself.
+  // The current WisPaper hero shows the cases directly below the task composer.
   if (lit && copy.cases && !page.variant) {
     return <FeaturePageFrame page={page} still>
       <FeatureHero eyebrow={copy.eyebrow} title={content.title} subtitle={content.description}
         form={<FeatureTaskForm page={page} content={content} composer={composer} chips={copy.chips} chipsLabel={copy.examplesLabel} skillQuickStart/>}
-        media={<LitHeroVideo video={lit.video} locale={locale}/>}/>
+        media={brand === 'wispaper' ? <LiteratureHeroCases locale={locale}/> : <LitHeroVideo video={lit.video} locale={locale}/>}/>
       {copy.litV4 && <>
         <Lit4Proof proof={copy.litV4.proof}/>
         <Lit4Caps caps={copy.litV4.caps}/>
