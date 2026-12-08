@@ -4,7 +4,6 @@
 .l4-head { max-width: 680px; }
 .l4-head h2 { margin: 0; font-size: clamp(24px, 2.7cqi, 32px); font-weight: 600; line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
 .l4-head p { margin-top: 12px; color: var(--fs-muted); font-size: 16px; line-height: 1.7; text-wrap: pretty; }
-.l4-sk { display: block; height: 7px; margin-top: 9px; border-radius: 6px; background: #edf1f5; }
 .l4-link { display: inline-flex; align-items: center; gap: 3px; margin-top: 10px; color: #0b6fe0; font-size: 13.5px; font-weight: 550; }
 .l4-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -13,10 +12,6 @@
 .l4-stage-blue { background: linear-gradient(160deg, #dcebff, #f1f7ff); }
 .l4-stage-violet { background: linear-gradient(160deg, #e7e5ff, #f5f4ff); }
 .l4-stage-teal { background: linear-gradient(160deg, #d9f1ec, #f0f9f7); }
-.l4-win {
-  position: absolute; inset: 24px 24px auto; min-height: 260px; padding: 16px; border: 1px solid rgb(17 24 39 / 7%); border-radius: 14px;
-  background: #fff; box-shadow: 0 12px 32px rgb(17 24 39 / 8%);
-}
 
 /* 1 · Real references */
 .l4-proof .fx-inner { padding-top: clamp(48px, 6cqi, 80px); }
@@ -149,21 +144,79 @@
 .l4-w-notes dt { justify-self: start; padding: 2px 6px; border-radius: 4px; background: #f8fafc; color: #647185; font-size: 12px; }
 .l4-w-notes dd { margin: 0; }
 
-.l4-ask { justify-self: end; width: fit-content; max-width: 90%; margin-inline-start: auto; padding: 7px 12px; border-radius: 12px 12px 0 12px; background: rgb(0 121 255 / 10%); font-size: 12.5px; line-height: 1.5; }
-.l4-figure { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 22px; padding: 18px 10px; border: 1px dashed #c9dcf3; border-radius: 12px; }
-.l4-figure span { padding: 6px 10px; border-radius: 8px; background: #eef5ff; color: #0b4f9c; font-size: 12px; font-weight: 600; }
-.l4-figure-arrow { color: #9ccaff; }
-.l4-win-split { display: grid; grid-template-columns: 42% minmax(0, 1fr); gap: 12px; padding: 12px; }
-.l4-project { padding-inline-end: 10px; border-inline-end: 1px solid #f0f2f5; }
-.l4-project-name { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
-.l4-project-name svg { color: #0f766e; }
-.l4-project ul { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
-.l4-project li { display: flex; align-items: center; gap: 5px; padding: 6px 7px; border-radius: 8px; color: #6b7280; font-size: 11.5px; }
-.l4-project li span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.l4-project li em { flex: none; color: #9aa3ae; font-size: 10.5px; font-style: normal; }
-.l4-project li[data-on] { background: #eef8f6; color: #0f766e; font-weight: 600; }
-.l4-project li[data-on] em { color: #0f766e; }
-.l4-project-chat { display: grid; align-content: start; gap: 2px; }
+/* The mechanism and project windows scale with their own stage, including in the gallery. */
+.l4-after .l4-stage-blue { background: #e1eaf4; }
+.l4-after .l4-stage-teal { background: #e0ece7; }
+.l4-after .l4-stage { container: after-demo / inline-size; }
+.l4-demo {
+  position: absolute; display: flex; flex-direction: column; inset: 5.3% 2.6% -3px;
+  border: 1px solid #d5dbe0; border-radius: 11px; background: white; color: #263d50;
+  box-shadow: 0 2px 4px rgb(36 44 52 / 4%), 0 18px 40px -14px rgb(36 44 52 / 24%);
+  font-size: clamp(11.5px, 2.36cqi, 13px); line-height: 1.4; overflow: hidden;
+}
+.l4-mechanism { inset: 7.2% 1.5% -3px; }
+.l4-demo-bar {
+  display: flex; align-items: center; flex: none; gap: .64em; height: clamp(33px, 6.65cqi, 38px); padding-inline: 2.8cqi;
+  border-bottom: 1px solid #e1e5e8; color: #526476; font-size: clamp(12px, 2.5cqi, 14px); font-weight: 650;
+}
+.l4-demo-bar svg, .l4-demo-file svg { width: 1.1em; height: 1.1em; stroke-width: 1.65; color: #677e92; }
+.l4-mechanism-body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; flex: 1; min-height: 0; padding: 2.2cqi 3.3cqi 2.7cqi; }
+.l4-demo-dialog { display: flex; justify-content: space-between; gap: 3%; align-items: center; }
+.l4-demo-ask { width: fit-content; margin-inline-start: auto; padding: .52em 1em; background: #edf3f7; border-radius: .82em; font-weight: 500; }
+.l4-dialog-lines { display: grid; gap: .42em; width: 18%; flex: none; }
+.l4-dialog-lines i { height: .35em; border-radius: 1em; background: #dfe6eb; }
+.l4-dialog-lines i + i { width: 66%; background: #e9eef1; }
+.l4-mechanism-plot { align-self: center; }
+.l4-mechanism-plot > svg { display: block; width: 100%; }
+.l4-mechanism-labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; list-style: none; }
+.l4-mechanism-labels li { text-align: center; line-height: 1.22; font-weight: 650; }
+.l4-demo-file { display: flex; align-items: center; gap: .55em; padding: 1.5cqi 0 .2em; border-top: 1px solid #e1e5e8; font-weight: 650; }
+.l4-demo-file span { margin-inline-start: auto; padding-inline-end: .3em; color: #647b8e; font-size: .85em; }
+
+.l4-project-slash { color: #b2c0c9; font-weight: 400; }
+.l4-project .l4-demo-bar strong { color: #263d50; font-weight: 650; }
+.l4-project-workspace { display: grid; grid-template-columns: 24% minmax(0, 1fr); flex: 1; min-height: 0; }
+.l4-project-side { padding: 3.3cqi 1.2cqi; border-inline-end: 1px solid #dce4e5; background: #f7faf9; }
+.l4-project-side ul, .l4-project-files { padding: 0; list-style: none; }
+.l4-project-side li {
+  display: flex; align-items: center; gap: .45em; padding: .65em .5em; border-radius: .55em;
+  color: #506778; line-height: 1.3;
+}
+.l4-project-side li svg { width: 1em; height: 1em; color: #8a9da8; stroke-width: 1.7; }
+.l4-project-side li[data-current] { background: #e3eee8; color: #286354; font-weight: 650; }
+.l4-project-side li[data-current] svg { color: #357d69; }
+.l4-sidebar-lines { display: grid; gap: .7em; margin: 1.65em .6em 0; }
+.l4-sidebar-lines i { display: flex; align-items: center; gap: .6em; }
+.l4-sidebar-lines i::before, .l4-sidebar-lines i::after { content: ''; display: block; border-radius: .15em; background: #e1e8e7; }
+.l4-sidebar-lines i::before { width: .55em; height: .55em; }
+.l4-sidebar-lines i::after { width: 55%; height: .34em; }
+.l4-sidebar-lines i + i::after { width: 37%; }
+.l4-project-conversation { display: flex; flex-direction: column; min-width: 0; padding: 2.6cqi 2.8cqi 3.5cqi; }
+.l4-project .l4-demo-ask { background: #eff3f2; }
+.l4-project-status { display: flex; align-items: center; gap: .45em; margin-top: 2.05cqi; font-weight: 650; }
+.l4-project-status svg { width: 1em; height: 1em; color: #397e6a; stroke-width: 2.6; }
+.l4-project-files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2cqi; margin-block: auto; padding-top: 1.5cqi; }
+.l4-project-files li { display: flex; flex-direction: column; align-items: center; gap: .55em; min-width: 0; text-align: center; font-weight: 650; line-height: 1.25; }
+.l4-file-sheet { display: block; width: min(74%, 15cqi, 84px); }
+@container after-demo (max-width: 380px) {
+  .l4-project-workspace { grid-template-columns: max(24%, 77px) minmax(0, 1fr); }
+  .l4-project-workspace:lang(en) { grid-template-columns: max(25%, 84px) minmax(0, 1fr); }
+  .l4-project-side { padding-inline: 3px; }
+  .l4-project-side li { gap: .28em; padding-inline: 3px; }
+  .l4-project-conversation { padding: 12px 7px 16px; }
+  .l4-project-status { margin-top: 12px; }
+  .l4-project-files { gap: 4px; }
+  .l4-file-sheet { width: 88%; }
+  .l4-dialog-lines { width: 13%; }
+  .l4-mechanism-body { padding-block: 12px 13px; }
+}
+@container after-demo (max-width: 275px) {
+  .l4-mechanism-labels:lang(en) { grid-template-columns: 1fr 1fr 1fr max-content; }
+  .l4-project-workspace, .l4-project-workspace:lang(en) { grid-template-columns: 64px minmax(0, 1fr); }
+  .l4-project-side li { flex-direction: column; align-items: flex-start; padding-inline: 5px; }
+  .l4-project-conversation { padding-inline: 5px; }
+  .l4-project-files { gap: 3px; font-size: 10.5px; }
+}
 
 /* How to: one row per step, followed by a separate mode comparison. */
 .l4-howto .fx-inner { padding-bottom: clamp(56px, 7cqi, 96px); }
@@ -207,5 +260,4 @@
   .l4-points li + li { margin-top: 16px; }
   .l4-card { padding: 20px; border-radius: 20px; }
   .l4-card .l4-stage { height: 272px; }
-  .l4-win { inset: 16px 16px auto; }
 }

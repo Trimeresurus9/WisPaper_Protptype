@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, FileText, FolderOpen, List, MessageSquare, Search, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, FileText, List, Search, Zap } from 'lucide-react';
+import { FrameworkDemo, ProjectDemo } from './ReviewAfterDemos';
 import { useFeatureScope } from './FeatureSpecimenScope';
 import { resolveFeatureHref } from './FeatureLandingLayout';
 import type { LitV4 } from './landingContent';
@@ -127,25 +128,12 @@ export function Lit4After({ after }: { after: LitV4['after'] }) {
       <li className="l4-card">
         <h3>{figure.title}</h3><p>{figure.text}</p>
         {figure.link && <a className="l4-link" href={figure.link.url} target="_blank" rel="noreferrer">{figure.link.label}<ArrowUpRight size={13} aria-hidden="true"/></a>}
-        <div className="l4-stage l4-stage-blue"><div className="l4-win" aria-hidden="true">
-          <p className="l4-ask">{figure.ask}</p>
-          <div className="l4-figure">{figure.boxes.map((box, i) => <React.Fragment key={box}>
-            {i > 0 && <ArrowRight size={14} className="l4-figure-arrow"/>}<span>{box}</span>
-          </React.Fragment>)}</div>
-        </div></div>
+        <div className="l4-stage l4-stage-blue"><FrameworkDemo figure={figure}/></div>
       </li>
       <li className="l4-card">
         <h3>{project.title}</h3><p>{project.text}</p>
         <a className="l4-link" href={resolveFeatureHref('./idea-discovery', preview ? basePath : undefined)}>{project.link}<ArrowRight size={13} aria-hidden="true"/></a>
-        <div className="l4-stage l4-stage-teal"><div className="l4-win l4-win-split" aria-hidden="true">
-          <div className="l4-project">
-            <p className="l4-project-name"><FolderOpen size={13}/>{project.name}</p>
-            <ul>{project.chats.map((chat, i) => <li key={chat.title} data-on={i === project.chats.length - 1 || undefined}>
-              <MessageSquare size={12}/><span>{chat.title}</span><em>{chat.state}</em>
-            </li>)}</ul>
-          </div>
-          <div className="l4-project-chat"><p className="l4-ask">{project.ask}</p><span className="l4-sk" style={{ width: '90%' }}/><span className="l4-sk" style={{ width: '70%' }}/></div>
-        </div></div>
+        <div className="l4-stage l4-stage-teal"><ProjectDemo project={project}/></div>
       </li>
     </ul>
   </div></section>;
