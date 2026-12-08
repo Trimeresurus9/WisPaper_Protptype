@@ -69,14 +69,14 @@ export type FaqItem = {
   question: string; answer: string; example?: string; resource?: { path: string; label: Record<Locale, string> }
 }
 export type LitV4 = {
-  proof: { heading: string; lead: string; docTitle: string; docMeta: string
-    para: ({ t: string } | { cite: string; on?: boolean })[]
-    citation: { cite: string; title: string; url: string; fields: [string, string][] }
-    fieldNote: string; open: string; points: { title: string; text: string }[] }
+  proof: { heading: string; lead: string; docTitle: string; docLabel: string; sectionTitle: string
+    sources: { number: number; claim: string; title: string; authors: string; journal: string; year: number; doi: string }[]
+    sourceLabel: string; viewSource: string; fields: { authors: string; year: string; journal: string }; open: string
+    points: { title: string; text: string }[] }
   caps: { heading: string; lead: string; cards: { title: string; text: string }[]
-    split: { query: string; root: string; branches: string[]; more: number }
-    outline: { title: string; sections: string[] }
-    note: { title: string; source: string; rows: [string, string][] } }
+    split: { window: string; query: string; branches: string[] }
+    outline: { window: string; docTitle: string; sections: string[] }
+    note: { window: string; paper: string; source: string; rows: [string, string][] } }
   after: { heading: string; lead: string
     figure: { title: string; text: string; ask: string; boxes: string[]; link?: { label: string; url: string } }
     project: { title: string; text: string; name: string; chats: { title: string; state: string }[]; ask: string; link: string } }
@@ -943,27 +943,29 @@ function quickReviewTaxonomy(brand: Brand, locale: Locale): Capability {
   }
 }
 
-// The fourth-round citation and sample outline share the marine cloud brightening topic.
-// Search directions come from a public survey.
+// The citation, search tree, outline and evidence note follow the same review.
 function literatureV4(brand: Brand, locale: Locale): LitV4 {
   const zh = locale === 'zh'
   const qiewen = brand === 'qiewen'
   const B = shortName(brand)
   const sp = qiewen ? B : ' ' + B + ' '
-  const data = qiewen ? ultrasoundTaxonomy : hypothesisTaxonomy
-  const branches = data.branches.slice(0, 3).map(b => b.title)
-  const more = Math.max(0, data.branches.length - 3)
-  const citation = { cite: '[3]', title: 'Aerosol-cloud-climate cooling overestimated by ship-track data', url: 'https://doi.org/10.1126/science.abd3980',
-    fields: [[zh ? '作者' : 'Authors', 'Glassmeier, Hoffmann, Johnson, Yamaguchi, Carslaw, Feingold'], [zh ? '年份' : 'Year', '2021'],
-      [zh ? '期刊' : 'Venue', 'Science'], ['DOI', '10.1126/science.abd3980']] as [string, string][] }
+  const docTitle = zh ? '海洋云增亮：证据与不确定性' : 'Marine cloud brightening: evidence and uncertainty'
+  const sources = [
+    { number: 2, doi: '10.1029/2019AV000111', title: 'Substantial Cloud Brightening From Shipping in Subtropical Low Clouds',
+      authors: 'Diamond, Director, Eastman, Possner, Wood', journal: 'AGU Advances', year: 2020,
+      claim: zh ? '卫星观测显示，航道上空的低云在气溶胶增加后反射更多阳光。'
+        : 'Satellites show that low clouds over a shipping lane reflect more sunlight as aerosol levels rise.' },
+    { number: 3, doi: '10.1126/science.abd3980', title: 'Aerosol-cloud-climate cooling overestimated by ship-track data',
+      authors: 'Glassmeier, Hoffmann, Johnson, Yamaguchi, Carslaw, Feingold', journal: 'Science', year: 2021,
+      claim: zh ? '云的含水量和覆盖面积随后会发生调整，抵消部分增亮效应。因此，基于船迹的估计可能高估降温效果。'
+        : 'Cloud water and cover then change, offsetting some of that brightening. Ship tracks may therefore overstate the cooling.' },
+  ]
   const figureLink = qiewen ? undefined : { label: zh ? '看案例：综述 + 概览图' : 'See a case: review plus overview figure', url: 'https://www.wispaper.ai/app/agent/8f681472-691e-42da-bc4a-7adb4ab4ec01' }
   if (!zh) return {
     proof: { heading: 'Every reference is real, down to each field',
       lead: 'Authors, year, venue and DOI are copied from search results, never written from memory. Click any citation to open the source.',
-      docTitle: 'Marine cloud brightening: evidence and uncertainty', docMeta: 'Literature review · 3.2 Cloud adjustments',
-      para: [{ t: 'Satellite records show low clouds over shipping lanes reflecting more sunlight as aerosol rises ' }, { cite: '[2]' },
-        { t: '. Over hours to days, however, cloud water and cover adjust and offset part of the brightening, so ship-track estimates overstate the cooling ' }, { cite: '[3]', on: true }, { t: '.' }],
-      citation, fieldNote: 'From search results', open: 'Open the source',
+      docTitle, docLabel: 'Review excerpt', sectionTitle: '3.2 Cloud adjustments',
+      sources, sourceLabel: 'Cited source', viewSource: 'View cited source', fields: { authors: 'Authors', year: 'Year', journal: 'Journal' }, open: 'Open the paper',
       points: [{ title: 'Real from the first draft', text: 'Every paper arrives with its details from the search, so you edit an argument instead of hunting for references.' },
         { title: 'Check any citation in one click', text: 'Each reference opens the published paper, so checking before you cite takes seconds.' },
         { title: 'Missing details are flagged', text: 'If a detail cannot be found, the review says so instead of inventing a plausible page number.' }] },
@@ -973,9 +975,10 @@ function literatureV4(brand: Brand, locale: Locale): LitV4 {
         { title: 'A review structured for your field', text: 'Introduce the topic and explain the methods or how studies are grouped. Compare findings, discuss challenges and limitations, then outline future directions and draw conclusions.' },
         { title: 'Reads the full text', text: 'Body, figures and conclusions, not just the abstract. Each paper gets an evidence note on what the claims rest on.' },
       ],
-      split: { query: 'Hypothesis generation with AI', root: data.root, branches, more },
-      outline: { title: 'Cloud brightening · Contents', sections: ['Background: marine clouds', 'Framework: data and models', 'Comparing cooling estimates', 'Limits of ship-track evidence', 'Future work: longer records', 'Conclusions'] },
-      note: { title: 'Evidence note · Glassmeier 2021', source: 'Source: full text', rows: [['Body', 'Cloud water adjustments offset part of the brightening'], ['Figures', 'Ship-track estimates against longer-term ones'], ['Conclusion', 'Ship-track data overstate the cooling']] } },
+      split: { window: 'Search plan', query: 'The cooling effect of marine cloud brightening',
+        branches: ['Ship tracks and satellite observations', 'Climate models and cooling estimates', 'Sampling bias and uncertainty'] },
+      outline: { window: 'Review outline', docTitle, sections: ['Background: marine clouds', 'Framework: data and models', 'Comparing cooling estimates', 'Limits of ship-track evidence', 'Future work: longer records', 'Conclusions'] },
+      note: { window: 'Evidence note', paper: 'Glassmeier et al. · 2021', source: 'Source: full text', rows: [['Body', 'Changes in cloud water offset some brightening'], ['Figures', 'Ship tracks compared with longer-term estimates'], ['Conclusion', 'Ship tracks overstate the cooling effect']] } },
     after: { heading: 'After the review, keep going',
       lead: 'The literature review is part of the WisPaper research agent, which keeps working in the background on long tasks.',
       figure: { title: 'Draw the framework figure', text: 'Ask for a mechanism figure from the review structure and get one ready for your slides.', ask: 'Draw a mechanism figure from the review structure',
@@ -1015,22 +1018,20 @@ function literatureV4(brand: Brand, locale: Locale): LitV4 {
   return {
     proof: { heading: '每一条引用都真实可查，细到每个字段',
       lead: '作者、年份、期刊、DOI 逐字取自检索结果，不凭记忆填写。点开任意一条引用，直达原刊。',
-      docTitle: '海洋云增亮：证据与不确定性', docMeta: '文献综述 · 3.2 云的调整效应',
-      para: [{ t: '卫星观测显示，航道上空的低云在气溶胶增加后反射更多阳光' }, { cite: '[2]' },
-        { t: '；但在数小时到数天内，云的含水量和覆盖面积会随之调整，抵消部分增亮，基于船迹的估计因此高估了降温效果' }, { cite: '[3]', on: true }, { t: '。' }],
-      citation, fieldNote: '来自检索结果', open: '直达原刊',
+      docTitle, docLabel: '综述原文', sectionTitle: '3.2 云的调整效应',
+      sources, sourceLabel: '引用来源', viewSource: '查看引用来源', fields: { authors: '作者', year: '年份', journal: '期刊' }, open: '直达原刊',
       points: [{ title: '初稿里的引用就是真的', text: '每篇论文连同作者、期刊、DOI 一起从检索带进综述，不用再逐条找来源。' },
         { title: '写进论文前，点一下就能核对', text: '每条引用都链接到原刊，核对一条只要几秒。' },
         { title: '缺失的字段标为待核验', text: '检索里找不到的信息会直接告诉你，而不是凭空补一个看似合理的页码。' }] },
     caps: { heading: '检索更全，找得更远，读得更深', lead: '想判断选题是否有人做过，可以先查最接近的工作；要比较不同方法，再按子问题深入读。',
       cards: [
         { title: '多维拆解搜索', text: '把选题拆成多个子方向分别检索，找出只用原关键词容易漏掉的关键文献。' },
-        { title: '符合学科惯用的综述结构', text: '引言交代研究背景，随后说明方法或分类框架。正文比较研究发现，讨论挑战与局限，再指出未来方向，最后归纳结论。' },
+        { title: '符合学科惯用的综述结构', text: '引言交代研究背景，再说明方法或分类框架。正文比较研究发现、讨论挑战与局限，最后指出未来方向并归纳结论。' },
         { title: '精读全文', text: '正文、图表和结论都读，而不是只读摘要；每篇论文附证据笔记，写明依据在哪里。' },
       ],
-      split: { query: '用 AI 生成科研假设', root: data.root, branches, more },
-      outline: { title: '海洋云增亮综述 · 目录', sections: ['研究背景：海洋低云与气候', '分类框架：观测与模拟', '增亮效应的证据比较', '挑战与局限：船迹样本偏差', '未来方向：长期观测', '结论'] },
-      note: { title: '证据笔记 · Glassmeier 2021', source: '来源：全文', rows: [['正文', '云水调整会抵消部分增亮'], ['图表', '船迹估计与更长时间尺度估计的对比'], ['结论', '船迹数据高估了降温效应']] } },
+      split: { window: '多维检索', query: '海洋云增亮的降温效应', branches: ['船迹与卫星观测', '气候模型与效应估计', '样本偏差与不确定性'] },
+      outline: { window: '综述目录', docTitle, sections: ['研究背景：海洋低云与气候', '分类框架：观测与模拟', '增亮效应的证据比较', '挑战与局限：船迹样本偏差', '未来方向：长期观测', '结论'] },
+      note: { window: '证据笔记', paper: 'Glassmeier 等 · 2021', source: '来源：全文', rows: [['正文', '云水调整会抵消部分增亮'], ['图表', '对照船迹与更长时间尺度的估计'], ['结论', '船迹数据高估降温效应']] } },
     after: { heading: '综述之后，接着做',
       lead: '文献综述是' + (qiewen ? '切问学术' : ' WisPaper ') + '学术 Agent 的一项功能，Agent 能在后台持续完成长任务。',
       figure: { title: '画一张框架主图', text: '导师要一张综述框架图？接着说一句，就能得到可放进 PPT 的结构图。', ask: '根据刚才的综述结构，画一张机制主图',
