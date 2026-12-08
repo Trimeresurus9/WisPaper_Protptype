@@ -377,16 +377,7 @@ test('case-wall pages show capability demos, the how-to module and a closing inp
   }
 });
 
-test('literature review search examples use the matching public survey for each brand', async () => {
-  for (const { host, locale } of editions) {
-    const { html } = await fetchPage('/' + locale + '/literature-review', host);
-    const taxonomy = html.match(/<p class="l4-root">([\s\S]*?)<\/ul>/)?.[0];
-    assert.ok(taxonomy);
-    const expected = host === 'qiewenpaper.com'
-      ? ['Vision-Language and Multimodal AI for Ultrasound Imaging and Medical Robotics', 'Ultrasound Benchmarks, Datasets, and Training Pipelines']
-      : ['Hypothesis Generation: Methods, Systems, Applications, and Evaluation', 'Knowledge Graphs and Temporal Graph Methods'];
-    for (const text of expected) assert.ok(taxonomy.includes(text), text);
-  }
+test('other feature pages do not show the review taxonomy', async () => {
   for (const feature of ['idea-discovery', 'paper-review', 'nsfc-proposal']) {
     assert.doesNotMatch((await fetchPage('/zh/' + feature)).html, /class="cap-tax"/, feature);
   }
@@ -421,8 +412,19 @@ test('the literature review page puts the recordings in the hero and leads with 
     order.forEach((at, i) => assert.ok(at > 0 && (i === 0 || at > order[i - 1]), path + ' order ' + i));
     assert.ok(html.indexOf('id="fs-faq"') > order.at(-1) && html.indexOf('<section class="fx-closing"') > html.indexOf('id="fs-faq"'), path + ' faq and closing last');
     const proof = html.match(/<section class="l4 l4-proof"[\s\S]*?<\/section>/)?.[0] || '';
-    assert.ok(proof.includes('https://doi.org/10.1126/science.abd3980'), path + ' source link');
-    assert.equal((proof.match(/<dt>/g) || []).length, 4, path + ' four fields');
+    assert.match(proof, /id="citation-reader"/, path + ' deep link');
+    for (const [number, doi, author, journal, year] of [
+      [2, '10.1029/2019AV000111', 'Diamond', 'AGU Advances', 2020],
+      [3, '10.1126/science.abd3980', 'Glassmeier', 'Science', 2021],
+    ]) {
+      const current = number === 3;
+      assert.ok(proof.includes('aria-pressed="' + current + '" aria-controls="citation-source">[' + number + ']</button>'));
+      const record = proof.split('class="l4-source-page" aria-hidden="' + !current + '">')[1]?.split('</a>')[0];
+      assert.ok(record?.includes('href="https://doi.org/' + doi + '"'), path + ' original paper');
+      assert.ok(record.includes(author) && record.includes(journal) && record.includes(year), path + ' publication details');
+      const labels = [...record.matchAll(/<dt>([^<]+)<\/dt>/g)].map(match => match[1]);
+      assert.deepEqual(labels, locale === 'zh' ? ['作者', '年份', '期刊', 'DOI'] : ['Authors', 'Year', 'Journal', 'DOI']);
+    }
     for (const pattern of locale === 'zh' ? [/多维拆解搜索/, /符合学科惯用的综述结构/, /精读全文/, /框架主图/] : [/sub-questions/, /A review structured for your field/, /Reads the full text/, /framework figure/])
       assert.match(html, pattern, path + ' ' + pattern);
     assert.doesNotMatch(html, /name="robots"/, path + ' indexable');
@@ -433,8 +435,17 @@ test('current literature reviews show a six-part discipline-specific outline and
   for (const { host, locale } of editions) {
     const { html } = await fetchPage('/' + locale + '/literature-review', host);
     const caps = html.match(/<section class="l4 l4-caps"[\s\S]*?<\/section>/)[0];
-    const outline = caps.match(/<ol class="l4-outline">([\s\S]*?)<\/ol>/)[1];
-    const sections = [...outline.matchAll(/<li>([^<]+)<\/li>/g)].map(match => match[1]);
+    const tree = caps.match(/<ol class="l4-search-tree">([\s\S]*?)<\/ol>/)[1];
+    const branches = [...tree.matchAll(/<li><span>(\d+)<\/span>([^<]+)<\/li>/g)].map(([, number, title]) => [number, title]);
+    assert.deepEqual(branches, locale === 'zh'
+      ? [['01', '船迹与卫星观测'], ['02', '气候模型与效应估计'], ['03', '样本偏差与不确定性']]
+      : [['01', 'Ship tracks and satellite observations'], ['02', 'Climate models and cooling estimates'], ['03', 'Sampling bias and uncertainty']]);
+    assert.doesNotMatch(caps, /<button\b|<a\b|l4-w-count/);
+    assert.match(caps, /id="review-structure"/);
+    assert.match(caps, /<li data-on="true"><span>03<\/span>/);
+    assert.ok(caps.includes(locale === 'zh' ? '来源：全文' : 'Source: full text'));
+    const outline = caps.match(/<ol class="l4-w-toc">([\s\S]*?)<\/ol>/)[1];
+    const sections = [...outline.matchAll(/<li[^>]*><span>\d+<\/span>([^<]+)<\/li>/g)].map(match => match[1]);
     assert.deepEqual(sections, locale === 'zh'
       ? ['研究背景：海洋低云与气候', '分类框架：观测与模拟', '增亮效应的证据比较', '挑战与局限：船迹样本偏差', '未来方向：长期观测', '结论']
       : ['Background: marine clouds', 'Framework: data and models', 'Comparing cooling estimates', 'Limits of ship-track evidence', 'Future work: longer records', 'Conclusions']);
