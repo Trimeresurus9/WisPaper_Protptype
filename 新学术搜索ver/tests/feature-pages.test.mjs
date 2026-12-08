@@ -94,7 +94,7 @@ test('the hero offers one input, one submit action and optional chips before the
       assert.ok(caseStart > 0, slug);
       const main = html.slice(html.indexOf('<main>'), caseStart);
       assert.ok(main.includes('class="fs-hero"'));
-      // The hero's case recordings (literature review) have their own tabs and replay link.
+      // The literature case browser is separate from the task composer.
       const hero = main.replace(/<dialog\b[\s\S]*?<\/dialog>/g, '').replace(/<div class="fs-hero-media">[\s\S]*$/, '');
       assert.equal((hero.match(/<(?:input|textarea)\b/g) || []).length, 1, slug);
       assert.equal((hero.match(/<button\b[^>]*type="submit"/g) || []).length, 1, slug);
@@ -383,23 +383,59 @@ test('other feature pages do not show the review taxonomy', async () => {
   }
 });
 
-test('the literature review page puts the recordings in the hero and leads with real references', async () => {
+test('the literature review page opens source-backed case excerpts in the hero and leads with real references', async () => {
   for (const { host, locale } of editions) {
     const brand = host === 'qiewenpaper.com' ? 'qiewen' : 'wispaper';
     const path = '/' + locale + '/literature-review';
     const { html } = await fetchPage(path, host);
     const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
     assert.match(h1, locale === 'zh' ? /每一篇文献都真实可查/ : /every paper is real/, path + ' h1');
-    // Hero recordings: three tabs and a video on WisPaper; a placeholder on 切问 (no WisPaper UI).
-    const hero = html.match(/<section class="fs-hero"[\s\S]*?<\/section>/)?.[0] || '';
-    assert.match(hero, /class="lv-hero-video"/, path + ' hero media');
+    const hero = html.slice(html.indexOf('<section class="fs-hero"'), html.indexOf('<section class="l4 l4-proof"'));
+    assert.doesNotMatch(hero, /<video|lv-hv-frame/, path + ' no hero player');
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    assert.ok(!graph.some(node => node['@type'] === 'VideoObject'), path + ' no video metadata');
+    const cases = graph.find(node => node['@type'] === 'ItemList');
     if (brand === 'wispaper') {
-      assert.equal((hero.match(/role="tab"/g) || []).length, 3, path + ' three recordings');
-      assert.match(hero, /<video[^>]*>[\s\S]*literature-review-01\.mp4/, path + ' first video');
-      assert.equal((html.match(/"@type":"VideoObject"/g) || []).length, 3, path + ' VideoObject');
+      const expected = [
+        ['sleep', 'wrist/literature.md', 'evidence_table.csv', 'a7f01cb9-f86c-471f-b307-d79f9d839dea'],
+        ['distillation', 'distillation/survey.md', 'research-dialogue.md', 'e60bed7d-e235-4fbd-920b-510d4784dbff'],
+        ['clouds', 'marine/literature.md', 'mcb_evidence_overview_v2.svg', '8f681472-691e-42da-bc4a-7adb4ab4ec01'],
+      ];
+      assert.equal((hero.match(/role="tab" id="lh-tab-/g) || []).length, expected.length);
+      assert.equal((hero.match(/class="lh-tools" role="tablist"/g) || []).length, expected.length);
+      assert.equal(cases.itemListElement.length, expected.length);
+      assert.match(hero, /class="lh-panel"><div class="lh-case-list"[^>]+aria-orientation="vertical"/);
+      const mobile = hero.match(/class="lh-case-picker"><select[^>]*>([\s\S]*?)<\/select>/)?.[1];
+      assert.equal((mobile?.match(/<option /g) || []).length, expected.length);
+      for (const [index, [id, file, auxiliary, uuid]] of expected.entries()) {
+        const url = 'https://www.wispaper.ai/app/agent/' + uuid;
+        const tab = hero.match(new RegExp('<button[^>]*id="lh-tab-' + id + '"[^>]*>[\\s\\S]*?</button>'))?.[0];
+        assert.ok(tab?.includes('aria-controls="lh-panel-' + id + '"') && tab.includes('aria-selected="' + (index === 0) + '"'));
+        const panel = hero.split('id="lh-panel-' + id + '"')[1]?.split('</article>')[0];
+        for (const tool of ['files', 'search', 'plan', 'preview']) {
+          assert.ok(panel.includes('data-tool="' + tool + '"'), path + ' case tool ' + tool);
+        }
+        const source = '/feature-seo/review-documents/' + file;
+        const filename = file.split('/').at(-1);
+        const original = await readFile(new URL('../public' + source, import.meta.url), 'utf8');
+        assert.ok(panel?.includes('href="' + url + '"') && panel.includes('href="' + source + '" download="' + filename + '"'), path + ' replay and original');
+        assert.ok(panel.includes(original.split('\n')[0].slice(2)), path + ' document title from the original Markdown');
+        assert.ok(panel.includes('aria-expanded="false" aria-controls="lh-reader-' + id + '"'), path + ' full text control');
+        const downloaded = await fetchPage(source, host);
+        assert.equal(downloaded.status, 200);
+        assert.equal(downloaded.html, original);
+        const auxSource = source.slice(0, source.lastIndexOf('/') + 1) + auxiliary;
+        const auxDownload = await fetchPage(auxSource, host);
+        assert.equal(auxDownload.status, 200);
+        assert.equal(auxDownload.html, await readFile(new URL('../public' + auxSource, import.meta.url), 'utf8'));
+        assert.equal(cases.itemListElement[index].url, url);
+        assert.ok(tab.includes(cases.itemListElement[index].name), path + ' visible case name matches metadata');
+      }
+      assert.ok(hero.indexOf('class="lh-cases"') > hero.indexOf('class="fs-chip'), path + ' case browser after task examples');
     } else {
-      assert.doesNotMatch(hero, /<video/, path + ' no WisPaper recording');
-      assert.doesNotMatch(html, /VideoObject/, path + ' no VideoObject');
+      assert.match(hero, /录屏制作中/);
+      assert.doesNotMatch(hero, /class="lh-cases"|lh-panel-/);
+      assert.equal(cases, undefined);
     }
     // The case window and its heading are gone; the page is still.
     assert.doesNotMatch(html, /class="v2-cases"|class="flow"|class="fx-output sp"|看一篇综述如何写成|See how a review comes together/, path + ' case window removed');
@@ -407,8 +443,6 @@ test('the literature review page puts the recordings in the hero and leads with 
     // Order after the hero; the scenarios were folded into the cards and the after section.
     const order = ['l4 l4-proof', 'l4 l4-caps', 'v2-advantages', 'l4 l4-after', 'l4 l4-howto'].map(name => html.indexOf('<section class="' + name + '"'));
     assert.doesNotMatch(html, /class="lv lv-scenarios"|付费墙/, path + ' merged, no paywall wording');
-    // The case switcher sits in the recording window's bottom bar, after the video and apart from the chips.
-    if (brand === 'wispaper') assert.ok(hero.indexOf('class="lv-hv-segs"') > hero.indexOf('<video'), path + ' switcher below video');
     order.forEach((at, i) => assert.ok(at > 0 && (i === 0 || at > order[i - 1]), path + ' order ' + i));
     assert.ok(html.indexOf('id="fs-faq"') > order.at(-1) && html.indexOf('<section class="fx-closing"') > html.indexOf('id="fs-faq"'), path + ' faq and closing last');
     const proof = html.match(/<section class="l4 l4-proof"[\s\S]*?<\/section>/)?.[0] || '';

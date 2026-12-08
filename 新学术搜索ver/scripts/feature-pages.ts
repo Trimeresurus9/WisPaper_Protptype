@@ -4,6 +4,7 @@ import { createServer, type EnvironmentModuleNode, type Plugin, type ResolvedCon
 import type { OutputBundle, OutputChunk } from 'rollup';
 import { featurePath, featureRoutes, featureVariant, isQiewenHost, matchFeatureRoute, type FeatureBrand, type FeatureRoute } from '../src/components/feature-seo/routes';
 import { markets, matchMarketHome, matchSourceRoute, sourcePath, sourceRoutes, type SourceRoute } from '../src/components/feature-seo/sourceRoutes';
+import { reviewDocuments } from './review-documents';
 import { crawlFileContent, crawlFiles } from './feature-search-files';
 
 const renderEntry = '/scripts/render-feature.tsx';
@@ -68,9 +69,9 @@ function resolveRequest(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
-export function featurePages(): Plugin {
+export function featurePages(): Plugin[] {
   let config: ResolvedConfig;
-  return {
+  return [reviewDocuments(), {
     name: 'public-feature-pages',
     enforce: 'post',
     configResolved(value) { config = value; },
@@ -114,7 +115,7 @@ export function featurePages(): Plugin {
       const styles = [...new Set(cssForBuild(client, bundle))];
       // Only load the public feature tree. The workspace contains browser-only editors.
       const renderer = await createServer({
-        configFile: false, root: config.root, appType: 'custom', publicDir: false,
+        configFile: false, root: config.root, appType: 'custom', publicDir: false, plugins: [reviewDocuments()],
         esbuild: { jsx: 'automatic' }, resolve: { alias: config.resolve.alias },
         optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null },
       });
@@ -145,5 +146,5 @@ export function featurePages(): Plugin {
         }
       } finally { await renderer.close(); }
     },
-  };
+  }];
 }
