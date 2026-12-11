@@ -8,6 +8,8 @@ import { readSlideObjects, exportSlideObjects, type SlideObject } from './image-
 import { ImageToPptxDemo, imageToPptxDemoFrames, imageToPptxPosterFrame } from './image-to-pptx/ImageToPptxDemo';
 import { loadImagePptxHistory, removeImagePptxJob, saveImagePptxEdits, saveImagePptxJob, type ImagePptxJob } from './image-to-pptx/jobHistory';
 
+import { loadSvgTask, taskIdFromHash } from './image-to-svg/tasks';
+
 const waitTime = 10 * 60 * 1000;
 const activeJobKey = 'wispaper-image-to-pptx-active';
 const primaryButton = 'inline-flex items-center justify-center gap-2 rounded-full bg-[#22262c] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#111418] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-60';
@@ -174,6 +176,9 @@ export function ImageToPPTX({ onBackToTools, isDownloadPaid, payForDownload }: I
   const input = useRef<HTMLInputElement>(null);
   const uploading = useRef(false);
   const toolPanel = useRef<HTMLElement>(null);
+  const [incomingId] = useState(taskIdFromHash);
+  const [importAttempt,setImportAttempt] = useState(0);
+  const [importFailed,setImportFailed] = useState(false);
   const active = jobs.find(job => job.id === activeId);
   const waiting = Boolean(active && active.readyAt > now);
   const hasPending = jobs.some(job => job.readyAt > now);
@@ -189,18 +194,39 @@ export function ImageToPPTX({ onBackToTools, isDownloadPaid, payForDownload }: I
 
   useEffect(() => {
     let current = true;
-    loadImagePptxHistory().then(entries => {
+    loadImagePptxHistory().then(async entries => {
       if (!current) return;
       const time = Date.now();
       setNow(time);
       setJobs(entries);
+      if (incomingId) {
+        const id = 'pptx-' + incomingId;
+        try {
+          let job = entries.find(item => item.id === id);
+          if (!job) {
+            const source = await loadSvgTask(incomingId);
+            if (!source) throw Error('此浏览器找不到原图。请返回 SVG 任务后重试。');
+            const presentation = await createImagePptx(source.file);
+            if (!current) return;
+            job = {id, image:source.file, presentation, startedAt:time, readyAt:time+waitTime};
+            await persist(job);
+            if (!current) return;
+            setJobs([job,...entries]);
+          }
+          selectJob(id);
+          history.replaceState(history.state,'',location.pathname + location.search);
+        } catch (cause) {
+          if (current) { setError(cause instanceof Error ? cause.message : '未能读取原图。'); setImportFailed(true); }
+        }
+        return;
+      }
       const previous = sessionStorage.getItem(activeJobKey);
       setActiveId(entries.find(job => job.id === previous)?.id ?? entries.find(job => job.readyAt > time)?.id ?? null);
     }).catch(() => {
       if (current) setStorageMessage('当前浏览器无法保存任务历史。');
     }).finally(() => { if (current) setRestoring(false); });
     return () => { current = false; };
-  }, []);
+  }, [incomingId,importAttempt]);
 
   useEffect(() => {
     if (!hasPending) return;
@@ -225,6 +251,7 @@ export function ImageToPPTX({ onBackToTools, isDownloadPaid, payForDownload }: I
     if (uploading.current || restoring) return;
     uploading.current = true;
     setPreparing(true);
+    setImportFailed(false);
     setError('');
     try {
       const { file, presentation } = source === 'sample'
@@ -325,6 +352,7 @@ export function ImageToPPTX({ onBackToTools, isDownloadPaid, payForDownload }: I
                 }} />
                 <button type="button" onClick={() => void startJob('sample')} disabled={disabled} className="mt-2 rounded px-4 py-2 text-xs font-medium text-[#5c7086] transition hover:text-[#0d78ff] disabled:opacity-50">体验示例</button>
                 {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+                {importFailed && <button type="button" className={secondaryButton} onClick={()=>{setError('');setImportFailed(false);setRestoring(true);setImportAttempt(n=>n+1);}}>重新载入原图</button>}
               </div>
               <DemoPanel />
             </div>

@@ -41,6 +41,23 @@ const editions = [
   { host: 'qiewenpaper.com', locale: 'zh', name: '切问学术' },
 ];
 
+test('desktop and mobile tool navigation match the brand and current page', async () => {
+  for (const { host, locale } of editions) {
+    const tools = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
+    if (host === 'www.wispaper.ai') tools.push('image-to-svg');
+    for (const feature of tools) {
+      const { html } = await fetchPage('/' + locale + '/' + feature, host);
+      const header = html.match(/<header\b[^>]*class="fs-header"[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+      const menus = [...header.matchAll(/<nav\b[^>]*>(.*?)<\/nav>/gs)];
+      assert.equal(menus.length, 2);
+      for (const [, menu] of menus) {
+        assert.deepEqual([...menu.matchAll(/href="\.\/([^"]+)"/g)].map(match => match[1]), tools);
+        assert.deepEqual([...menu.matchAll(/href="\.\/([^"]+)" aria-current="page"/g)].map(match => match[1]), [feature]);
+      }
+    }
+  }
+});
+
 test('Vercel feature rewrites serve every built feature on each brand route', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   for (const [prefix, destination] of [
@@ -52,6 +69,7 @@ test('Vercel feature rewrites serve every built feature on each brand route', as
     assert.equal(rule?.destination, destination);
     const pattern = new RegExp('^(?:' + rule.source.slice((prefix + ':feature(').length, -1) + ')$');
     for (const slug of features) assert.ok(pattern.test(slug), prefix + slug);
+    assert.equal(pattern.test('image-to-svg'), destination.includes('/wispaper/'));
   }
 });
 
@@ -75,9 +93,87 @@ for (const { host, locale, name } of editions) {
     }
     const sitemap = (await fetchPage('/sitemap-features.xml', host)).html;
     for (const feature of features) assert.ok(sitemap.includes('https://' + host + '/' + locale + '/' + feature + '</loc>'));
-    assert.equal((sitemap.match(/<loc>/g) || []).length, features.length * (host === 'www.wispaper.ai' ? 2 : 1));
+    assert.equal((sitemap.match(/<loc>/g) || []).length, host === 'www.wispaper.ai' ? 2 * (features.length + 1) : features.length);
   });
 }
+
+test('SVG page is prerendered in both WisPaper languages with production facts and links', async () => {
+  for (const locale of ['en','zh']) {
+    const zh = locale === 'zh';
+    const path = '/' + locale + '/image-to-svg';
+    const {status,html} = await fetchPage(path, 'www.wispaper.ai');
+    assert.equal(status,200);
+    assert.match(html, /<title>[^<]*Nano Banana[^<]*SVG[^<]*WisPaper<\/title>/);
+    const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '';
+    assert.match(heading, /<span class="svg-model-name">[^<]*Nano Banana 3<\/span>/);
+    assert.equal(heading.replace(/<[^>]*>/g, ''), zh
+      ? '用 Nano Banana 3 把图片转成 SVG 矢量图'
+      : 'Turn images into SVG vectors with Nano Banana 3');
+    assert.ok(html.includes('Nano Banana 3') && html.includes('JPG') && html.includes('PNG'));
+    assert.ok(html.includes('<link rel="canonical" href="https://wispaper.ai' + path + '"'));
+    assert.equal((html.match(/<h1\b/g) || []).length,1);
+    for (const lang of ['en','zh']) assert.ok(html.includes('href="https://wispaper.ai/'+lang+'/image-to-svg"'));
+    // Production tool routes, a relative Agent link, and no prototype wording or limits.
+    for (const href of ['/app/tools/png-to-pptx','/app/tools/excel-to-figure','/app/tools','/app/agent?tool=image-to-svg&amp;lang='+locale]) assert.ok(html.includes('href="'+href+'"'), href);
+    assert.doesNotMatch(html, /\/app\/tools\/image-to-pptx|https:\/\/www\.wispaper\.ai\/app\/agent"|12 MB|8,192|2,400 万|24 megapixels/);
+    assert.doesNotMatch(html, zh ? /演示|原型|模拟|只在浏览器|不调用|Credits/ : /\bdemo\b|prototype|simulat|in your browser|without calling/i);
+    assert.ok(html.includes('16 MB') && html.includes(zh ? '1,200 万像素' : '12 megapixels'));
+    assert.ok(html.includes('<meta property="og:image" content="https://wispaper.ai/feature-seo/image-to-svg.webp"'));
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+    const app = graph.find(n=>n['@type']==='WebApplication');
+    assert.equal(app.applicationCategory,'DesignApplication');
+    assert.ok(!app.offers);
+    assert.doesNotMatch(html, /10,?000|积分|\bcredits\b|本页指南|On this page|svg-guide-(?:links|index)/i);
+    assert.equal(graph.find(n=>n['@type']==='HowTo').step.length,4);
+    const faq = graph.find(n=>n['@type']==='FAQPage');
+    assert.equal(faq.mainEntity.length,5);
+    assert.ok(faq.mainEntity[0].name.startsWith(zh ? 'Nano Banana 能直接生成 SVG' : 'Can Nano Banana generate SVG'));
+    // Base model, fidelity to the original, and the paper-screenshot workflow are stated in the copy.
+    assert.ok(faq.mainEntity[1].name.includes(zh ? '期刊论文里的截图' : 'screenshot from a journal paper'));
+    for (const term of zh ? ['为基座模型','布局、配色和文字','期刊论文','注明出处'] : ['as its base model','original layout, colors and text','journal paper','credit the source']) assert.ok(html.includes(term), term);
+    assert.doesNotMatch(JSON.stringify(graph), /演示|demo/i);
+    for (const id of ['compare','examples','how-it-works','nano-banana-svg','vs-tracing','image-guide','after-download','format-guide','svg-upload','fs-faq']) {
+      assert.ok(html.includes('id="'+id+'"'), id);
+    }
+    assert.ok(html.includes('href="#svg-upload"'));
+    const headings = zh ? ['拖拽图片到此处','如何把图片转成 SVG','Nano Banana 能直接生成 SVG 吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
+      ['Drop your image here','How to convert an image to SVG','Can Nano Banana generate SVG files directly?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
+    for (const heading of headings) assert.ok(html.includes('>'+heading+'</h2>'), heading);
+    // The hero has a single upload area and loads no optical animation or poster.
+    const hero = html.slice(html.indexOf('id="compare"'), html.indexOf('id="examples"'));
+    assert.ok(hero.includes('id="fs-page-title"') && hero.includes('id="svg-upload"') && hero.includes('id="svg-compare-title"'));
+    assert.equal((hero.match(/type="file"/g) || []).length,1);
+    assert.ok(hero.includes('accept=".png,.jpg,.jpeg,image/png,image/jpeg"'));
+    assert.doesNotMatch(html, /<video\b|optical-path\.(?:mp4|webp)|svg-optical-example/);
+    assert.doesNotMatch(hero, /svg-lens|lora-gralora/);
+    const sourceGuide = html.slice(html.indexOf('id="image-guide"'),html.indexOf('id="after-download"'));
+    const start = html.indexOf('id="examples"');
+    const gallery = html.slice(start, html.indexOf('class="svg-guide-body"'));
+    const titles = zh
+      ? ['LoRA 与 GraLoRA', 'DailyClue 类别分布', '机器人训练流程']
+      : ['LoRA vs. GraLoRA', 'DailyClue categories', 'Robot training'];
+    ['lora-gralora', 'dailyclue', 'robot-training'].forEach((id, i) => {
+      const figure = gallery.split('id="figure-' + id + '"')[1].split('</figure>')[0];
+      assert.ok(figure.indexOf('<h3>' + titles[i] + '</h3>') >= 0);
+      assert.ok(figure.includes('aria-haspopup="dialog"'));
+      assert.ok(figure.includes('href="/svg-examples/' + id + '.svg"'));
+      const preview = '/svg-examples/' + id + (i === 0 ? '.svg' : '-preview.webp');
+      assert.ok(gallery.includes('src="' + preview + '"'));
+      if (i !== 0) assert.ok(!html.includes('src="/svg-examples/' + id + '.svg"'));
+    });
+    assert.equal((gallery.match(/<img\b[^>]*alt="[^"]+"[^>]*loading="lazy"/g) || []).length, 3);
+    for (const term of zh ? ['200%','刻度','照片'] : ['200%','tick marks','Photos']) assert.ok(sourceGuide.includes(term));
+    for (const app of ['Illustrator','Inkscape','Figma']) assert.ok(html.includes(app));
+    assert.ok(html.indexOf('id="format-guide"') < html.indexOf('id="fs-faq"'));
+    for(const q of faq.mainEntity) { assert.ok(html.includes('<summary>'+q.name)); assert.ok(html.includes('<p>'+q.acceptedAnswer.text+'</p>')); }
+    assert.ok(html.includes(zh ? '与 Google 无隶属关系' : 'not affiliated with or endorsed by Google'));
+    const footer = html.slice(html.indexOf('<footer'));
+    assert.ok(footer.includes('href="./image-to-svg" aria-current="page"') && footer.includes('href="/app/tools/png-to-pptx"'));
+    assert.doesNotMatch(html, /class="svg-public-pair"|#image=|<meta name="robots" content="noindex"/);
+    assert.ok((await fetchPage('/sitemap-features.xml','www.wispaper.ai')).html.includes('https://wispaper.ai'+path+'</loc>'));
+  }
+  assert.doesNotMatch((await fetchPage('/sitemap-features.xml','qiewenpaper.com')).html,/image-to-svg/);
+});
 
 function caseSection(html) {
   const section = html.match(/<section\b[^>]+id="case-workbench"[\s\S]*?<div class="fs-guide">/)?.[0];

@@ -54,7 +54,7 @@
       "destination": "/feature-pages/qiewen/zh/:feature.html"
     },
     {
-      "source": "/:locale(en|zh)/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal)",
+      "source": "/:locale(en|zh)/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal|image-to-svg)",
       "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
       "destination": "/feature-pages/wispaper/:locale/:feature.html"
     },

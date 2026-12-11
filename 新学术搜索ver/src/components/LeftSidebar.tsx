@@ -105,7 +105,7 @@ export function LeftSidebar({ onNavigate, onOpenInvite, onOpenPaywall, onOpenUpg
   const { t } = useLanguage();
 
   React.useEffect(() => {
-    if (currentView !== 'tools' && currentView !== 'image-to-pptx') return;
+    if (currentView !== 'tools' && currentView !== 'image-to-pptx' && currentView !== 'image-to-svg') return;
     const narrowScreen = window.matchMedia('(max-width: 680px)');
     const collapseOnNarrowScreen = () => { if (narrowScreen.matches) setIsCollapsed(true); };
     collapseOnNarrowScreen();
@@ -141,7 +141,7 @@ export function LeftSidebar({ onNavigate, onOpenInvite, onOpenPaywall, onOpenUpg
       setActiveNav('research-canvas');
     } else if (currentView === 'institution-admin') {
       setActiveNav('institution-admin');
-    } else if (currentView === 'truecite' || currentView === 'tools' || currentView === 'figure-to-pptx' || currentView === 'image-to-pptx' || currentView === 'figure-to-excel' || currentView === 'excel-to-figure') {
+    } else if (currentView === 'truecite' || currentView === 'tools' || currentView === 'figure-to-pptx' || currentView === 'image-to-pptx' || currentView === 'image-to-svg' || currentView === 'figure-to-excel' || currentView === 'excel-to-figure') {
       setActiveNav('tools');
     } else if (currentView === 'list') {
       setActiveNav('scholar-search');

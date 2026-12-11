@@ -2,6 +2,7 @@ import { AgentSettingsLauncher } from "./agent-memory/AgentMemorySettings";
 import React, { useEffect, useState } from "react";
 import { htmlExamplePrompt } from "./browser-use/html/artifact";
 import { agentCreditState } from "../utils/mockCredits";
+import { svgAgentPath } from "./image-to-svg/tasks";
 import { BrowserResearch } from "./browser-use/BrowserResearch";
 import {
   ArrowUp,
@@ -382,6 +383,7 @@ function AgentComposer({
                 上传附件
               </button>
               <div className="my-1 border-t border-slate-100" />
+              <a href={svgAgentPath('zh')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100"><Image size={16}/>图片转 SVG</a>
               {quickTasks.slice(0, 3).map((task) => {
                 const Icon = task.icon;
                 return (

@@ -8,6 +8,9 @@ import "./browser-research.css";
 import { HtmlResult } from "./html/HtmlPreview";
 import { htmlExamplePrompt, makeHtmlArtifact, type HtmlArtifact } from "./html/artifact";
 import { AgentLoginCard } from "../AgentLoginCard";
+import { AgentSvgWorkbench } from "../image-to-svg/SvgToolPanel";
+import { svgAgentPath, pptxPath, taskLink, taskIdFromHash } from "../image-to-svg/tasks";
+import type { Locale } from "../feature-seo/content";
 import { markFeatureTaskStarted, type LocalFeatureTask } from "../feature-seo/featureTaskState";
 import { AgentResponse, type ResponseStatus } from "./AgentResponse";
 import "./agent-workspace.css";
@@ -41,11 +44,12 @@ function agentReply(task: string, skill?: string): ChatMessage {
 type CreditState = "ok" | "low" | "empty";
 type CaseExperience = { item: AgentCase; step: number; view: 'result' | 'process'; onView: (view: 'result' | 'process') => void; onStep: (step: number) => void; onStartOwn: () => void };
 
-export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵感发现", projectContext, userCredits = 50000, creditState = "ok", onRecharge, onUpgrade, onNavigate, caseExperience, guestLogin, featureTask}: {onBack: () => void; initialTask?: string; initialSkill?: string; projectContext?: {id: string; title: string}; userCredits?: number; creditState?: CreditState; onRecharge?: () => void; onUpgrade?: () => void; onNavigate?: (view: string) => void; caseExperience?: CaseExperience; guestLogin?: { onComplete: () => void; onEdit: () => void }; featureTask?: LocalFeatureTask}) {
+export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵感发现", projectContext, userCredits = 50000, creditState = "ok", onRecharge, onUpgrade, onNavigate, caseExperience, guestLogin, featureTask, imageToolLocale}: {imageToolLocale?: Locale; onBack: () => void; initialTask?: string; initialSkill?: string; projectContext?: {id: string; title: string}; userCredits?: number; creditState?: CreditState; onRecharge?: () => void; onUpgrade?: () => void; onNavigate?: (view: string) => void; caseExperience?: CaseExperience; guestLogin?: { onComplete: () => void; onEdit: () => void }; featureTask?: LocalFeatureTask}) {
   const guestMode = !!guestLogin;
   // The task and preview share one simulated browser session. Inspecting a tab
   // does not redirect that session unless the user has taken control.
-  const { t } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
+  useEffect(() => { if (imageToolLocale) setLanguage(imageToolLocale); }, [imageToolLocale, setLanguage]);
   const { publishAgent } = useAskAI();
   const [askTaskId] = useState(() => crypto.randomUUID());
   const [clientTab, setClientTab] = useState(false);
@@ -57,20 +61,13 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   const browserDemo = new URLSearchParams(window.location.search).get("browser") === "demo";
   const [tabsCreated, setTabsCreated] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
-    if (!initialTask) return [];
+    if (!initialTask || imageToolLocale) return [];
     const user: ChatMessage = { role: "user", text: initialTask, attachment: featureTask?.file ?? undefined };
     if (guestMode || creditState === "empty") return [user];
     if (featureTask) return [user, { role: "agent", text: initialTask, status: "running" }];
     return [user, caseExperience ? { role: "agent", text: initialTask, status: "done" } : agentReply(initialTask, initialSkill)];
   });
-  const attachment = chatMessages[0]?.attachment;
-  const [attachmentUrl, setAttachmentUrl] = useState('');
-  useEffect(() => {
-    if (!attachment) return;
-    const url = URL.createObjectURL(attachment);
-    setAttachmentUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [attachment]);
+  const [svgFile, setSvgFile] = useState<File>();
   const hasAgentReply = chatMessages.some(message => message.role === "agent");
   useEffect(() => {
     if (!featureTask || creditState === "empty" || hasAgentReply) return;
@@ -81,7 +78,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     if (featureTask && hasAgentReply) void markFeatureTaskStarted(featureTask).catch(() => {});
   }, [featureTask, hasAgentReply]);
   const brand = featureTask?.brand === "qiewen" ? "切问" : "WisPaper";
-  const taskText = (zh: string, en: string) => featureTask?.locale === "en" ? en : zh;
+  const taskText = (zh: string, en: string) => (imageToolLocale || featureTask?.locale) === "en" ? en : zh;
   const [workbench, setWorkbench] = useState<WorkbenchView>(chatMessages[1]?.file ? "files" : "common");
   const [activeDocument, setActiveDocument] = useState<string | undefined>(chatMessages[1]?.file ? "html-1" : undefined);
   const htmlFiles = chatMessages.flatMap((message, i) => message.file ? [{ id: `html-${i}`, file: message.file }] : []);
@@ -92,7 +89,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   };
   const chatScroll = useRef<HTMLDivElement>(null);
   const guideTitle = useRef<HTMLSpanElement>(null);
-  const [panelOpen, setPanelOpen] = useState(!guestMode);
+  const [panelOpen, setPanelOpen] = useState(!guestMode && !imageToolLocale);
   const [attached, setAttached] = useState(false);
   const [composerMenu, setComposerMenu] = useState(false);
   const [activeSkill, setActiveSkill] = useState(chatMessages[1]?.file ? "HTML 交互报告" : initialSkill);
@@ -311,7 +308,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
       if (browserBusy) stop();
       const reply = agentReply(query, activeSkill);
       if (reply.file) openHtml(`html-${chatMessages.length + 1}`);
-      setChatMessages(items => [...items, { role: "user", text: query }, reply]);
+      setChatMessages(items => [...items, { role: "user", text: query, attachment: svgFile }, reply]);
       setPrompt("");
     } finally { submissionRef.current = false; }
   };
@@ -320,7 +317,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     <AgentTaskNavigation onBack={onBack} onNavigate={onNavigate} guest={!!caseItem || guestMode}/><div className={`br-workspace aw-workspace ${workbench === "browser" ? "aw-tracking-browser" : ""} ${panelOpen ? "" : "aw-panel-closed"}`}>
 
     <div className="br-columns">
-      <header className="aw-chat-header"><h1 title={title}>{title}</h1><div className="aw-header-actions"><span className={`br-status br-status-${phase}`} role="status"><i/>{guestMode ? "等待登录" : askStatus}</span><TaskCreditsPopover note={guestMode ? "登录前不会执行任务或消耗 Credits。" : caseItem ? "本案例仅展示已完成记录，不产生任务执行或云主机保留消耗。" : undefined} executionCredits={caseItem || guestMode ? 0 : 1250} retentionCredits={caseItem || guestMode ? 0 : retentionCredits} onPreviewRetention={!caseItem && !guestMode && sandboxDemo ? setRetentionCredits : undefined}/><i className="aw-divider"/><button aria-label="复制任务链接" onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setNotice("原型页面链接已复制"),()=>setNotice("请复制地址栏中的原型链接"));}}><Share2 size={18}/></button>{!caseItem && !guestMode && <EnvironmentPopover environment={sandbox.environment} onRetention={sandbox.setRetention} demoEnabled={sandboxDemo} onDemo={changeDemo}/>}<button aria-label="新建研究任务" onClick={onBack}><MoreHorizontal size={19}/></button>{!panelOpen && <button aria-label="展开工作台" onClick={()=>setPanelOpen(true)}><PanelRight size={18}/></button>}</div></header>
+      <header className="aw-chat-header"><h1 title={title}>{title}</h1><div className="aw-header-actions"><span className={`br-status br-status-${phase}`} role="status"><i/>{guestMode ? "等待登录" : askStatus}</span><TaskCreditsPopover note={guestMode ? "登录前不会执行任务或消耗 Credits。" : caseItem ? "本案例仅展示已完成记录，不产生任务执行或云主机保留消耗。" : undefined} executionCredits={caseItem || guestMode || (imageToolLocale && !hasAgentReply) ? 0 : 1250} retentionCredits={caseItem || guestMode || (imageToolLocale && !hasAgentReply) ? 0 : retentionCredits} onPreviewRetention={!caseItem && !guestMode && sandboxDemo ? setRetentionCredits : undefined}/><i className="aw-divider"/><button aria-label="复制任务链接" onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setNotice("原型页面链接已复制"),()=>setNotice("请复制地址栏中的原型链接"));}}><Share2 size={18}/></button>{!caseItem && !guestMode && <EnvironmentPopover environment={sandbox.environment} onRetention={sandbox.setRetention} demoEnabled={sandboxDemo} onDemo={changeDemo}/>}<button aria-label="新建研究任务" onClick={onBack}><MoreHorizontal size={19}/></button>{!panelOpen && <button aria-label="展开工作台" onClick={()=>setPanelOpen(true)}><PanelRight size={18}/></button>}</div></header>
       {panelOpen && <header className={`aw-workbench-header ${workbench === "browser" ? "aw-browser-control-header" : ""}`}>
         {workbench === "browser" ? <>
           <div className="aw-tracking-heading"><strong>{currentAction}</strong><span role="status"><i className={phase === "running" ? "is-live" : ""}/>{phaseLabels[phase]} · {taskPage.domain}</span></div>
@@ -333,12 +330,13 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
       </header>}
       <section className="br-conversation" aria-label="Agent 研究对话">
         <div className="br-chat-scroll" ref={chatScroll}>
+          {imageToolLocale && <AgentSvgWorkbench locale={language} onFile={setSvgFile}/>}
           {projectContext && <div className="aw-project-context"><FolderOpen size={15}/><span>当前项目</span><strong>{projectContext.title}</strong></div>}
           {!guestMode && creditState === "empty" && <div className="aw-credit-notice is-empty" role="status"><strong>{taskText("任务已保留，补充积分后即可启动", "Your task is saved. Add credits to start.")}</strong><p>{taskText("当前余额为 0 Credits。你的任务内容和项目上下文不会丢失。", "Balance: 0 credits. Your instructions and attachments are saved.")}</p><div><button onClick={onRecharge}>{taskText("补充积分", "Add credits")}</button><button className="secondary" onClick={onUpgrade}>{taskText("查看会员方案", "View plans")}</button></div></div>}
           {!guestMode && creditState === "low" && !lowCreditDismissed && <div className="aw-credit-notice" role="status"><strong>{taskText("当前余额较低", "Low credit balance")}</strong><p>{taskText(`剩余 ${userCredits.toLocaleString()} Credits，本次任务仍可继续。建议提前补充积分，避免后续步骤中断。`, `You have ${userCredits.toLocaleString()} credits left. This task can continue.`)}</p><div><button onClick={onRecharge}>{taskText("补充积分", "Add credits")}</button><button className="secondary" onClick={()=>setLowCreditDismissed(true)}>{taskText("知道了", "Dismiss")}</button></div></div>}
           {chatMessages.map((message, index) => message.role === "user"
             ? <div key={index} className="br-user-message"><p style={featureTask ? { whiteSpace: "pre-wrap" } : undefined}>{message.text}</p>
-                {message.attachment && attachmentUrl && <a className="feature-agent-attachment" href={attachmentUrl} download={message.attachment.name}><FileText size={15}/>{message.attachment.name}</a>}</div>
+                {message.attachment && <AgentAttachment file={message.attachment}/>}</div>
             : <div key={index} className="aw-chat-answer">
                 <div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>{brand}</strong></div>
                 {message.file ? <HtmlResult file={message.file} onOpen={() => openHtml(`html-${index}`)}/>
@@ -379,7 +377,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
           <div className="aw-case-guide-top"><span ref={guideTitle} tabIndex={-1}>{caseView === 'result' ? '成果已就绪，按你的节奏探索' : `${caseExperience.step + 1} / 3 · ${caseStepTitles[caseExperience.step]}`}</span><button className="aw-case-view-toggle" onClick={() => caseView === 'result' ? caseExperience.onView('process') : openCaseResult()}>{caseView === 'result' ? '查看生成过程' : '直接看成果'}<ChevronRight size={13}/></button></div>
           {caseView === 'process' && <div className="aw-case-process-controls"><span>已完成记录 · 无需等待</span><div><button className="br-icon" disabled={caseExperience.step === 0} aria-label="上一步" onClick={() => caseExperience.onStep(caseExperience.step - 1)}><ArrowLeft size={15}/></button><button className="aw-case-next" onClick={() => caseExperience.onStep(caseExperience.step + 1)}>{caseExperience.step === 2 ? '返回成果' : '下一步'}<ArrowRight size={14}/></button></div></div>}
           <div className="aw-case-start"><div><strong>换成你的研究主题</strong><small>沿用思路，开始自己的任务</small></div><button className="br-primary" onClick={caseExperience.onStartOwn}>{ownCaseTaskCopy[caseExperience.item.task].action}<ArrowRight size={15}/></button></div>
-        </section>}<div className="br-composer"><div className="aw-input-line">{activeSkill && (!attached || activeSkill === "网页执行") && <button disabled={composerBusy} className="aw-skill-chip" onClick={()=>{setActiveSkill("");setAttached(false);}} title="移除当前 Skill">{activeSkill === "网页执行" ? <Globe2 size={16}/> : <Lightbulb size={16}/>} {activeSkill}</button>}{attached && activeSkill !== "网页执行" && <button disabled={composerBusy} className="br-context" onClick={openPicker}><Globe2 size={14}/>{selected.length} 个网页<ChevronDown size={13}/></button>}<textarea aria-label="研究任务输入" value={prompt} disabled={composerBusy} onChange={e=>setPrompt(e.target.value)} placeholder={guestMode ? "登录后，继续追问或补充研究需求" : caseItem ? "换成你的研究主题，开始自己的任务" : creditState === "empty" ? "补充积分后可继续发送任务" : sandbox.environment.status === "sleeping" ? "输入任意指令，发送后自动唤醒并执行" : sandbox.environment.status === "recycled" ? "输入任意指令，发送后自动创建云主机并执行" : activeSkill === "网页执行" ? "描述你想让 Agent 在网页上完成的任务" : attached ? "输入你想用这些网页完成的任务" : `输入我的${activeSkill || "当前"}的研究`} onKeyDown={e=>{if(e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();send();}}}/></div><div className="br-composer-footer"><div className="aw-composer-actions"><button className="aw-add" aria-label="添加上下文" aria-expanded={composerMenu} disabled={composerBusy} onClick={()=>setComposerMenu(v=>!v)}><Plus size={22}/></button>{composerMenu && <div className="aw-composer-menu"><button onClick={selectBrowserUse}><Globe2 size={16}/>使用网页<span>添加网页执行标签</span></button><button onClick={()=>{setComposerMenu(false);setWorkbench("files");setPanelOpen(true);}}><FolderOpen size={16}/>项目材料<span>查看当前任务文件</span></button></div>}{attached && <><label><ShieldCheck size={13}/><select aria-label="网页操作权限" disabled={composerBusy} value={permission} onChange={e=>setPermission(e.target.value as typeof permission)}><option value="read">仅阅读</option><option value="interact">阅读与操作</option></select></label><button className="aw-detach" disabled={composerBusy} aria-label="移除网页上下文" onClick={()=>{setAttached(false);setActiveSkill("灵感发现");}}><X size={13}/></button></>}</div><button className="br-send" onClick={send} disabled={composerBusy || !prompt.trim() || creditState === "empty"} aria-label="发送研究任务"><>{sandbox.preparing ? <LoaderCircle size={19} className="br-spin"/> : <ArrowUp size={21}/>}</></button></div></div><p className="br-composer-note" role="status">{guestMode ? "你的问题已保留，登录后自动继续" : caseItem ? "免费案例 · 0 积分 · 可随时返回首页" : sandbox.preparing ? "正在准备云主机，就绪后自动执行你的指令…" : environmentInactive ? "发送指令即可自动启动云主机" : "内容由AI生成，请仔细甄别"}</p></div>
+        </section>}<div className="br-composer"><div className="aw-input-line">{activeSkill && (!attached || activeSkill === "网页执行") && <button disabled={composerBusy} className="aw-skill-chip" onClick={()=>{setActiveSkill("");setAttached(false);}} title="移除当前 Skill">{activeSkill === "网页执行" ? <Globe2 size={16}/> : <Lightbulb size={16}/>} {activeSkill}</button>}{attached && activeSkill !== "网页执行" && <button disabled={composerBusy} className="br-context" onClick={openPicker}><Globe2 size={14}/>{selected.length} 个网页<ChevronDown size={13}/></button>}<textarea aria-label="研究任务输入" value={prompt} disabled={composerBusy} onChange={e=>setPrompt(e.target.value)} placeholder={guestMode ? "登录后，继续追问或补充研究需求" : caseItem ? "换成你的研究主题，开始自己的任务" : creditState === "empty" ? "补充积分后可继续发送任务" : sandbox.environment.status === "sleeping" ? "输入任意指令，发送后自动唤醒并执行" : sandbox.environment.status === "recycled" ? "输入任意指令，发送后自动创建云主机并执行" : activeSkill === "网页执行" ? "描述你想让 Agent 在网页上完成的任务" : attached ? "输入你想用这些网页完成的任务" : `输入我的${activeSkill || "当前"}的研究`} onKeyDown={e=>{if(e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();send();}}}/></div><div className="br-composer-footer"><div className="aw-composer-actions"><button className="aw-add" aria-label="添加上下文" aria-expanded={composerMenu} disabled={composerBusy} onClick={()=>setComposerMenu(v=>!v)}><Plus size={22}/></button>{composerMenu && <div className="aw-composer-menu"><button onClick={selectBrowserUse}><Globe2 size={16}/>使用网页<span>添加网页执行标签</span></button><button onClick={()=>{setComposerMenu(false);setWorkbench("files");setPanelOpen(true);}}><FolderOpen size={16}/>项目材料<span>查看当前任务文件</span></button><a href={taskLink(svgAgentPath(imageToolLocale || language), imageToolLocale ? taskIdFromHash() ?? undefined : undefined)} target="_blank" rel="noreferrer">{taskText("图片转 SVG","Image to SVG")}</a>{imageToolLocale && <a href={taskLink(pptxPath,taskIdFromHash() ?? undefined)} target="_blank" rel="noreferrer">{taskText("图片转 PPTX","Image to PPTX")}</a>}</div>}{attached && <><label><ShieldCheck size={13}/><select aria-label="网页操作权限" disabled={composerBusy} value={permission} onChange={e=>setPermission(e.target.value as typeof permission)}><option value="read">仅阅读</option><option value="interact">阅读与操作</option></select></label><button className="aw-detach" disabled={composerBusy} aria-label="移除网页上下文" onClick={()=>{setAttached(false);setActiveSkill("灵感发现");}}><X size={13}/></button></>}</div><button className="br-send" onClick={send} disabled={composerBusy || !prompt.trim() || creditState === "empty"} aria-label="发送研究任务"><>{sandbox.preparing ? <LoaderCircle size={19} className="br-spin"/> : <ArrowUp size={21}/>}</></button></div></div><p className="br-composer-note" role="status">{guestMode ? "你的问题已保留，登录后自动继续" : caseItem ? "免费案例 · 0 积分 · 可随时返回首页" : sandbox.preparing ? "正在准备云主机，就绪后自动执行你的指令…" : environmentInactive ? "发送指令即可自动启动云主机" : "内容由AI生成，请仔细甄别"}</p></div>
       </section>
       {panelOpen && <section className="aw-workbench-body" aria-label="任务工作台">
       {workbench === "memory" && !caseItem && <TaskMemoryPanel memory={taskMemory} projectContext={projectContext}/>}
@@ -414,4 +412,10 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     {saveDialog && <div className="br-overlay" onClick={() => setSaveDialog(false)}><div ref={saveRef} className="br-dialog" role="dialog" aria-modal="true" aria-labelledby="br-save-title" onClick={e => e.stopPropagation()}><div className="br-dialog-title"><div><h2 id="br-save-title">确认保存研究材料</h2><p>检查内容与目标项目，再完成保存。</p></div><button className="br-icon" aria-label="关闭保存确认" onClick={() => setSaveDialog(false)}><X size={18}/></button></div><div className="br-save-preview"><FileText size={20}/><div><strong>Attention Is All You Need</strong><p>论文元数据、PDF 链接{selected.includes("code") ? "、代码链接" : ""}</p><small>保留来源 URL 与论文版本</small></div></div><label className="br-project-label">保存到项目<select value={project} onChange={e => setProject(e.target.value)}>{projectContext && <option>{projectContext.title}</option>}<option>Transformer 文献调研</option><option>Default Project</option></select></label><p className="br-local-note">这是原型本地记录，不会写入真实 Wispaper 项目。</p><div className="br-picker-foot"><button onClick={() => setSaveDialog(false)}>取消</button><button className="br-primary" onClick={save}><FolderOpen size={15}/>确认保存</button></div></div></div>}
   </div></div>;
 }
+function AgentAttachment({file}: {file:File}) {
+  const [url,setUrl] = useState('');
+  useEffect(() => { const url=URL.createObjectURL(file); setUrl(url); return ()=>URL.revokeObjectURL(url); },[file]);
+  return url ? <a className="feature-agent-attachment" href={url} download={file.name}><FileText size={15}/>{file.name}</a> : null;
+}
+
 function Sparkle() { return <Plus size={12}/>; }

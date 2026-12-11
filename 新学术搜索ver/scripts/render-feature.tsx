@@ -2,18 +2,26 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import FeatureSeoPage from '../src/components/feature-seo/FeatureSeoPage';
 import { getContent } from '../src/components/feature-seo/content';
-import { canonicalFeatureUrl, featureOrigins, type FeatureRoute } from '../src/components/feature-seo/routes';
+import { svgCopy } from '../src/components/image-to-svg/content';
+import { canonicalFeatureUrl, type PublicFeatureRoute } from '../src/components/feature-seo/routes';
 import { literatureHeroCases } from '../src/components/feature-seo/literatureCaseSources';
 import { getLandingCopy, type FaqItem } from '../src/components/feature-seo/landingContent';
 
-// Feature artwork exists for three pages; the proposal page falls back to the brand mark.
-const artwork = new Set(['idea-discovery', 'literature-review', 'paper-review']);
+// Feature artwork exists for these pages; the proposal page falls back to the brand mark.
+const artwork = new Set(['idea-discovery', 'literature-review', 'paper-review', 'image-to-svg']);
 
-function structuredData(route: FeatureRoute, canonical: string, brandName: string, lang: string) {
-  const content = getContent(route.feature, route.brand, route.locale);
-  const copy = getLandingCopy(route.feature, route.brand, route.locale);
-  const faq: FaqItem[] = !route.variant && copy.litV4 ? copy.litV4.faq : [...content.questions, ...copy.questions];
-  const origin = featureOrigins[route.brand];
+function structuredData(route: PublicFeatureRoute, canonical: string, brandName: string, lang: string) {
+  const svg = svgCopy[route.locale];
+  const {content, copy, faq, featureList} = route.feature === 'image-to-svg'
+    ? { content:svg, copy:undefined, faq:svg.faq as readonly FaqItem[],
+        featureList:svg.steps.items.map(step => step.name) }
+    : (() => {
+        const content = getContent(route.feature,route.brand,route.locale);
+        const copy = getLandingCopy(route.feature,route.brand,route.locale);
+        return {content,copy,faq:!route.variant && copy.litV4 ? copy.litV4.faq : [...content.questions,...copy.questions],
+          featureList:copy.output.points.map(point => point.title)};
+      })();
+  const origin = new URL(canonical).origin;
   const organization = { '@type': 'Organization', '@id': origin + '/#organization', name: brandName, url: origin,
     logo: origin + '/feature-seo/' + route.brand + '.webp' };
   return {
@@ -21,8 +29,8 @@ function structuredData(route: FeatureRoute, canonical: string, brandName: strin
     '@graph': [
       organization,
       { '@type': 'WebApplication', name: brandName + ' ' + content.name, url: canonical, description: content.seoDescription,
-        applicationCategory: 'EducationalApplication', operatingSystem: 'Web', inLanguage: lang,
-        featureList: copy.output.points.map(point => point.title), publisher: { '@id': organization['@id'] } },
+        applicationCategory: route.feature === 'image-to-svg' ? 'DesignApplication' : 'EducationalApplication', operatingSystem: 'Web', inLanguage: lang,
+        featureList, publisher: { '@id': origin + '/#organization' } },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: brandName, item: origin },
         { '@type': 'ListItem', position: 2, name: content.name, item: canonical },
@@ -34,9 +42,12 @@ function structuredData(route: FeatureRoute, canonical: string, brandName: strin
         })),
       }] : []),
       // The single case recording slot of the archived version, once a file is set.
-      ...(route.variant && copy.litV3?.video.src ? [{ '@type': 'VideoObject', name: copy.litV3.video.title, description: content.seoDescription,
+      ...(route.variant && copy?.litV3?.video.src ? [{ '@type': 'VideoObject', name: copy.litV3.video.title, description: content.seoDescription,
         contentUrl: new URL(copy.litV3.video.src, origin).href, thumbnailUrl: new URL(copy.litV3.video.poster ?? '/feature-seo/' + route.feature + '.webp', origin).href,
         uploadDate: copy.litV3.video.uploadDate, duration: copy.litV3.video.duration, inLanguage: lang }] : []),
+      ...(route.feature === 'image-to-svg' ? [{ '@type': 'HowTo', name: svgCopy[route.locale].steps.title, inLanguage: lang,
+        step: svgCopy[route.locale].steps.items.map((step, i) => ({ '@type': 'HowToStep', position: i + 1, name: step.name, text: step.text,
+          url: canonical + '#how-it-works' })) }] : []),
       { '@type': 'FAQPage', mainEntity: faq.map(({ question, answer, example, resource }) => ({
         '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer',
           text: [answer, example, resource?.label[route.locale]].filter(Boolean).join('\n\n') },
@@ -45,13 +56,13 @@ function structuredData(route: FeatureRoute, canonical: string, brandName: strin
   };
 }
 
-export function renderFeature(route: FeatureRoute, script: string, styles: string[]) {
-  const { seoTitle, seoDescription } = getContent(route.feature, route.brand, route.locale);
+export function renderFeature(route: PublicFeatureRoute, script: string, styles: string[]) {
+  const { seoTitle, seoDescription } = route.feature === 'image-to-svg' ? svgCopy[route.locale] : getContent(route.feature, route.brand, route.locale);
   const canonical = canonicalFeatureUrl(route);
   const alternate = (locale: 'zh' | 'en') => canonicalFeatureUrl({ ...route, locale });
   const lang = route.locale === 'en' ? 'en' : 'zh-CN';
   const brandName = route.brand === 'wispaper' ? 'WisPaper' : '切问学术';
-  const image = featureOrigins[route.brand] + '/feature-seo/' + (artwork.has(route.feature) ? route.feature : route.brand) + '.webp';
+  const image = new URL(canonical).origin + '/feature-seo/' + (artwork.has(route.feature) ? route.feature : route.brand) + '.webp';
   const jsonLd = JSON.stringify(structuredData(route, canonical, brandName, lang)).replace(/</g, '\\u003c');
   const page = <html lang={lang}>
     <head>
