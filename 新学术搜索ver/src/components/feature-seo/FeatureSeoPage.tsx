@@ -2,7 +2,8 @@ import React, { useRef } from 'react';
 import '../../feature-index.css';
 import './feature-seo.css';
 import { getContent } from './content';
-import { type FeatureRoute } from './routes';
+import { type FeatureRoute, type PublicFeatureRoute } from './routes';
+import { SvgLanding } from '../image-to-svg/SvgLanding';
 import { FeaturePageFrame, FeatureHero } from './FeatureLandingLayout';
 import FeatureDecisionGuide from './FeatureDecisionGuide';
 import FeatureTaskForm, { type Composer } from './FeatureTaskForm';
@@ -18,7 +19,11 @@ import FeatureCapabilities from './FeatureCapabilities';
 import FeatureCaseStudio from './FeatureCaseStudio';
 import { brandName, getLandingCopy } from './landingContent';
 
-export default function FeatureSeoPage(page: FeatureRoute) {
+export default function FeatureSeoPage(page: PublicFeatureRoute) {
+  return page.feature === 'image-to-svg' ? <SvgLanding page={page}/> : <ResearchFeaturePage {...page}/>;
+}
+
+function ResearchFeaturePage(page: FeatureRoute) {
   const { feature, brand, locale } = page;
   const content = getContent(feature, brand, locale);
   const copy = getLandingCopy(feature, brand, locale, page.variant);

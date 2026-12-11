@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { featureLabels, featureSlugs, marketingFeatureHref } from './feature-seo/routes';
+import { marketingFeatureLinks } from './feature-seo/routes';
 import { HomeFaqSection } from './HomeFaqSection';
 import { HomeSearchLanding } from './HomeSearchLanding';
 import { LogoLoop } from './LogoLoop';
@@ -989,9 +989,9 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="center" className="w-56 rounded-2xl border-slate-200/90 bg-white/95 p-2 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
-                  {featureSlugs.map(feature => (
-                    <DropdownMenuItem key={feature} asChild className="cursor-pointer">
-                      <a href={marketingFeatureHref(feature, language)}>{featureLabels[feature][language]}</a>
+                  {marketingFeatureLinks(language).map(({ href, label }) => (
+                    <DropdownMenuItem key={href} asChild className="cursor-pointer">
+                      <a href={href}>{label}</a>
                     </DropdownMenuItem>
                   ))}
                   {featureMenuItems.map((item) => (
@@ -1116,9 +1116,9 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             <div>
               <p className="text-sm font-semibold text-slate-950">Feature</p>
               <div className="mt-4 space-y-3 text-sm text-slate-500">
-                {featureSlugs.map(feature => (
-                  <a key={feature} href={marketingFeatureHref(feature, language)} className="block transition hover:text-slate-950">
-                    {featureLabels[feature][language]}
+                {marketingFeatureLinks(language).map(({ href, label }) => (
+                  <a key={href} href={href} className="block transition hover:text-slate-950">
+                    {label}
                   </a>
                 ))}
                 {[{ key: 'search' as const, label: 'Scholar Search' }, ...featureMenuItems].map((item) => (

@@ -1,0 +1,37 @@
+.svg-conversion {background:linear-gradient(130deg,#f6faff 2%,#eff6fc 80%,#f4f8fc);border-bottom:1px solid #e2eaf3}
+.svg-hero-layout {width:min(1232px,calc(100% - 2 * var(--gutter)));margin:auto;padding:clamp(44px,5.3vw,82px) 0;display:grid;grid-template-columns:minmax(0,clamp(370px,34.5vw,535px)) minmax(0,1fr);gap:clamp(26px,2.6vw,40px);align-items:center}
+.svg-intro {min-width:0}
+.svg-intro h1 {margin:0;max-width:9.1em;color:var(--ink);font:700 clamp(43px,4.25vw,64px)/1.09 var(--fs-display);letter-spacing:-.047em;text-wrap:balance}
+.fs-image-to-svg:lang(zh-CN) .svg-intro h1 {max-width:none;font-size:clamp(36px,3.3vw,52px);line-height:1.18;letter-spacing:-.03em;text-wrap:wrap}
+.svg-model-name {white-space:nowrap}
+.svg-title-rest {display:inline-block}
+.svg-intro p {margin:18px 0 0;max-width:34em;font-size:clamp(16px,1.32vw,19px);line-height:1.65;color:#536275;text-wrap:pretty}
+.svg-intro .svg-hero-agent {display:inline-flex;align-items:center;gap:5px;min-height:44px;margin-top:12px;color:#3e536d;font-size:14px;font-weight:550}
+.svg-hero-agent:hover {color:#0b65b3;text-decoration:underline;text-underline-offset:3px}
+.svg-input-panel {min-width:0}
+.fs-image-to-svg .svg-workspace {display:flex;min-width:0;max-width:none;margin:0}
+.svg-box.svg-intake {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:clamp(218px,17vw,260px);padding:24px 16px;border:1px dashed #a9c7e5;border-radius:14px;background:#fbfdff;box-shadow:none;text-align:center}
+.svg-intake[data-dragging] {background:#e6f2ff;border-color:#156cc5;outline:2px solid #478ed0;outline-offset:-2px}
+.svg-intake-icon {display:grid;place-items:center;width:43px;height:43px;border:1px solid #dbe8f3;border-radius:50%;background:#fff;color:#1777cf;box-shadow:0 2px 8px #3268970f}
+.svg-intake h2 {margin:14px 0 0;color:var(--ink);font-size:clamp(18px,1.4vw,21px);font-weight:650;line-height:1.35;letter-spacing:-.02em}
+.svg-intake .svg-file-spec {margin:6px 0 16px;color:#5c6d80;font-size:13px;line-height:1.55;text-wrap:balance}
+.svg-intake .svg-primary {min-width:150px;max-width:100%;background:var(--ink)}
+.svg-intake .svg-primary::after {content:"";position:absolute;inset:0;border-radius:14px}
+.svg-intake .svg-primary:hover {background:#344559}
+.svg-intake .svg-wait {background:transparent}
+@media(max-width:1080px) {
+ .svg-hero-layout {grid-template-columns:minmax(0,1fr);width:min(890px,calc(100% - 2 * var(--gutter)));gap:20px}
+ .svg-intro h1 {max-width:18em}
+ .svg-intro p {max-width:44em}
+}
+@media(max-width:760px) {
+ .svg-hero-layout {width:calc(100% - 36px);padding:32px 0 30px;gap:12px}
+ .svg-intro h1 {max-width:11em;font-size:clamp(35px,7.4vw,49px);line-height:1.1}
+ .fs-image-to-svg:lang(zh-CN) .svg-intro h1 {max-width:none;font-size:clamp(28px,8.2vw,44px);line-height:1.2}
+ .svg-intro p {max-width:40em;margin-top:11px;font-size:15px;line-height:1.55}
+ .svg-intro .svg-hero-agent {margin-top:3px}
+ .svg-box.svg-intake {min-height:184px;padding:18px 14px}
+ .svg-intake h2 {margin-top:8px}
+ .svg-intake-icon {width:34px;height:34px}
+ .svg-intake .svg-file-spec {margin-bottom:12px}
+}

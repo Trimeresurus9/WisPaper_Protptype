@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
-import { featureLabels, featureSlugs, marketingFeatureHref } from './feature-seo/routes';
+import { marketingFeatureLinks } from './feature-seo/routes';
 import { marketingSourceHref } from './feature-seo/sourceRoutes';
 import appLogo from '../assets/3ce02a66a6df7d8cd1f86de17846e94de4e9df61.png';
 import workspacePreview from '../../docs/screenshots/qa/search-shortcut-final.png';
@@ -88,6 +88,7 @@ export function ResearchLanding({
   const [openFaq, setOpenFaq] = React.useState(0);
   const [query, setQuery] = React.useState('');
   const isZh = language === 'zh';
+  const featureLinks = marketingFeatureLinks(language);
 
   React.useEffect(() => {
     document.title = 'WisPaper: Your AI Academic Agent';
@@ -97,10 +98,10 @@ export function ResearchLanding({
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f4f9ff] font-['Geist','PingFang_SC','Microsoft_YaHei',sans-serif] text-[#202731]">
-      <header className="relative z-20 mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-6">
-        <button type="button" onClick={onSearch} className="flex items-center gap-2.5">
-          <img src={appLogo} alt="WisPaper" className="h-9 w-9 rounded-[10px]" />
-          <span className="text-[17px] font-semibold">WisPaper</span>
+      <header className="relative z-20 mx-auto flex h-[76px] max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-6">
+        <button type="button" onClick={onSearch} aria-label="WisPaper" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <img src={appLogo} alt="" className="h-8 w-8 rounded-[10px] sm:h-9 sm:w-9" />
+          <span className="hidden text-base font-semibold min-[380px]:block sm:text-[17px]">WisPaper</span>
         </button>
 
         <nav className="flex items-center gap-2 text-sm text-[#2e3744] md:gap-9" aria-label={isZh ? '官网导航' : 'Site navigation'}>
@@ -112,25 +113,25 @@ export function ResearchLanding({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="center" sideOffset={8} className="min-w-44 rounded-xl bg-white p-1.5 shadow-lg">
-              {featureSlugs.map(feature => (
-                <DropdownMenuItem key={feature} asChild className="cursor-pointer">
-                  <a href={marketingFeatureHref(feature,language)}>{featureLabels[feature][language]}</a>
+              {featureLinks.map(({ href, label }) => (
+                <DropdownMenuItem key={href} asChild className="min-h-11 cursor-pointer md:min-h-0">
+                  <a href={href}>{label}</a>
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator/>
-              <DropdownMenuItem onSelect={onOpenAgent} className="cursor-pointer">{isZh ? '打开科研 Agent' : 'Open Research Agent'}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onOpenAgent} className="min-h-11 cursor-pointer md:min-h-0">{isZh ? '打开科研 Agent' : 'Open Research Agent'}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <a className="hidden md:block" href="#research-resources">Resources</a>
           <button className="hidden md:block" type="button" onClick={onOpenPricing}>Pricing</button>
         </nav>
 
-        <div className="flex items-center gap-2.5 text-sm">
-          <button type="button" onClick={() => onLanguageChange(isZh ? 'en' : 'zh')} className="rounded-full px-3 py-2 text-[#687486]">
+        <div className="flex items-center gap-1 text-sm sm:gap-2.5">
+          <button type="button" onClick={() => onLanguageChange(isZh ? 'en' : 'zh')} className="rounded-full px-2 py-2 text-[#687486] sm:px-3">
             {isZh ? 'EN' : '中'}
           </button>
           <button type="button" className="hidden px-2 py-2 text-[#455164] sm:block">{isZh ? '登录' : 'Login'}</button>
-          <button type="button" onClick={onOpenWorkspace} className="inline-flex items-center gap-1.5 rounded-full bg-[#222a34] px-4 py-2 text-white transition hover:bg-[#111820]">
+          <button type="button" onClick={onOpenWorkspace} className="inline-flex items-center gap-1.5 rounded-full bg-[#222a34] px-3 py-2 text-white transition hover:bg-[#111820] sm:px-4">
             Workspace <ArrowRight className="h-3.5 w-3.5 -rotate-45" />
           </button>
         </div>
@@ -282,9 +283,9 @@ export function ResearchLanding({
               <div key={title as string}>
                 <p className="text-sm font-medium text-white">{title as string}</p>
                 <div className="mt-4 space-y-3 text-xs text-white/48">
-                  {title === 'Features' && featureSlugs.map(feature => (
-                    <a key={feature} className="block hover:text-white" href={marketingFeatureHref(feature, language)}>
-                      {featureLabels[feature][language]}
+                  {title === 'Features' && featureLinks.map(({ href, label }) => (
+                    <a key={href} className="block hover:text-white" href={href}>
+                      {label}
                     </a>
                   ))}
                   {(links as string[]).map(link => {

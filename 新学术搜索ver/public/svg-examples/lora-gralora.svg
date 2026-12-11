@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+  <defs>
+    <style>.label-text {
+        font-family: 'Tinos', 'Times New Roman', Times, serif;
+        font-size: 22px;
+        fill: #111111;
+        text-rendering: geometricPrecision;
+      }
+      .caption-text {
+        font-family: 'Tinos', 'Times New Roman', Times, serif;
+        font-size: 25px;
+        fill: #111111;
+        text-anchor: middle;
+        text-rendering: geometricPrecision;
+      }
+      .math-text {
+        font-family: 'Tinos', 'Times New Roman', Times, serif;
+        font-style: italic;
+        font-size: 22px;
+        fill: #111111;
+        text-anchor: middle;
+        text-rendering: geometricPrecision;
+      }
+      .math-sub {
+        font-style: normal;
+        font-size: 15px;
+      }
+      .math-sup {
+        font-style: italic;
+        font-size: 14px;
+      }
+      .sigma-text {
+        font-family: 'Tinos', 'Times New Roman', Times, serif;
+        font-size: 20px;
+        fill: #111111;
+        text-anchor: middle;
+        text-rendering: geometricPrecision;
+      }
+      .box-stroke {
+        stroke: #000000;
+        stroke-width: 2;
+        stroke-linejoin: round;
+      }
+      .arrow-shape {
+        fill: #6e6e6e;
+        stroke: #000000;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  
+  <g id="background">
+    <rect x="0" y="0" width="1200" height="600" fill="#ffffff" />
+  </g>
+
+  
+  <g id="legend">
+    <rect x="355" y="38" width="28" height="28" fill="#5b9bd5" class="box-stroke" />
+    <text x="394" y="59" class="label-text" text-anchor="start">Fixed Original Weight</text>
+
+    <rect x="635" y="38" width="28" height="28" fill="#f6c198" class="box-stroke" />
+    <text x="674" y="59" class="label-text" text-anchor="start">Trainable Parameters</text>
+  </g>
+
+  
+  <g id="dividers">
+    <line x1="442" y1="104" x2="442" y2="472" stroke="#000000" stroke-width="3.5" stroke-dasharray="14 11" />
+    <line x1="910" y1="104" x2="910" y2="472" stroke="#000000" stroke-width="3.5" stroke-dasharray="14 11" />
+  </g>
+
+  
+  <g id="section-a-lora-workflow">
+    
+    <rect x="164" y="108" width="132" height="26" fill="#70ad47" class="box-stroke" />
+
+    
+    <path d="M227,145 H233 V155 H243 V161 H233 V171 H227 V161 H217 V155 H227 Z" fill="#757575" />
+
+    
+    <polygon points="138,162 146,154 142,150 156,149 155,163 151,159 143,167" class="arrow-shape" />
+    <polygon points="322,162 314,154 318,150 304,149 305,163 309,159 317,167" class="arrow-shape" />
+
+    
+    <rect x="80" y="174" width="132" height="26" fill="#8faadc" class="box-stroke" />
+    <rect x="248" y="174" width="132" height="26" fill="#ffc000" class="box-stroke" />
+
+    
+    <polygon points="141,268 141,226 135,226 146,211 157,226 151,226 151,268" class="arrow-shape" />
+    <polygon points="309,268 309,226 303,226 314,211 325,226 319,226 319,268" class="arrow-shape" />
+
+    
+    <rect x="80" y="280" width="132" height="126" fill="#5b9bd5" class="box-stroke" />
+    <text x="146" y="350" class="math-text">W<tspan dy="5" class="math-sub">0</tspan></text>
+
+    
+    <polygon points="248,280 380,280 353,338 275,338" fill="#f6c198" class="box-stroke" />
+    <text x="314" y="317" class="math-text">B</text>
+
+    <polygon points="275,352 353,352 380,406 248,406" fill="#f6c198" class="box-stroke" />
+    <text x="314" y="388" class="math-text">A</text>
+
+    
+    <rect x="80" y="423" width="132" height="28" fill="#bfbfbf" class="box-stroke" />
+    <text x="146" y="444" class="math-text">X</text>
+
+    <rect x="248" y="423" width="132" height="28" fill="#bfbfbf" class="box-stroke" />
+    <text x="314" y="444" class="math-text">X</text>
+
+    
+    <polygon points="175,484 164,473 160,477 159,461 175,462 171,466 182,477" class="arrow-shape" />
+    <polygon points="285,484 296,473 300,477 301,461 285,462 289,466 278,477" class="arrow-shape" />
+
+    
+    <rect x="164" y="493" width="132" height="28" fill="#bfbfbf" class="box-stroke" />
+    <text x="230" y="514" class="math-text">X</text>
+
+    
+    <text x="230" y="574" class="caption-text">(a) LoRA Workflow</text>
+  </g>
+
+  
+  <g id="section-b-gralora-workflow">
+    
+    <rect x="602" y="108" width="66" height="26" fill="#c5e0b4" class="box-stroke" />
+    <rect x="668" y="108" width="66" height="26" fill="#70ad47" class="box-stroke" />
+
+    
+    <path d="M665,145 H671 V155 H681 V161 H671 V171 H665 V161 H655 V155 H665 Z" fill="#757575" />
+
+    
+    <polygon points="566,162 574,154 570,150 584,149 583,163 579,159 571,167" class="arrow-shape" />
+    <polygon points="770,162 762,154 766,150 752,149 753,163 757,159 765,167" class="arrow-shape" />
+
+    
+    <rect x="508" y="174" width="132" height="26" fill="#8faadc" class="box-stroke" />
+
+    <rect x="696" y="174" width="66" height="26" fill="#ffe699" class="box-stroke" />
+    <rect x="762" y="174" width="66" height="26" fill="#ffc000" class="box-stroke" />
+
+    
+    <polygon points="569,268 569,226 563,226 574,211 585,226 579,226 579,268" class="arrow-shape" />
+
+    
+    <rect x="508" y="280" width="132" height="126" fill="#5b9bd5" class="box-stroke" />
+    <text x="574" y="350" class="math-text">W<tspan dy="5" class="math-sub">0</tspan></text>
+
+    
+    <rect x="508" y="423" width="66" height="28" fill="#bfbfbf" class="box-stroke" />
+    <text x="541" y="444" class="math-text">X<tspan dy="4" class="math-sub">1</tspan></text>
+    <rect x="574" y="423" width="66" height="28" fill="#9e9e9e" class="box-stroke" />
+    <text x="607" y="444" class="math-text">X<tspan dy="4" class="math-sub">2</tspan></text>
+
+    
+    <polygon points="702,226 710,218 706,214 720,213 719,227 715,223 707,231" class="arrow-shape" />
+    <polygon points="822,226 814,218 818,214 804,213 805,227 809,223 817,231" class="arrow-shape" />
+
+    
+    <rect x="678" y="238" width="66" height="24" fill="#ffe699" class="box-stroke" />
+    <rect x="780" y="238" width="66" height="24" fill="#ffc000" class="box-stroke" />
+
+    
+    <polygon points="708,283 708,274 704,274 711,266 718,274 714,274 714,283" class="arrow-shape" />
+    <polygon points="810,283 810,274 806,274 813,266 820,274 816,274 816,283" class="arrow-shape" />
+
+    
+    <text x="664" y="308" class="sigma-text">Σ</text>
+    <rect x="684" y="285" width="66" height="24" fill="#f6c198" class="box-stroke" />
+    <rect x="674" y="291" width="66" height="24" fill="#fde0ca" class="box-stroke" />
+
+    
+    <text x="766" y="308" class="sigma-text">Σ</text>
+    <rect x="786" y="285" width="66" height="24" fill="#e36c19" class="box-stroke" />
+    <rect x="776" y="291" width="66" height="24" fill="#f19d61" class="box-stroke" />
+
+    
+    <polygon points="708,334 708,327 704,327 711,319 718,327 714,327 714,334" class="arrow-shape" />
+    <polygon points="810,334 810,327 806,327 813,319 820,327 816,327 816,334" class="arrow-shape" />
+
+    
+    <polygon points="684,335 750,335 735,363 699,363" fill="#f6c198" class="box-stroke" />
+    <polygon points="674,341 740,341 725,369 689,369" fill="#fde0ca" class="box-stroke" />
+    <text x="707" y="361" class="math-text">B<tspan dy="4" class="math-sub">1</tspan></text>
+
+    
+    <polygon points="786,335 852,335 837,363 801,363" fill="#e36c19" class="box-stroke" />
+    <polygon points="776,341 842,341 827,369 791,369" fill="#f19d61" class="box-stroke" />
+    <text x="809" y="361" class="math-text">B<tspan dy="4" class="math-sub">3</tspan></text>
+
+    
+    <polygon points="699,375 735,375 750,402 684,402" fill="#f6c198" class="box-stroke" />
+    <polygon points="689,381 725,381 740,408 674,408" fill="#fde0ca" class="box-stroke" />
+    <text x="707" y="401" class="math-text">A<tspan dy="4" class="math-sub">1</tspan></text>
+
+    
+    <polygon points="801,375 837,375 852,402 786,402" fill="#e36c19" class="box-stroke" />
+    <polygon points="791,381 827,381 842,408 776,408" fill="#f19d61" class="box-stroke" />
+    <text x="809" y="401" class="math-text">A<tspan dy="4" class="math-sub">3</tspan></text>
+
+    
+    <rect x="684" y="420" width="66" height="25" fill="#9e9e9e" class="box-stroke" />
+    <rect x="674" y="426" width="66" height="25" fill="#bfbfbf" class="box-stroke" />
+    <text x="707" y="444" class="math-text">X<tspan dy="4" class="math-sub">1</tspan></text>
+
+    
+    <rect x="786" y="420" width="66" height="25" fill="#9e9e9e" class="box-stroke" />
+    <rect x="776" y="426" width="66" height="25" fill="#bfbfbf" class="box-stroke" />
+    <text x="809" y="444" class="math-text">X<tspan dy="4" class="math-sub">1</tspan></text>
+
+    
+    <polygon points="620,484 609,473 605,477 604,461 620,462 616,466 627,477" class="arrow-shape" />
+    <polygon points="738,484 749,473 753,477 754,461 738,462 742,466 731,477" class="arrow-shape" />
+
+    
+    <rect x="608" y="493" width="66" height="28" fill="#bfbfbf" class="box-stroke" />
+    <text x="641" y="514" class="math-text">X<tspan dy="4" class="math-sub">1</tspan></text>
+    <rect x="674" y="493" width="66" height="28" fill="#9e9e9e" class="box-stroke" />
+    <text x="707" y="514" class="math-text">X<tspan dy="4" class="math-sub">2</tspan></text>
+
+    
+    <text x="686" y="574" class="caption-text">(b) GraLoRA Workflow</text>
+  </g>
+
+  
+  <g id="section-c-weight-update">
+    
+    <rect x="990" y="115" width="130" height="130" fill="#f6c198" class="box-stroke" />
+    <text x="1055" y="188" class="math-text">BA<tspan dy="-8" class="math-sup">T</tspan></text>
+    <text x="1055" y="278" class="label-text" text-anchor="middle">LoRA</text>
+
+    
+    <rect x="989" y="310" width="62" height="62" fill="#fde0ca" class="box-stroke" />
+    <text x="1020" y="348" class="math-text">B<tspan dy="4" class="math-sub">1</tspan><tspan dy="-4">A</tspan><tspan dy="4" class="math-sub">1</tspan><tspan dy="-11" class="math-sup">T</tspan></text>
+
+    <rect x="1059" y="310" width="62" height="62" fill="#f6c198" class="box-stroke" />
+    <text x="1090" y="348" class="math-text">B<tspan dy="4" class="math-sub">2</tspan><tspan dy="-4">A</tspan><tspan dy="4" class="math-sub">2</tspan><tspan dy="-11" class="math-sup">T</tspan></text>
+
+    <rect x="989" y="380" width="62" height="62" fill="#f19d61" class="box-stroke" />
+    <text x="1020" y="418" class="math-text">B<tspan dy="4" class="math-sub">3</tspan><tspan dy="-4">A</tspan><tspan dy="4" class="math-sub">3</tspan><tspan dy="-11" class="math-sup">T</tspan></text>
+
+    <rect x="1059" y="380" width="62" height="62" fill="#e36c19" class="box-stroke" />
+    <text x="1090" y="418" class="math-text">B<tspan dy="4" class="math-sub">4</tspan><tspan dy="-4">A</tspan><tspan dy="4" class="math-sub">4</tspan><tspan dy="-11" class="math-sup">T</tspan></text>
+
+    <text x="1055" y="476" class="label-text" text-anchor="middle">GraLoRA</text>
+
+    
+    <text x="1055" y="574" class="caption-text">(c) Weight Update</text>
+  </g>
+</svg>

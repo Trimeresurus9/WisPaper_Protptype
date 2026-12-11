@@ -50,7 +50,7 @@ async function accessWallet(change?: Change): Promise<Wallet> {
   }
 }
 
-class InsufficientCredits extends Error {}
+export class InsufficientCredits extends Error {}
 
 export function useMockCredits() {
   const [wallet, setWallet] = useState(initialWallet);
@@ -92,16 +92,16 @@ export function useMockCredits() {
     });
   }
 
-  async function payForDownload(id: string) {
+  async function payForDownload(id: string, cost = IMAGE_PPTX_DOWNLOAD_COST) {
     try {
       await save(current => {
         if (current.paidDownloadIds.includes(id)) return current;
-        if (current.credits < IMAGE_PPTX_DOWNLOAD_COST) {
-          throw new InsufficientCredits(`积分不足，下载需要 10,000 Credits，当前余额为 ${current.credits.toLocaleString('zh-CN')} Credits。`);
+        if (current.credits < cost) {
+          throw new InsufficientCredits(`积分不足，下载需要 ${cost.toLocaleString('zh-CN')} Credits，当前余额为 ${current.credits.toLocaleString('zh-CN')} Credits。`);
         }
         return {
           ...current,
-          credits: current.credits - IMAGE_PPTX_DOWNLOAD_COST,
+          credits: current.credits - cost,
           paidDownloadIds: [...current.paidDownloadIds, id],
         };
       });

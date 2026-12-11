@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer, type EnvironmentModuleNode, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite';
 import type { OutputBundle, OutputChunk } from 'rollup';
-import { featurePath, featureRoutes, featureVariant, isQiewenHost, matchFeatureRoute, type FeatureBrand, type FeatureRoute } from '../src/components/feature-seo/routes';
+import { featurePath, featureRoutes, featureVariant, isQiewenHost, matchFeatureRoute, type FeatureBrand, type PublicFeatureRoute } from '../src/components/feature-seo/routes';
 import { markets, matchMarketHome, matchSourceRoute, sourcePath, sourceRoutes, type SourceRoute } from '../src/components/feature-seo/sourceRoutes';
 import { reviewDocuments } from './review-documents';
 import { crawlFileContent, crawlFiles } from './feature-search-files';
@@ -11,7 +11,7 @@ const renderEntry = '/scripts/render-feature.tsx';
 const sourceRenderEntry = '/src/components/feature-seo/sourceRender.tsx';
 const clientEntry = '/src/components/feature-seo/feature-client.tsx';
 
-function staticPath(route: FeatureRoute) {
+function staticPath(route: PublicFeatureRoute) {
   return 'feature-pages/' + route.brand + featurePath(route) + (route.variant ? '.' + route.variant : '') + '.html';
 }
 
@@ -55,7 +55,7 @@ function resolveRequest(req: IncomingMessage, res: ServerResponse) {
       res.writeHead(308, { Location: url.pathname.slice(0, -1) + url.search }).end();
       return;
     }
-    if (route) { const variant = featureVariant(url.search, route); const r = variant ? { ...route, variant } : route; return { route: r, file: staticPath(r) }; }
+    if (route) { const variant = featureVariant(url.search, route); const r = variant && route.feature === 'literature-review' ? { ...route, variant } : route; return { route: r, file: staticPath(r) }; }
     if (source) return { source, file: sourceStaticPath(source) };
     if (home) return { home, file: 'source-pages/' + home.brand + '/' + home.locale + '/home.html' };
   }

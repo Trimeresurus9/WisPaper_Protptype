@@ -42,7 +42,7 @@ export function SourceMarketHome({ brand, locale }: { brand: Brand; locale: Loca
   return <Frame brand={brand} locale={locale} homeHref="./home">
     <h1>{zh ? '科研工具与资源' : 'Research tools and resources'}</h1>
     <h2>{zh ? '科研工具' : 'Research tools'}</h2>
-    <ul>{featureSlugs.map(feature => <li key={feature}><a href={'./' + feature}>{featureLabels[feature][locale]}</a></li>)}</ul>
+    <ul>{featureSlugs.map(feature => <li key={feature}><a href={'./' + feature}>{featureLabels[feature][locale]}</a></li>)}{brand==='wispaper' && <li><a href="./image-to-svg">{zh?'图片转 SVG':'Image to SVG'}</a></li>}</ul>
     <h2>{zh ? '研究资源' : 'Research resources'}</h2>
     <ul>{(Object.keys(labels) as Source[]).map(source => <li key={source}><a href={'./' + sourceSlugs[source]}>{sourceName(source,locale)}</a></li>)}</ul>
     <aside>

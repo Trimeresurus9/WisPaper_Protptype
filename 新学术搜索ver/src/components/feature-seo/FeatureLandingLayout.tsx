@@ -2,11 +2,12 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Check, ChevronDown, Globe2 } from 'lucide-react';
 import { Button } from '../coss-ui/button';
 import { Separator } from '../coss-ui/separator';
-import { featureLabels, featureOrigins, type FeatureRoute } from './routes';
+import { featureLabels, featureOrigins, type PublicFeatureRoute } from './routes';
 import type { Feature } from './content';
 import { useFeatureScope } from './FeatureSpecimenScope';
 
 const navigation: Feature[] = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
+const wisPaperNavigation: PublicFeatureRoute['feature'][] = [...navigation, 'image-to-svg'];
 
 // Resolve public-page relative URLs inside the component gallery without using window during SSR.
 export function resolveFeatureHref(href: string, basePath?: string) {
@@ -17,7 +18,7 @@ export function resolveFeatureHref(href: string, basePath?: string) {
 }
 
 // `still` turns off every scroll-triggered entrance on the page; hover and toggles still respond.
-export function FeaturePageFrame({ page, children, still = false }: { page: FeatureRoute; children: ReactNode; still?: boolean }) {
+export function FeaturePageFrame({ page, children, still = false }: { page: PublicFeatureRoute; children: ReactNode; still?: boolean }) {
   const { feature, brand, locale } = page;
   const { preview, basePath } = useFeatureScope();
   const zh = locale === 'zh';
@@ -34,14 +35,15 @@ export function FeaturePageFrame({ page, children, still = false }: { page: Feat
     <img src={'/feature-seo/' + brand + '.webp'} alt=""/>
     <span>{brand === 'wispaper' ? 'WisPaper' : '切问学术'}</span>
   </a>;
+  const headerTools = brand === 'wispaper' ? wisPaperNavigation : navigation;
   const toolsNav = <nav className="fs-nav" aria-label={zh ? '科研功能' : 'Research tools'}>
-    {navigation.map(item => <a key={item} href={link('./' + item)} aria-current={item === feature ? 'page' : undefined}>
+    {headerTools.map(item => <a key={item} href={link('./' + item)} aria-current={item === feature ? 'page' : undefined}>
       {featureLabels[item][locale]}
     </a>)}
   </nav>;
 
   return <div className={'fs-page fs-' + feature} lang={zh ? 'zh-CN' : 'en'} data-still={still || undefined}>
-    <header className="fs-header"><div className="fs-header-inner">
+    <header className="fs-header" data-brand={brand}><div className="fs-header-inner">
       {brandLink}
       <div className="fs-desktop-nav">{toolsNav}</div>
       <details className="fs-mobile-nav" onKeyDown={event => {
@@ -70,6 +72,10 @@ export function FeaturePageFrame({ page, children, still = false }: { page: Feat
       <Separator orientation="vertical" className="fs-footer-divider" aria-hidden="true"/>
       <nav className="fs-footer-features" aria-label={zh ? '全部科研功能' : 'All research tools'}>
         {navigation.map(item => <a key={item} href={link('./' + item)}>{featureLabels[item][locale]}</a>)}
+        {brand === 'wispaper' && <>
+          <a href={link('./image-to-svg')} aria-current={feature === 'image-to-svg' ? 'page' : undefined}>{featureLabels['image-to-svg'][locale]}</a>
+          <a href="/app/tools/png-to-pptx">{zh ? '图片转 PPTX' : 'Image to PPTX'}</a>
+        </>}
       </nav>
       <span className="fs-footer-end">
         <a href={homeHref}>{zh ? '官网首页' : 'Home'}<ArrowUpRight size={13} aria-hidden="true"/></a>

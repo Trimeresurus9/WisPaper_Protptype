@@ -11,6 +11,7 @@ import { ScholarSearchHome, extractAcademicIdentifiers, type AcademicIdentifier 
 import { ExplorePage } from "./components/ExplorePage";
 import { WorkspaceHome } from "./components/WorkspaceHome";
 import { readHomeSession, HOME_SESSION_KEY } from "./components/home-task-config";
+import { SvgToolPanel } from "./components/image-to-svg/SvgToolPanel";
 import { BrowserResearch } from "./components/browser-use/BrowserResearch";
 import { HomePage } from "./components/HomePage";
 import { ScholarQA } from "./components/ScholarQA";
@@ -72,6 +73,7 @@ const viewRoutes: Record<string, string> = {
   truecite: '/app/truecite',
   tools: '/app/tools',
   'figure-to-pptx': '/app/tools/figure-to-pptx',
+  'image-to-svg': '/app/tools/png-to-svg',
   'image-to-pptx': '/app/tools/image-to-pptx',
   'figure-to-excel': '/app/tools/figure-to-excel',
   'excel-to-figure': '/app/tools/excel-to-figure',
@@ -79,6 +81,8 @@ const viewRoutes: Record<string, string> = {
 
 const getViewFromPath = (pathname: string) => {
   if (pathname === '/') return 'explore';
+  if (pathname === '/app/tools/png-to-pptx') return 'image-to-pptx';
+  if (pathname === '/app/tools/image-to-svg') return 'image-to-svg';
   if (pathname === '/landing') return 'home';
   if (pathname === '/app/search' || pathname === '/app/explore' || pathname === '/app/ai-feeds') return 'explore';
   if (pathname === '/scholar-search' || pathname === '/app/scholar-search') return 'list';
@@ -143,7 +147,7 @@ export default function App() {
     useState<Paper | null>(readSelectedPaper);
   const initialView = typeof window !== 'undefined' ? (['tickets', 'feedback'].includes(new URLSearchParams(window.location.search).get('mock') ?? '') ? 'all-feeds' : getViewFromPath(window.location.pathname)) : 'home';
   const [viewMode, setViewMode] = useState<
-    "home" | "workspace-home" | "home-search-preview" | "home-agent-preview" | "home-agent-case" | "explore" | "list" | "quick-paper" | "detail" | "reader" | "library" | "scholar-qa" | "all-feeds" | "paper-reproduction" | "idea-discovery" | "fudan-collection-search" | "academic-agent" | "research-projects" | "research-canvas" | "truecite" | "tools" | "figure-to-pptx" | "image-to-pptx" | "figure-to-excel" | "excel-to-figure" | "institution-admin"
+    "home" | "workspace-home" | "home-search-preview" | "home-agent-preview" | "home-agent-case" | "explore" | "list" | "quick-paper" | "detail" | "reader" | "library" | "scholar-qa" | "all-feeds" | "paper-reproduction" | "idea-discovery" | "fudan-collection-search" | "academic-agent" | "research-projects" | "research-canvas" | "truecite" | "tools" | "figure-to-pptx" | "image-to-pptx" | "image-to-svg" | "figure-to-excel" | "excel-to-figure" | "institution-admin"
   >(initialView as any);
   // Prototype role only; actual authorization must be enforced by the server.
   const [mockRole] = useState<'org_admin' | 'user'>(() =>
@@ -183,6 +187,9 @@ export default function App() {
     setHomeSignedIn(true);
   };
   const { credits: mockUserCredits, ready: creditsReady, setCredits: setMockUserCredits, isDownloadPaid, payForDownload } = useMockCredits();
+  const imageParams = new URLSearchParams(window.location.search);
+  const svgAgent = viewMode === 'academic-agent' && window.location.pathname === '/app/agent' && imageParams.get('tool') === 'image-to-svg';
+  const svgLocale = imageParams.get('lang') === 'en' ? 'en' : 'zh';
   const featureTaskId = viewMode === 'academic-agent' && window.location.pathname === '/app/agent'
     ? new URLSearchParams(window.location.search).get('featureTask') : null;
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -220,9 +227,11 @@ export default function App() {
     }
 
     const paperRoute = viewMode === 'quick-paper' || viewMode === 'detail';
-    const nextPath = viewRoutes[viewMode] ?? '/';
+    const nextPath = viewMode === 'image-to-pptx' && window.location.pathname === '/app/tools/png-to-pptx'
+      ? window.location.pathname : viewRoutes[viewMode] ?? '/';
     const isProjectDetail = viewMode === 'research-projects' && /^\/app\/projects\/\d+$/.test(window.location.pathname);
     const query = new URLSearchParams(window.location.search);
+    if (!svgAgent && query.get('tool') === 'image-to-svg') query.delete('tool');
     if (!featureTaskId) query.delete('featureTask');
     if (paperRoute && selectedPaper) query.set('paper', selectedPaper.id);
     else query.delete('paper');
@@ -230,7 +239,7 @@ export default function App() {
     const unifiedHomeTask = viewMode === 'academic-agent' && homeAgentLaunch?.prompt === initialAgentPrompt ? homeAgentLaunch : undefined;
     const nextState = { view: viewMode, ...(unifiedHomeTask ? { unifiedHomeTask } : {}) };
     if (window.location.pathname + window.location.search !== nextUrl && !isProjectDetail) {
-      window.history.pushState(nextState, '', nextUrl);
+      window.history.pushState(nextState, '', nextUrl + (viewMode === 'image-to-svg' ? window.location.hash : ''));
     } else if (!isProjectDetail && JSON.stringify(window.history.state?.unifiedHomeTask) !== JSON.stringify(unifiedHomeTask)) {
       window.history.replaceState({ ...window.history.state, ...nextState, unifiedHomeTask }, '', nextUrl);
     }
@@ -451,7 +460,7 @@ export default function App() {
 
       <div className={`${isHomeFlow ? "wh-shell " : ""}${isReaderView ? "h-screen overflow-hidden bg-white flex" : "min-h-screen bg-white flex"}`}>
         {/* Left Sidebar - Only show in list view, library view, and scholar-qa view */}
-        {(isHomeFlow || viewMode === "explore" || viewMode === "list" || viewMode === "reader" || viewMode === "library" || viewMode === "scholar-qa" || viewMode === "all-feeds" || viewMode === "paper-reproduction" || viewMode === "idea-discovery" || viewMode === "fudan-collection-search" || viewMode === "academic-agent" || viewMode === "research-projects" || viewMode === "research-canvas" || viewMode === "truecite" || viewMode === "tools" || viewMode === "figure-to-pptx" || viewMode === "image-to-pptx" || viewMode === "figure-to-excel" || viewMode === "excel-to-figure" || viewMode === "institution-admin") && viewMode !== "home-agent-case" && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent)) && (
+        {(isHomeFlow || viewMode === "explore" || viewMode === "list" || viewMode === "reader" || viewMode === "library" || viewMode === "scholar-qa" || viewMode === "all-feeds" || viewMode === "paper-reproduction" || viewMode === "idea-discovery" || viewMode === "fudan-collection-search" || viewMode === "academic-agent" || viewMode === "research-projects" || viewMode === "research-canvas" || viewMode === "truecite" || viewMode === "tools" || viewMode === "figure-to-pptx" || viewMode === "image-to-pptx" || viewMode === "image-to-svg" || viewMode === "figure-to-excel" || viewMode === "excel-to-figure" || viewMode === "institution-admin") && viewMode !== "home-agent-case" && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent || svgAgent)) && (
           <LeftSidebar
             onNavigate={handleWorkspaceNavigate}
             onOpenInvite={() => setShowInviteModal(true)}
@@ -644,7 +653,10 @@ export default function App() {
           ) : viewMode === "idea-discovery" ? (
             <IdeaDiscovery />
           ) : viewMode === "academic-agent" ? (
-            featureTaskId ? <FeatureAgentLaunch key={featureTaskId} id={featureTaskId} credits={mockUserCredits} creditsReady={creditsReady}
+            svgAgent ? <BrowserResearch imageToolLocale={svgLocale} initialTask={svgLocale === 'zh' ? '图片转 SVG' : 'Image to SVG'} initialSkill=""
+              userCredits={mockUserCredits} creditState={mockUserCredits <= 0 ? 'empty' : 'ok'} onBack={() => location.assign('/app/agent')}
+              onRecharge={() => openRecharge()} onUpgrade={() => openPricing()} onNavigate={handleWorkspaceNavigate}/>
+            : featureTaskId ? <FeatureAgentLaunch key={featureTaskId} id={featureTaskId} credits={mockUserCredits} creditsReady={creditsReady}
               onActive={setAgentTaskActive} onRecharge={() => openRecharge()} onUpgrade={() => openPricing()} onNavigate={handleWorkspaceNavigate} />
             : isGuestAgent ? <BrowserResearch key={`guest-${agentKey}`} initialTask={initialAgentPrompt} initialSkill={homeAgentLaunch?.skill} guestLogin={{ onComplete: finishGuestLogin, onEdit: () => setViewMode("workspace-home") }} onBack={() => setViewMode("workspace-home")} onNavigate={handleWorkspaceNavigate}/> : <AcademicAgent
               key={agentKey}
@@ -684,6 +696,8 @@ export default function App() {
               onBackToTools={() => { setFigureToPPTXFromReader(false); setViewMode('tools'); }}
               onBackToReader={() => { setFigureToPPTXFromReader(false); setViewMode('reader'); }}
             />
+          ) : viewMode === "image-to-svg" ? (
+            <SvgToolPanel locale={svgLocale}/>
           ) : viewMode === "image-to-pptx" ? (
             <ImageToPPTX onBackToTools={() => setViewMode('tools')} isDownloadPaid={isDownloadPaid} payForDownload={payForDownload} />
           ) : viewMode === "figure-to-excel" ? (
@@ -757,7 +771,7 @@ export default function App() {
 
         {!isGuestAgent && <OnboardingExperience key={viewMode === 'quick-paper' ? selectedPaper?.id : viewMode} controller={onboarding} onOpenReader={openSelectedReader} />}
 
-        {!isHomeFlow && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent)) && <MockConsole
+        {!isHomeFlow && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent || svgAgent)) && <MockConsole
           onboarding={onboarding}
           onNavigateOnboarding={(page) => {
             if (page === 'reader') {

@@ -1,5 +1,6 @@
 import type { Brand, Feature, Locale } from './content';
 import { featureLabels } from './routes';
+import type { SvgSurface } from '../image-to-svg/tasks';
 
 export type ReviewMode = 'quick' | 'deep';
 export type FeatureContext = { feature: Feature; brand: Brand; locale: Locale; reviewMode?: ReviewMode };
@@ -17,7 +18,8 @@ export type LocalFeatureTask = FeatureContext & FeatureDraft & {
   started: boolean;
 };
 
-function reviewModeFor({ feature, reviewMode }: FeatureContext) {
+type InteractionContext = FeatureContext | { feature:'image-to-svg'; brand:'wispaper'; locale:Locale; surface:SvgSurface; reviewMode?: never };
+function reviewModeFor({ feature, reviewMode }: InteractionContext) {
   return feature === 'literature-review' ? (reviewMode === 'deep' ? 'deep' : 'quick') : undefined;
 }
 
@@ -106,13 +108,13 @@ function acquisition(brand: Brand): Acquisition {
   return visit;
 }
 
-export function trackFeatureInteraction(context: FeatureContext, name: EventName, attribution = acquisition(context.brand)) {
+export function trackFeatureInteraction(context: InteractionContext, name: EventName | 'upload_accepted' | 'preview_ready' | 'download_confirmed' | 'download_started', attribution = acquisition(context.brand)) {
   const sharedContent = name === 'page_view' || name === 'case_open' || name === 'faq_open';
   const mode = sharedContent && !context.reviewMode ? undefined : reviewModeFor(context);
   const event = {
     event: 'feature_' + name, timestamp: new Date().toISOString(),
     feature: context.feature, brand: context.brand, locale: context.locale,
-    ...(mode ? { review_mode: mode } : {}),
+    ...(mode ? { review_mode: mode } : {}), ...('surface' in context ? { surface: context.surface } : {}),
     ...attribution,
   };
   const browser = window as Window & { dataLayer?: unknown[] };
