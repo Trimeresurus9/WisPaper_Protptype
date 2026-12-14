@@ -172,6 +172,9 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     // The hero has a single upload area and loads no optical animation or poster.
     const hero = html.slice(html.indexOf('id="compare"'), html.indexOf('id="examples"'));
     assert.ok(hero.includes('id="fs-page-title"') && hero.includes('id="svg-upload"') && hero.includes('id="svg-compare-title"'));
+    assert.equal(hero.match(/<\/h1>\s*<p>([^<]+)<\/p>/)?.[1], zh
+      ? '上传图片，WisPaper 会按原图布局和配色重绘成可编辑的 SVG。'
+      : 'Upload an image. WisPaper redraws the figure as an editable SVG using the original layout and colors.');
     assert.equal((hero.match(/type="file"/g) || []).length,1);
     assert.ok(hero.includes('accept=".png,.jpg,.jpeg,image/png,image/jpeg"'));
     assert.doesNotMatch(html, /<video\b|optical-path\.(?:mp4|webp)|svg-optical-example/);

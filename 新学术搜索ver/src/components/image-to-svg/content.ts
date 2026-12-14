@@ -17,7 +17,7 @@ export const svgCopy = {
     seoTitle: '用 ' + m + ' 将 PNG 和 JPG 转为 SVG｜WisPaper',
     title: '用 ' + m + ' 把图片转成 SVG 矢量图',
     subtitle: '上传论文截图或其他 JPG、PNG，' + m + ' 会解析图片并按原样重绘为 SVG。预览免费，满意后再用积分下载。',
-    landingSubtitle: '把论文截图转成 SVG：下载前核对箭头和标注，下载后按需改色。',
+    landingSubtitle: '上传图片，WisPaper 会按原图布局和配色重绘成可编辑的 SVG。',
     seoDescription: '将论文流程图或 ' + m + ' 生成的 PNG、JPG 转为 SVG。核对预览后付费下载，再用矢量编辑器调整配色和标注。',
     intake: {
       upload: '上传图片', dropping: '松开以上传',
@@ -89,7 +89,7 @@ export const svgCopy = {
     seoTitle: 'Convert PNG and JPG to SVG with ' + m + ' | WisPaper',
     title: 'Turn images into SVG vectors with ' + m,
     subtitle: 'Upload a paper screenshot or any JPG or PNG, and ' + m + ' analyzes it and redraws it faithfully as an SVG. Previewing is free; spend credits only when you download.',
-    landingSubtitle: 'Convert a figure from a paper to SVG. Check its arrows and labels before downloading, then edit the colors in a vector editor.',
+    landingSubtitle: 'Upload an image. WisPaper redraws the figure as an editable SVG using the original layout and colors.',
     seoDescription: 'Convert a paper figure or a PNG or JPG from ' + m + ' to SVG. Check the preview before paying to download. Then adjust colors and labels in a vector editor.',
     intake: {
       upload: 'Upload image', dropping: 'Drop to upload',
