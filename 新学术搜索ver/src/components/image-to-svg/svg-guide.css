@@ -31,7 +31,9 @@
 .svg-steps li p {margin:8px 0 0}
 /* Can Nano Banana make SVG */
 .svg-answer>p {margin:14px 0 0;max-width:72ch}
-/* Compared with tracing */
+/* Keep old comparison links pointing to the new topic. */
+.svg-versus {position:relative}
+.svg-legacy-anchor {position:absolute;top:0;scroll-margin-top:84px}
 .svg-versus-table {max-width:66rem;margin-top:18px}
 .svg-versus table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.55}
 .svg-versus :is(th,td) {padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #e3e9ef}

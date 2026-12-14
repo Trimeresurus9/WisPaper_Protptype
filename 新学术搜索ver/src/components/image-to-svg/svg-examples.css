@@ -1,14 +1,17 @@
 .svg-examples {width:var(--svg-width);margin:auto;padding:clamp(32px,3.5vw,55px) 0 clamp(45px,5vw,80px);scroll-margin-top:80px}
 .svg-examples>h2 {margin:0 0 20px;color:var(--ink);font-size:var(--svg-h2);line-height:1.25;font-weight:650;letter-spacing:-.032em}
 .svg-plates {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--svg-gaps)}
-.svg-plate {min-width:0;margin:0;scroll-margin-top:80px}
+.svg-plate {display:flex;flex-direction:column;min-width:0;margin:0;scroll-margin-top:80px}
 .svg-plate-image {position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.95;padding:12px 9px;background:#fff;border:1px solid #dce3ea;border-radius:9px;cursor:zoom-in!important}
 .svg-plate-image img {width:100%;height:100%;min-height:0;object-fit:contain}
 .svg-plate-image>svg {position:absolute;right:6px;bottom:6px;color:#617085;background:#fffffff2;border-radius:2px}
 .svg-plate-image:hover,.svg-plate-image:focus-visible {border-color:#81a9cb;background:#fbfdff}
-.svg-plate figcaption {display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:14px}
+.svg-plate figcaption {flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:14px}
 .svg-plate h3 {margin:0;color:#293542;font-size:var(--svg-h3);font-weight:650;line-height:1.45;letter-spacing:-.012em}
-.svg-plate figcaption a {display:inline-flex;align-items:center;gap:2px;min-height:34px;color:#1365ae;font-size:14px;font-weight:550;white-space:nowrap}
+.svg-plate-files {display:flex;align-items:center;flex-wrap:wrap;gap:4px 17px;margin-top:auto;padding-top:3px}
+.svg-plate figcaption a {display:inline-flex;align-items:center;gap:5px;min-height:34px;color:#1365ae;font-size:14px;font-weight:550;white-space:nowrap}
+.svg-plate figcaption a:not([download]) {color:#516477;font-weight:450}
+.svg-plate figcaption a[download],.svg-view-actions a[download] {color:#115fa4;font-weight:600}
 .svg-plate figcaption a:hover {text-decoration:underline}
 .svg-plate figcaption p,.svg-reader-figure figcaption {margin:0;color:#5c6a7b;font-size:14px;line-height:1.65;text-wrap:pretty}
 body:has(.svg-figure-reader[open]){overflow:hidden}
@@ -22,7 +25,7 @@ body:has(.svg-figure-reader[open]){overflow:hidden}
 .svg-reader-figure {margin:0}
 .svg-view-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;padding:7px 18px;border-bottom:1px solid #e1e8ed}
 .svg-view-toolbar h3 {margin:0;font-size:clamp(16px,1.55vw,21px);font-weight:600;line-height:1.4}
-.svg-view-actions {display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:13px;color:#4a6275}
+.svg-view-actions {display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px;color:#4a6275}
 .svg-example-stage {position:relative;background:#edf2f6}
 .svg-example-viewport {container-type:size;display:grid;place-items:center;overflow:hidden;position:relative;height:clamp(230px,min(48vw,56dvh),550px);width:100%;min-width:0;user-select:none}
 .svg-fit-art {display:block;width:min(calc(100cqw - 22px),calc((100cqh - 22px) * var(--figure-ratio)));background:#fff;border:0;line-height:0;cursor:zoom-in!important}
