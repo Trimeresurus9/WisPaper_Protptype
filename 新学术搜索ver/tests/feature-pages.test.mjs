@@ -117,8 +117,8 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     for (const [tag,lang] of [['en','en'],['zh-CN','zh'],['x-default','en']]) {
       assert.ok(html.toLowerCase().includes(('hreflang="'+tag+'" href="https://wispaper.ai/'+lang+'/image-to-svg"').toLowerCase()), tag);
     }
-    // Production tool routes, a relative Agent link, and no prototype wording or limits.
-    for (const href of ['/app/tools/png-to-pptx','/app/tools/excel-to-figure','/app/tools','/app/agent?tool=image-to-svg&amp;lang='+locale]) assert.ok(html.includes('href="'+href+'"'), href);
+    // Production tool routes and upload limits.
+    for (const href of ['/app/tools/png-to-pptx','/app/tools/excel-to-figure','/app/tools']) assert.ok(html.includes('href="'+href+'"'), href);
     assert.doesNotMatch(html, /\/app\/tools\/image-to-pptx|https:\/\/www\.wispaper\.ai\/app\/agent"|12 MB|8,192|2,400 万|24 megapixels/);
     assert.doesNotMatch(html, zh ? /演示|原型|模拟|只在浏览器|不调用|Credits/ : /\bdemo\b|prototype|simulat|in your browser|without calling/i);
     assert.ok(html.includes('16 MB') && html.includes(zh ? '1,200 万像素' : '12 megapixels'));
@@ -133,7 +133,9 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     assert.equal(app.description,description);
     assert.equal(app.url,'https://wispaper.ai'+path);
     const howTo = graph.find(n=>n['@type']==='HowTo');
-    assert.equal(howTo.step.length,4);
+    assert.deepEqual(howTo.step.map(step=>step.name),zh
+      ? ['截取论文中的流程图','上传并转换','预览核对并付费下载','编辑和调整']
+      : ['Capture the flowchart','Upload and convert','Review, pay and download','Edit the downloaded SVG']);
     assert.ok(html.includes('id="steps-heading">'+howTo.name+'</h2>'));
     assert.deepEqual(app.featureList,howTo.step.map(step=>step.name));
     const org = graph.find(n=>n['@type']==='Organization');
@@ -154,16 +156,16 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     const faq = graph.find(n=>n['@type']==='FAQPage');
     assert.equal(faq.mainEntity.length,5);
     assert.ok(faq.mainEntity[0].name.startsWith(zh ? 'Nano Banana 能直接生成 SVG' : 'Can Nano Banana generate SVG'));
-    // Base model, fidelity to the original, and the paper-screenshot workflow are stated in the copy.
+    // The paper workflow distinguishes editable layers from the original bitmap.
     assert.ok(faq.mainEntity[1].name.includes(zh ? '期刊论文里的截图' : 'screenshot from a journal paper'));
-    for (const term of zh ? ['为基座模型','布局、配色和文字','期刊论文','注明出处'] : ['as its base model','original layout, colors and text','journal paper','credit the source']) assert.ok(html.includes(term), term);
+    for (const term of zh ? ['组会汇报','同一色层','常见扩散模型生图','期刊论文','注明出处'] : ['lab meeting','same layer','confirm payment','Typical diffusion image generation','journal paper','credit the source']) assert.ok(html.includes(term), term);
     assert.doesNotMatch(JSON.stringify(graph), /演示|demo/i);
-    for (const id of ['compare','examples','how-it-works','nano-banana-svg','vs-tracing','image-guide','after-download','format-guide','svg-upload','fs-faq']) {
+    for (const id of ['compare','examples','how-it-works','nano-banana-svg','vector-redraw-vs-diffusion','vs-tracing','image-guide','after-download','format-guide','svg-upload','fs-faq']) {
       assert.ok(html.includes('id="'+id+'"'), id);
     }
     assert.ok(html.includes('href="#svg-upload"'));
-    const headings = zh ? ['如何把图片转成 SVG','Nano Banana 能直接生成 SVG 吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
-      ['How to convert an image to SVG','Can Nano Banana generate SVG files directly?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
+    const headings = zh ? ['如何把论文流程图转成 SVG','矢量重绘和扩散模型生成的位图有什么区别？','Nano Banana 能直接生成 SVG 吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
+      ['How to convert a flowchart from a paper to SVG','Vector redrawing vs. diffusion-generated bitmaps','Can Nano Banana generate SVG files directly?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
     for (const heading of headings) assert.ok(html.includes('>'+heading+'</h2>'), heading);
     const levels = [...html.matchAll(/<h([1-6])\b/g)].map(m => Number(m[1]));
     assert.deepEqual(levels, [1, 2,3,3,3, 2,3,3,3,3, 2,2,2,2,2,2,2]);
@@ -173,7 +175,7 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     assert.equal((hero.match(/type="file"/g) || []).length,1);
     assert.ok(hero.includes('accept=".png,.jpg,.jpeg,image/png,image/jpeg"'));
     assert.doesNotMatch(html, /<video\b|optical-path\.(?:mp4|webp)|svg-optical-example/);
-    assert.doesNotMatch(hero, /svg-lens|lora-gralora/);
+    assert.doesNotMatch(hero, /svg-lens|lora-gralora|svg-hero-agent|href="\/app\/agent/);
     const sourceGuide = html.slice(html.indexOf('id="image-guide"'),html.indexOf('id="after-download"'));
     const start = html.indexOf('id="examples"');
     const gallery = html.slice(start, html.indexOf('class="svg-guide-body"'));
@@ -184,7 +186,8 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
       const figure = gallery.split('id="figure-' + id + '"')[1].split('</figure>')[0];
       assert.ok(figure.indexOf('<h3>' + titles[i] + '</h3>') >= 0);
       assert.ok(figure.includes('aria-haspopup="dialog"'));
-      assert.ok(figure.includes('href="/svg-examples/' + id + '.svg"'));
+      assert.ok(figure.includes('href="/svg-examples/' + id + '.svg" download="' + id + '.svg"'));
+      assert.ok(figure.includes('href="/svg-examples/' + id + '.svg" target="_blank"'));
       const preview = '/svg-examples/' + id + (i === 0 ? '.svg' : '-preview.webp');
       assert.ok(gallery.includes('src="' + preview + '"'));
       if (i !== 0) assert.ok(!html.includes('src="/svg-examples/' + id + '.svg"'));

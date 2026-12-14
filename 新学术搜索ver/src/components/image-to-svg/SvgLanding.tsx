@@ -8,7 +8,6 @@ import { SvgWorkbench } from './SvgWorkspace';
 import { useSvgWorkspace } from './useSvgWorkspace';
 import { SvgGuide } from './SvgGuide';
 import { SvgExamples } from './SvgExamples';
-import { svgAgentPath } from './tasks';
 import './svg-landing.css';
 
 // The public page explains the tool and hands an upload to /app/tools/png-to-svg.
@@ -28,9 +27,7 @@ export function SvgLanding({page}: {page:SvgRoute}) {
         <div className="svg-intro">
           <h1 id="fs-page-title">{beforeModel.slice(0, cut)}<span className="svg-model-name">{beforeModel.slice(cut) + modelName}</span>
             {rest && <>{' '}<span className="svg-title-rest">{rest}</span></>}</h1>
-          <p>{copy.landingSubtitle.split(modelName).map((part, i) => <React.Fragment key={i}>
-            {i > 0 && <span className="svg-model-name">{modelName}</span>}{part}</React.Fragment>)}</p>
-          <a className="svg-hero-agent" href={svgAgentPath(locale)}>{copy.intake.agent}<ArrowUpRight size={15} aria-hidden="true"/></a>
+          <p>{copy.landingSubtitle}</p>
         </div>
         <div className="svg-input-panel" id="svg-upload" tabIndex={-1}>
           <SvgWorkbench state={state} locale={locale} surface="landing"/>

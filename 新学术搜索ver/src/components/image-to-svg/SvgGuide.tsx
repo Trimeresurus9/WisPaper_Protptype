@@ -41,11 +41,12 @@ export function SvgGuide({locale, children}: {locale:Locale; children:React.Reac
       <h2 id="answer-heading">{all.answer.title}</h2>
       {all.answer.paragraphs.map(text => <p key={text}>{text}</p>)}
     </section>
-    <section className="svg-guide-section svg-versus" id="vs-tracing" aria-labelledby="versus-heading">
+    <section className="svg-guide-section svg-versus" id="vector-redraw-vs-diffusion" aria-labelledby="versus-heading">
+      <span className="svg-legacy-anchor" id="vs-tracing" aria-hidden="true"/>
       <h2 id="versus-heading">{all.versus.title}</h2>
       <div className="svg-versus-table"><table>
         <thead><tr>{all.versus.head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
-        <tbody>{all.versus.rows.map(([label, ours, tracing]) => <tr key={label}><th scope="row">{label}</th><td>{ours}</td><td>{tracing}</td></tr>)}</tbody>
+        <tbody>{all.versus.rows.map(([label, redraw, diffusion]) => <tr key={label}><th scope="row">{label}</th><td>{redraw}</td><td>{diffusion}</td></tr>)}</tbody>
       </table></div>
       <p className="svg-versus-note">{all.versus.note}</p>
     </section>

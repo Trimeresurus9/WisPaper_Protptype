@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Scan, X, ZoomIn } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Download, Maximize2, Scan, X, ZoomIn } from 'lucide-react';
 import type { Locale } from '../feature-seo/content';
 import './svg-examples.css';
 
@@ -48,6 +48,23 @@ const examples = [
 
 type Example = typeof examples[number];
 
+function FigureFileLinks({item, locale}: {item: Example; locale: Locale}) {
+  const filename = item.id + '.svg';
+  const href = '/svg-examples/' + filename;
+  const zh = locale === 'zh';
+  const download = zh ? '下载 SVG' : 'Download SVG';
+  const open = zh ? '打开原件' : 'Open original';
+  const title = item[locale].title;
+  return <>
+    <a href={href} download={filename} aria-label={download + ' — ' + title}>
+      <Download size={15} aria-hidden="true"/>{download}
+    </a>
+    <a href={href} target="_blank" rel="noopener" aria-label={open + ' — ' + title}>
+      {open}<ArrowUpRight size={14} aria-hidden="true"/>
+    </a>
+  </>;
+}
+
 function ExampleFigure({ item, locale, zoomed, onZoom }: {
   item: Example; locale: Locale; zoomed: boolean; onZoom: (zoom: boolean) => void;
 }) {
@@ -55,7 +72,6 @@ function ExampleFigure({ item, locale, zoomed, onZoom }: {
   const { id, width, height, preview } = item;
   const { title, alt, caption } = item[locale];
   const href = '/svg-examples/' + id + '.svg';
-  const open = zh ? '打开完整 SVG' : 'Open full SVG';
   const zoom = zh ? '放大细节' : 'Zoom in';
   const fit = zh ? '适应画布' : 'Fit to view';
   const viewport = useRef<HTMLDivElement>(null);
@@ -88,9 +104,7 @@ function ExampleFigure({ item, locale, zoomed, onZoom }: {
           onClick={() => zoomed ? onZoom(false) : enterZoom()}>
           {zoomed ? <Scan size={16}/> : <ZoomIn size={16}/>} {zoomed ? fit : zoom}
         </button>
-        <a href={href} target="_blank" rel="noopener" aria-label={open + ' — ' + title}>
-          {open}<ArrowUpRight size={16} aria-hidden="true"/>
-        </a>
+        <FigureFileLinks item={item} locale={locale}/>
       </div>
     </div>
     <div className="svg-example-stage" data-zoomed={zoomed || undefined}>
@@ -149,7 +163,7 @@ export function SvgExamples({ locale }: { locale: Locale }) {
           <figcaption>
             <h3>{name}</h3>
             <p>{caption}</p>
-            <a href={'/svg-examples/' + item.id + '.svg'} target="_blank" rel="noopener" aria-label={(zh?'打开完整 SVG — ':'Open full SVG — ') + title}>{zh ? '打开完整 SVG' : 'Open full SVG'} <ArrowUpRight size={13} aria-hidden="true"/></a>
+            <div className="svg-plate-files"><FigureFileLinks item={item} locale={locale}/></div>
           </figcaption>
         </figure>;
       })}
