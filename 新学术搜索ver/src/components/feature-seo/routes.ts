@@ -39,8 +39,13 @@ export function featurePath({ brand, feature, locale }: PublicFeatureRoute, prev
   return (previewQiewen && brand === 'qiewen' ? '/qiewen' : '') + '/' + locale + '/' + feature;
 }
 
+export function canonicalFeatureOrigin(route: PublicFeatureRoute) {
+  return route.brand === 'wispaper' && (route.feature === 'image-to-svg' || route.feature === 'literature-review')
+    ? 'https://wispaper.ai' : featureOrigins[route.brand];
+}
+
 export function canonicalFeatureUrl(route: PublicFeatureRoute) {
-  return (route.feature === 'image-to-svg' ? 'https://wispaper.ai' : featureOrigins[route.brand]) + featurePath(route);
+  return canonicalFeatureOrigin(route) + featurePath(route);
 }
 
 // Marketing pages also run on the prototype's single local preview domain.

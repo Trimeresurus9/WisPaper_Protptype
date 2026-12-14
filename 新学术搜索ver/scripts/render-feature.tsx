@@ -47,7 +47,7 @@ function structuredData(route: PublicFeatureRoute, canonical: string, brandName:
         uploadDate: copy.litV3.video.uploadDate, duration: copy.litV3.video.duration, inLanguage: lang }] : []),
       ...(route.feature === 'image-to-svg' ? [{ '@type': 'HowTo', name: svgCopy[route.locale].steps.title, inLanguage: lang,
         step: svgCopy[route.locale].steps.items.map((step, i) => ({ '@type': 'HowToStep', position: i + 1, name: step.name, text: step.text,
-          url: canonical + '#how-it-works' })) }] : []),
+          url: canonical + '#svg-step-' + (i + 1) })) }] : []),
       { '@type': 'FAQPage', mainEntity: faq.map(({ question, answer, example, resource }) => ({
         '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer',
           text: [answer, example, resource?.label[route.locale]].filter(Boolean).join('\n\n') },

@@ -2,7 +2,7 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Check, ChevronDown, Globe2 } from 'lucide-react';
 import { Button } from '../coss-ui/button';
 import { Separator } from '../coss-ui/separator';
-import { featureLabels, featureOrigins, type PublicFeatureRoute } from './routes';
+import { featureLabels, canonicalFeatureOrigin, type PublicFeatureRoute } from './routes';
 import type { Feature } from './content';
 import { useFeatureScope } from './FeatureSpecimenScope';
 
@@ -79,7 +79,7 @@ export function FeaturePageFrame({ page, children, still = false }: { page: Publ
       </nav>
       <span className="fs-footer-end">
         <a href={homeHref}>{zh ? '官网首页' : 'Home'}<ArrowUpRight size={13} aria-hidden="true"/></a>
-        <a href={featureOrigins[brand] + '/privacy-policy'}>{zh ? '隐私政策' : 'Privacy policy'}</a>
+        <a href={canonicalFeatureOrigin(page) + '/privacy-policy'}>{zh ? '隐私政策' : 'Privacy policy'}</a>
       </span>
     </div></footer>
   </div>;

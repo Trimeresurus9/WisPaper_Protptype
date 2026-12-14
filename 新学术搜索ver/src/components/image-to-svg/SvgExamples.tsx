@@ -146,10 +146,11 @@ export function SvgExamples({ locale }: { locale: Locale }) {
             <img src={'/svg-examples/' + item.preview} width={item.width} height={item.height} alt={alt} loading="lazy" decoding="async"/>
             <Maximize2 size={15} aria-hidden="true"/>
           </button>
-          <figcaption><h3>{name}</h3>
-            <a href={'/svg-examples/' + item.id + '.svg'} target="_blank" rel="noopener" aria-label={(zh?'打开完整 SVG — ':'Open full SVG — ') + title}>SVG <ArrowUpRight size={13} aria-hidden="true"/></a>
+          <figcaption>
+            <h3>{name}</h3>
+            <p>{caption}</p>
+            <a href={'/svg-examples/' + item.id + '.svg'} target="_blank" rel="noopener" aria-label={(zh?'打开完整 SVG — ':'Open full SVG — ') + title}>{zh ? '打开完整 SVG' : 'Open full SVG'} <ArrowUpRight size={13} aria-hidden="true"/></a>
           </figcaption>
-          <p>{caption}</p>
         </figure>;
       })}
     </div>

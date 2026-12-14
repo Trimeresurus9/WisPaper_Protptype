@@ -75,6 +75,7 @@ test('Vercel feature rewrites serve every built feature on each brand route', as
 
 for (const { host, locale, name } of editions) {
   test(host + ' /' + locale + ' serves crawlable HTML for every feature', async () => {
+    const canonicalHost = feature => host === 'www.wispaper.ai' && feature === 'literature-review' ? 'wispaper.ai' : host;
     for (const feature of features) {
       const path = '/' + locale + '/' + feature;
       const { status, html } = await fetchPage(path, host);
@@ -85,14 +86,14 @@ for (const { host, locale, name } of editions) {
       for (const section of [casePages.includes(feature) ? 'fs-cases' : 'case-workbench', 'fs-faq']) {
         assert.ok(html.includes('id="' + section + '"'), path + '#' + section);
       }
-      assert.ok(html.includes('<link rel="canonical" href="https://' + host + path + '"'));
+      assert.ok(html.includes('<link rel="canonical" href="https://' + canonicalHost(feature) + path + '"'));
       assert.ok(html.includes('<html lang="' + (locale === 'zh' ? 'zh-CN' : 'en') + '"'));
       assert.ok(html.includes(name + '</title>'));
       assert.equal(/hrefLang="en"/i.test(html), host === 'www.wispaper.ai');
       assert.doesNotMatch(html, /content="noindex/i);
     }
     const sitemap = (await fetchPage('/sitemap-features.xml', host)).html;
-    for (const feature of features) assert.ok(sitemap.includes('https://' + host + '/' + locale + '/' + feature + '</loc>'));
+    for (const feature of features) assert.ok(sitemap.includes('https://' + canonicalHost(feature) + '/' + locale + '/' + feature + '</loc>'));
     assert.equal((sitemap.match(/<loc>/g) || []).length, host === 'www.wispaper.ai' ? 2 * (features.length + 1) : features.length);
   });
 }
@@ -103,7 +104,8 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     const path = '/' + locale + '/image-to-svg';
     const {status,html} = await fetchPage(path, 'www.wispaper.ai');
     assert.equal(status,200);
-    assert.match(html, /<title>[^<]*Nano Banana[^<]*SVG[^<]*WisPaper<\/title>/);
+    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    for (const term of ['Nano Banana 3','SVG','PNG','JPG','WisPaper']) assert.ok(title.includes(term), title);
     const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '';
     assert.match(heading, /<span class="svg-model-name">[^<]*Nano Banana 3<\/span>/);
     assert.equal(heading.replace(/<[^>]*>/g, ''), zh
@@ -112,7 +114,9 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     assert.ok(html.includes('Nano Banana 3') && html.includes('JPG') && html.includes('PNG'));
     assert.ok(html.includes('<link rel="canonical" href="https://wispaper.ai' + path + '"'));
     assert.equal((html.match(/<h1\b/g) || []).length,1);
-    for (const lang of ['en','zh']) assert.ok(html.includes('href="https://wispaper.ai/'+lang+'/image-to-svg"'));
+    for (const [tag,lang] of [['en','en'],['zh-CN','zh'],['x-default','en']]) {
+      assert.ok(html.toLowerCase().includes(('hreflang="'+tag+'" href="https://wispaper.ai/'+lang+'/image-to-svg"').toLowerCase()), tag);
+    }
     // Production tool routes, a relative Agent link, and no prototype wording or limits.
     for (const href of ['/app/tools/png-to-pptx','/app/tools/excel-to-figure','/app/tools','/app/agent?tool=image-to-svg&amp;lang='+locale]) assert.ok(html.includes('href="'+href+'"'), href);
     assert.doesNotMatch(html, /\/app\/tools\/image-to-pptx|https:\/\/www\.wispaper\.ai\/app\/agent"|12 MB|8,192|2,400 万|24 megapixels/);
@@ -124,7 +128,29 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     assert.equal(app.applicationCategory,'DesignApplication');
     assert.ok(!app.offers);
     assert.doesNotMatch(html, /10,?000|积分|\bcredits\b|本页指南|On this page|svg-guide-(?:links|index)/i);
-    assert.equal(graph.find(n=>n['@type']==='HowTo').step.length,4);
+    const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
+    assert.ok(description.includes('Nano Banana 3') && description.includes('SVG'));
+    assert.equal(app.description,description);
+    assert.equal(app.url,'https://wispaper.ai'+path);
+    const howTo = graph.find(n=>n['@type']==='HowTo');
+    assert.equal(howTo.step.length,4);
+    assert.ok(html.includes('id="steps-heading">'+howTo.name+'</h2>'));
+    assert.deepEqual(app.featureList,howTo.step.map(step=>step.name));
+    const org = graph.find(n=>n['@type']==='Organization');
+    assert.equal(app.publisher['@id'],org['@id']);
+    assert.equal(org.name,'WisPaper');
+    const crumbs = graph.find(n=>n['@type']==='BreadcrumbList').itemListElement;
+    assert.equal(crumbs[0].item,org.url);
+    assert.equal(crumbs[1].item,app.url);
+    assert.equal(app.name,org.name+' '+crumbs[1].name);
+    for (const [key, value] of [['og:title',title], ['og:description',description], ['og:url',app.url]]) {
+      assert.ok(html.includes('property="'+key+'" content="'+value+'"'), key);
+    }
+    for (const step of howTo.step) {
+      const url = new URL(step.url);
+      assert.equal(url.origin+url.pathname,app.url);
+      assert.ok(html.includes('id="'+url.hash.slice(1)+'"><h3>'+step.name+'</h3><p>'+step.text+'</p>'), step.name);
+    }
     const faq = graph.find(n=>n['@type']==='FAQPage');
     assert.equal(faq.mainEntity.length,5);
     assert.ok(faq.mainEntity[0].name.startsWith(zh ? 'Nano Banana 能直接生成 SVG' : 'Can Nano Banana generate SVG'));
@@ -136,9 +162,11 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
       assert.ok(html.includes('id="'+id+'"'), id);
     }
     assert.ok(html.includes('href="#svg-upload"'));
-    const headings = zh ? ['拖拽图片到此处','如何把图片转成 SVG','Nano Banana 能直接生成 SVG 吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
-      ['Drop your image here','How to convert an image to SVG','Can Nano Banana generate SVG files directly?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
+    const headings = zh ? ['如何把图片转成 SVG','Nano Banana 能直接生成 SVG 吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
+      ['How to convert an image to SVG','Can Nano Banana generate SVG files directly?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
     for (const heading of headings) assert.ok(html.includes('>'+heading+'</h2>'), heading);
+    const levels = [...html.matchAll(/<h([1-6])\b/g)].map(m => Number(m[1]));
+    assert.deepEqual(levels, [1, 2,3,3,3, 2,3,3,3,3, 2,2,2,2,2,2,2]);
     // The hero has a single upload area and loads no optical animation or poster.
     const hero = html.slice(html.indexOf('id="compare"'), html.indexOf('id="examples"'));
     assert.ok(hero.includes('id="fs-page-title"') && hero.includes('id="svg-upload"') && hero.includes('id="svg-compare-title"'));
@@ -203,6 +231,9 @@ test('the hero offers one input, one submit action and optional chips before the
       assert.match(hero, /class="fs-subtitle"/, slug);
       assert.doesNotMatch(hero, /<a\b|<img\b|<article\b|<fieldset\b|fs-reading-links/);
       if (slug === 'literature-review') {
+        for (const label of (locale === 'zh'
+          ? ['护理硕士论文选题', 'BERT 之后的必读论文']
+          : ['Nursing master’s thesis topics', 'Key papers building on BERT'])) assert.ok(hero.includes(label), label);
         const picker = hero.match(/<select\b[^>]*name="skill"[^>]*>[\s\S]*?<\/select>/)?.[0];
         assert.ok(picker, 'review skill picker');
         assert.match(picker, /<option value="literature-review" selected="">(?:文献综述|Literature Review)<\/option>/);

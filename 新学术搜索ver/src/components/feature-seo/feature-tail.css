@@ -1,6 +1,7 @@
 /* Closing sections in the style of the timeline and selling-point cards: left-aligned headings,
    soft rounded cards, hairlines and the shared scroll reveal (feature-reveal.css). */
-.fs-literature-review { interpolate-size: allow-keywords; }
+.fs-literature-review, .svg-guide-faq { interpolate-size: allow-keywords; }
+.fs-page .fs-guide[data-faq-only] h2,
 .fs-literature-review :is(.v2-advantages, .fs-guide[data-faq-only], .fx-closing) h2 {
   margin: 0; color: var(--ink); font-size: clamp(23px, 2.6cqi, 30px); font-weight: 650; line-height: 1.3; letter-spacing: -.015em; text-wrap: balance;
 }
@@ -26,25 +27,25 @@
 .fs-literature-review .v2-advantages .fx-compare td.fx-compare-ours svg { color: #1b87ff; }
 
 /* FAQ: heading beside a hairline list; answers open smoothly */
-.fs-literature-review .fs-guide[data-faq-only] { background: #fff; border-top: 1px solid #eef0f3; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-guide-faq { grid-template-columns: minmax(200px, .55fr) minmax(0, 1.45fr); }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions { padding: 0; border: 0; border-radius: 0; background: none; border-top: 1px solid #e5e7eb; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions details { border-bottom: 1px solid #e5e7eb; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions details + details { border-block-start: 0; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions summary { min-height: 60px; padding: 18px 0; font-size: 15.5px; font-weight: 550; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions summary svg {
+.fs-page .fs-guide[data-faq-only] { background: #fff; border-top: 1px solid #eef0f3; }
+.fs-page .fs-guide[data-faq-only] .fs-guide-faq { grid-template-columns: minmax(200px, .55fr) minmax(0, 1.45fr); }
+.fs-page .fs-guide[data-faq-only] .fs-questions { padding: 0; border: 0; border-radius: 0; background: none; border-top: 1px solid #e5e7eb; }
+.fs-page .fs-guide[data-faq-only] .fs-questions details { border-bottom: 1px solid #e5e7eb; }
+.fs-page .fs-guide[data-faq-only] .fs-questions details + details { border-block-start: 0; }
+.fs-page .fs-guide[data-faq-only] .fs-questions summary { min-height: 60px; padding: 18px 0; font-size: 15.5px; font-weight: 550; }
+.fs-page .fs-guide[data-faq-only] .fs-questions summary svg {
   flex: none; box-sizing: content-box; padding: 5px; border-radius: 50%; background: #f3f6fa; color: #6b7280;
   transition: transform .3s cubic-bezier(.16, 1, .3, 1), background-color .2s ease, color .2s ease;
 }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions details[open] summary svg { transform: rotate(45deg); background: rgb(0 121 255 / 10%); color: #0b6fe0; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions p { padding: 0 48px 20px 0; font-size: 14.5px; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions p:not(:last-child) { padding-block-end: 8px; }
+.fs-page .fs-guide[data-faq-only] .fs-questions details[open] summary svg { transform: rotate(45deg); background: rgb(0 121 255 / 10%); color: #0b6fe0; }
+.fs-page .fs-guide[data-faq-only] .fs-questions p { padding: 0 48px 20px 0; font-size: 14.5px; }
+.fs-page .fs-guide[data-faq-only] .fs-questions p:not(:last-child) { padding-block-end: 8px; }
 .fs-literature-review .fs-questions details .fs-guide-links { margin: 0 0 14px; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions details::details-content {
+.fs-page .fs-guide[data-faq-only] .fs-questions details::details-content {
   block-size: 0; overflow: hidden; transition: block-size .35s cubic-bezier(.16, 1, .3, 1), content-visibility .35s allow-discrete;
 }
-.fs-literature-review .fs-guide[data-faq-only] .fs-questions details[open]::details-content { block-size: auto; }
-.fs-literature-review .fs-guide[data-faq-only] .fs-faq-links { margin-top: 4px; }
+.fs-page .fs-guide[data-faq-only] .fs-questions details[open]::details-content { block-size: auto; }
+.fs-page .fs-guide[data-faq-only] .fs-faq-links { margin-top: 4px; }
 
 /* Closing call: no box, a soft glow behind the heading and the input */
 .fs-literature-review .fx-closing { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff, #f3f8ff 70%, #fff); }
@@ -63,7 +64,7 @@
 .fs-literature-review .fx-closing .fs-input-surface { box-shadow: 0 2px 6px rgb(17 24 39 / 4%), 0 24px 48px rgb(27 135 255 / 14%); }
 @media (prefers-reduced-motion: reduce) {
   .fs-literature-review .fx-closing-glow { animation: none !important; }
-  .fs-literature-review .fs-guide[data-faq-only] .fs-questions details::details-content, .fs-literature-review .fs-guide[data-faq-only] .fs-questions summary svg { transition: none; }
+  .fs-page .fs-guide[data-faq-only] .fs-questions details::details-content, .fs-page .fs-guide[data-faq-only] .fs-questions summary svg { transition: none; }
 }
 
 @container fx-section (max-width: 640px) {
@@ -76,8 +77,8 @@
   .fs-literature-review .v2-advantages .fx-compare td::before { content: attr(data-label); display: block; color: #8a93a0; font-size: 12px; font-weight: 600; }
 }
 @container fs-guide (max-width: 730px) {
-  .fs-literature-review .fs-guide[data-faq-only] .fs-questions { margin-top: 20px; }
-  .fs-literature-review .fs-guide[data-faq-only] .fs-questions p { padding-right: 8px; }
+  .fs-page .fs-guide[data-faq-only] .fs-questions { margin-top: 20px; }
+  .fs-page .fs-guide[data-faq-only] .fs-questions p { padding-right: 8px; }
 }
 
 /* Still pages (literature review): content is fully visible on load, nothing enters on scroll. */
