@@ -14,11 +14,11 @@ const m = modelName;
 export const svgCopy = {
   zh: {
     name: '图片转 SVG',
-    seoTitle: 'Nano Banana 转 SVG：AI 把 PNG、JPG 转成可编辑矢量图｜WisPaper',
+    seoTitle: '用 ' + m + ' 将 PNG 和 JPG 转为 SVG｜WisPaper',
     title: '用 ' + m + ' 把图片转成 SVG 矢量图',
     subtitle: '上传论文截图或其他 JPG、PNG，' + m + ' 会解析图片并按原样重绘为 SVG。预览免费，满意后再用积分下载。',
     landingSubtitle: '从期刊论文里截一张图上传，WisPaper 以 ' + m + ' 为基座模型解析图中的形状、箭头和文字，按原图的布局和配色重绘成 SVG。下载后在 Illustrator、Inkscape 或 Figma 里改配色、补细节。',
-    seoDescription: '把期刊论文截图或任意 PNG、JPG 转成 SVG 矢量图。WisPaper 以 ' + m + ' 为基座模型解析图片，按原图的布局、配色和文字重绘，下载后可在 Illustrator、Inkscape、Figma 里改配色、补细节。',
+    seoDescription: '用 ' + m + ' 将论文截图等 PNG、JPG 图片转成 SVG 矢量图。预览时核对文字和箭头，下载后可在 Illustrator、Inkscape 或 Figma 中改配色、补细节。',
     intake: {
       upload: '上传图片', agent: '在 WisPaper Agent 中使用', dropping: '松开以上传',
       dropTitle: '拖拽图片到此处', spec: ['PNG 或 JPG', '单张最多 16 MB、1,200 万像素'],
@@ -43,7 +43,7 @@ export const svgCopy = {
     },
     versus: {
       title: m + ' 重绘和传统图像描摹有什么不同？',
-      head: ['', m + ' 重绘', '传统描摹'],
+      head: ['比较项', m + ' 重绘', '传统描摹'],
       note: '传统描摹指 Illustrator 的“图像描摹”、Inkscape 的“描摹位图”、potrace 等按颜色或明暗勾边的工具。',
       rows: [
         ['处理方式', '解析形状、连线和文字，再按原图重绘', '按颜色或明暗勾出色块的边界'],
@@ -88,11 +88,11 @@ export const svgCopy = {
   },
   en: {
     name: 'Image to SVG',
-    seoTitle: 'Nano Banana to SVG: Convert PNG and JPG to Editable Vectors with AI | WisPaper',
+    seoTitle: 'Convert PNG and JPG to SVG with ' + m + ' | WisPaper',
     title: 'Turn images into SVG vectors with ' + m,
     subtitle: 'Upload a paper screenshot or any JPG or PNG, and ' + m + ' analyzes it and redraws it faithfully as an SVG. Previewing is free; spend credits only when you download.',
     landingSubtitle: 'Upload a screenshot of a figure from a journal paper. WisPaper uses ' + m + ' as its base model to analyze the shapes, arrows and text, then redraws the figure as an SVG with the original layout and colors. Recolor and refine it in Illustrator, Inkscape or Figma.',
-    seoDescription: 'Convert journal-paper screenshots or any PNG or JPG into SVG vectors. Built on ' + m + ', WisPaper analyzes the image and redraws it with the original layout, colors and text, ready to recolor and refine in Illustrator, Inkscape or Figma.',
+    seoDescription: 'Convert PNG and JPG figures to SVG with ' + m + '. Check the labels and arrows in the preview, then edit the vectors in Illustrator, Inkscape or Figma.',
     intake: {
       upload: 'Upload image', agent: 'Use in WisPaper Agent', dropping: 'Drop to upload',
       dropTitle: 'Drop your image here', spec: ['One PNG or JPG', 'Up to 16 MB and 12 megapixels'],
@@ -117,7 +117,7 @@ export const svgCopy = {
     },
     versus: {
       title: m + ' vs. traditional image tracing',
-      head: ['', m + ' redraw', 'Traditional tracing'],
+      head: ['Feature', m + ' redraw', 'Traditional tracing'],
       note: 'Traditional tracing means tools that outline areas by color or brightness, such as Illustrator Image Trace, Inkscape Trace Bitmap and potrace.',
       rows: [
         ['How it works', 'Analyzes shapes, connectors and text, then redraws the figure', 'Outlines blocks of color or brightness'],

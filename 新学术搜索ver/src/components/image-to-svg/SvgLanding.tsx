@@ -40,14 +40,17 @@ export function SvgLanding({page}: {page:SvgRoute}) {
     <SvgExamples locale={locale}/>
     <SvgGuide locale={locale}>
       <div className="fs-guide svg-guide-faq" data-faq-only>
-        <FeatureFaq locale={locale} rows={[...copy.faq]} onOpen={()=>state.track('faq_open')}/>
-        <nav className="svg-related" aria-label={copy.related.label}>
+        <FeatureFaq locale={locale} heading={locale === 'zh' ? '图片转 SVG 常见问题' : 'Image to SVG FAQ'} rows={[...copy.faq]} onOpen={()=>state.track('faq_open')}/>
+      </div>
+      <section className="svg-guide-section svg-related-section" aria-labelledby="svg-related-heading">
+        <h2 id="svg-related-heading">{copy.related.label}</h2>
+        <nav className="svg-related" aria-labelledby="svg-related-heading">
           <a href={pptxToolPath}>{copy.related.pptx}<ArrowUpRight size={14}/></a>
           <a href={figureToolPath}>{copy.related.figure}<ArrowUpRight size={14}/></a>
           <a href="/app/tools">{copy.related.all}<ArrowUpRight size={14}/></a>
         </nav>
         <p className="svg-trademark">{copy.trademark}</p>
-      </div>
+      </section>
     </SvgGuide>
   </FeaturePageFrame>;
 }

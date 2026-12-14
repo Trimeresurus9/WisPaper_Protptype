@@ -35,7 +35,7 @@ export function SvgGuide({locale, children}: {locale:Locale; children:React.Reac
   return <div className="svg-guide-body">
     <section className="svg-guide-section svg-steps" id="how-it-works" aria-labelledby="steps-heading">
       <h2 id="steps-heading">{all.steps.title}</h2>
-      <ol>{all.steps.items.map(step => <li key={step.name}><strong>{step.name}</strong><p>{step.text}</p></li>)}</ol>
+      <ol>{all.steps.items.map((step, i) => <li key={step.name} id={'svg-step-' + (i+1)}><h3>{step.name}</h3><p>{step.text}</p></li>)}</ol>
     </section>
     <section className="svg-guide-section svg-answer" id="nano-banana-svg" aria-labelledby="answer-heading">
       <h2 id="answer-heading">{all.answer.title}</h2>
@@ -44,7 +44,7 @@ export function SvgGuide({locale, children}: {locale:Locale; children:React.Reac
     <section className="svg-guide-section svg-versus" id="vs-tracing" aria-labelledby="versus-heading">
       <h2 id="versus-heading">{all.versus.title}</h2>
       <div className="svg-versus-table"><table>
-        <thead><tr>{all.versus.head.map((cell, i) => i ? <th key={i} scope="col">{cell}</th> : <td key={i}/>)}</tr></thead>
+        <thead><tr>{all.versus.head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
         <tbody>{all.versus.rows.map(([label, ours, tracing]) => <tr key={label}><th scope="row">{label}</th><td>{ours}</td><td>{tracing}</td></tr>)}</tbody>
       </table></div>
       <p className="svg-versus-note">{all.versus.note}</p>

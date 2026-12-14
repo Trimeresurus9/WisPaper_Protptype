@@ -238,8 +238,8 @@ function zh(feature: Feature, brand: Brand, variant?: FeatureRoute['variant']): 
       examplesLabel: '快速开始',
       chips: [
         { label: '大模型幻觉检测进展', topic: '梳理近五年大语言模型幻觉检测的研究现状，比较主要方法、评测数据集和结论。' },
-        { label: '代码生成选题查新', topic: '帮我看看有没有人做过用检索增强方法生成代码的研究，列出最接近的几项工作，并说明它们和我的想法有什么不同。' },
-        { label: '分子性质预测的相关工作', topic: '为一篇关于图神经网络预测分子性质的论文写相关工作，按方法路线归纳已有研究。' },
+        { label: '护理硕士论文选题', topic: '结合近五年的护理研究，推荐几个适合护理硕士论文的选题。每个选题有哪些尚未回答的问题，适合研究哪类人群，可以用什么方法？' },
+        { label: 'BERT 之后的必读论文', topic: '哪些论文直接继承或改进了 BERT？请按研究路线整理代表作，说明每篇相对 BERT 改了什么，并推荐阅读顺序。' },
         { label: '肠道菌群研究空白', topic: '梳理肠道菌群与抑郁症关系的研究，指出证据不足和尚未解决的问题。' },
       ],
       trust: ['免费试用', '几分钟出稿', '引用来自真实检索'],
@@ -563,8 +563,8 @@ function en(feature: Feature, variant?: FeatureRoute['variant']): LandingCopy {
       examplesLabel: 'Quick start',
       chips: [
         { label: 'Survey LLM hallucination detection', topic: 'Review five years of research on detecting hallucinations in large language models. Compare the main methods, benchmarks and findings.' },
-        { label: 'Check prior work on code generation', topic: 'Is there prior work on retrieval-augmented code generation? List the closest studies and how they differ from my idea.' },
-        { label: 'Compare molecular prediction methods', topic: 'Write the related-work section for a paper on graph neural networks for molecular property prediction, grouped by approach.' },
+        { label: 'Nursing master’s thesis topics', topic: 'Use the last five years of nursing research to suggest feasible topics for a master’s thesis. For each topic, identify an open question, a population to study and a suitable method.' },
+        { label: 'Key papers building on BERT', topic: 'Which papers should I read to understand how researchers built on BERT? Group the key papers by approach, explain what each changed and suggest a reading order.' },
         { label: 'Find gaps in microbiome research', topic: 'Review research on the gut microbiome and depression, and point out where the evidence is thin or the questions are still open.' },
       ],
       trust: ['Free to try', 'Ready in minutes', 'Citations from real search'],

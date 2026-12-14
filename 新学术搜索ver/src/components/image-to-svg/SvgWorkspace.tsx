@@ -137,7 +137,7 @@ export function SvgWorkbench({state,locale,surface}: {state:SvgWorkspace;locale:
       }}/>
       {idle && landing ? <>
         <span className="svg-intake-icon"><CloudUpload size={23} aria-hidden="true"/></span>
-        <h2 id="svg-compare-title">{dragging ? intake.dropping : intake.dropTitle}</h2>
+        <p id="svg-compare-title" className="svg-drop-title">{dragging ? intake.dropping : intake.dropTitle}</p>
         <p id="svg-file-spec" className="svg-file-spec">{intake.spec[0]}<br/>{intake.spec[1]}</p>
         <button className="svg-primary" type="button" onClick={pick} aria-describedby="svg-file-spec"><Upload size={16} aria-hidden="true"/>{intake.upload}</button>
       </> : idle ? <div className="svg-drop">
