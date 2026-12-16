@@ -1,11 +1,16 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { PencilLine, Redo2, Trash2, Type, Undo2 } from 'lucide-react';
+import { PencilLine, Presentation, Redo2, RefreshCw, Trash2, Type, Undo2, X } from 'lucide-react';
 import type { SlideObject } from './slideModel';
+import { strings } from '../image-share/api';
+import type { Locale } from '../image-share/types';
 import './slide-workbench.css';
 
 interface SlideWorkbenchProps {
+  locale: Locale;
   objects: SlideObject[];
   image: File;
+  filename?: string;
+  onRefresh?: () => void;
   onChange: (objects: SlideObject[]) => void;
 }
 
@@ -31,9 +36,9 @@ function replaceObject(objects: SlideObject[], changed: SlideObject) {
   return objects.map(object => object.id === changed.id ? changed : object);
 }
 
-function objectName(object: SlideObject, index: number) {
-  if (object.kind === 'text') return '文本框 ' + (object.text?.slice(0, 22) || index + 1);
-  return (object.kind === 'image' ? '图片 ' : '图形组 ') + (index + 1);
+function objectName(object: SlideObject, index: number, locale:Locale) {
+  if (object.kind === 'text') return (locale==='zh'?'文本框 ':'Text box ') + (object.text?.slice(0, 22) || index + 1);
+  return (object.kind === 'image' ? strings(locale)('图片 ','Image ') : strings(locale)('图形组 ','Group ')) + (index + 1);
 }
 
 function moved(object: SlideObject, dx: number, dy: number): SlideObject {
@@ -58,7 +63,7 @@ function resized(object: SlideObject, corner: Corner, dx: number, dy: number): S
     y: north ? object.y + object.height - height : object.y };
 }
 
-function SlideArtwork({ objects, imageUrl, editingId }: { objects: SlideObject[]; imageUrl: string; editingId?: string }) {
+export function SlideArtwork({ objects, imageUrl, editingId }: { objects: SlideObject[]; imageUrl: string; editingId?: string }) {
   const marker = useId().replace(/:/g, '');
   return (
     <>
@@ -85,7 +90,8 @@ function SlideArtwork({ objects, imageUrl, editingId }: { objects: SlideObject[]
   );
 }
 
-export function SlideWorkbench({ objects, image, onChange }: SlideWorkbenchProps) {
+export function SlideWorkbench({ objects, image, onChange, locale, filename, onRefresh }: SlideWorkbenchProps) {
+  const t=strings(locale);
   const [imageUrl, setImageUrl] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [edit, setEdit] = useState<TextEdit | null>(null);
@@ -98,6 +104,9 @@ export function SlideWorkbench({ objects, image, onChange }: SlideWorkbenchProps
   const current = useRef(objects);
   current.current = objects;
   const hint = useId();
+  const show = useRef<HTMLDialogElement>(null);
+  // The slide model is in screen pixels, the image tool displays PowerPoint points.
+  const units = filename ? 0.75 : 1;
 
   useEffect(() => {
     const url = URL.createObjectURL(image);
@@ -149,7 +158,7 @@ export function SlideWorkbench({ objects, image, onChange }: SlideWorkbenchProps
 
   function addText() {
     editText({ id: crypto.randomUUID(), kind: 'text', x: 300, y: 65,
-      width: 360, height: 64, fontSize: 32, text: '输入文字' }, true);
+      width: 360, height: filename ? 38 : 64, fontSize: filename ? 14 / units : 32, text: t('输入文字','Enter text') }, true);
   }
 
   function undo(forward = false) {
@@ -234,27 +243,29 @@ export function SlideWorkbench({ objects, image, onChange }: SlideWorkbenchProps
   }
 
   return (
-    <section className="pptx-wb" aria-label="幻灯片编辑器" onKeyDown={keyboard}>
-      <span id={hint} className="sr-only">使用方向键移动对象，按住 Shift 加快移动，按住 Alt 调整大小。在文本框上按回车编辑文字。</span>
-      <div className="pptx-wb-tools" role="group" aria-label="编辑工具">
-        <button type="button" className="pptx-wb-add" onClick={addText} aria-label="添加文本框"><Type size={16} />文本框</button>
+    <section className="pptx-wb" aria-label={t('幻灯片编辑器','Slide editor')} onKeyDown={keyboard}>
+      <span id={hint} className="sr-only">{t('使用方向键移动对象，按住 Shift 加快移动，按住 Alt 调整大小。在文本框上按回车编辑文字。','Move objects with arrow keys, hold Shift for larger steps or Alt to resize. Press Enter to edit text.')}</span>
+      <div className="pptx-wb-tools" role="group" aria-label={t('编辑工具','Editing tools')}>
+        {filename && <strong className="im-filename" title={filename}>{filename}</strong>}
+        <button type="button" className="pptx-wb-add" onClick={addText} aria-label={t('添加文本框','Add text box')}><Type size={16} />{t('文本框','Text box')}</button>
         {selection?.kind === 'text' && <>
-          <button type="button" title="编辑文字" aria-label="编辑文字" onClick={() => editText(selection)}><PencilLine size={15} /></button>
-          <select aria-label="字号" title="字号" value={selection.fontSize || 24} onChange={event =>
-            commit(replaceObject(current.current, { ...selection, fontSize: Number(event.target.value) }))}>
-            {[...new Set([16, 20, 24, 28, 32, 36, 40, 48, 64, selection.fontSize || 24])].sort((a, b) => a - b)
+          <button type="button" title={t('编辑文字','Edit text')} aria-label={t('编辑文字','Edit text')} onClick={() => editText(selection)}><PencilLine size={15} /></button>
+          <select aria-label={t('字号','Font size')} title={t('字号','Font size')} value={Math.round((selection.fontSize || 24)*units)} onChange={event =>
+            commit(replaceObject(current.current, { ...selection, fontSize: Number(event.target.value) / units }))}>
+            {[...new Set([...(filename ? [8,10,12,14,18] : []),16, 20, 24, 28, 32, 36, 40, 48, 64, Math.round((selection.fontSize || 24)*units)])].sort((a, b) => a - b)
               .map(size => <option key={size} value={size}>{size}</option>)}
           </select>
         </>}
         <span className="pptx-wb-divider" />
-        <button type="button" title="撤销" aria-label="撤销" disabled={!history.current.past.length} onClick={() => undo()}><Undo2 size={16} /></button>
-        <button type="button" title="重做" aria-label="重做" disabled={!history.current.future.length} onClick={() => undo(true)}><Redo2 size={16} /></button>
-        <button type="button" className="pptx-wb-remove" title="删除所选对象" aria-label="删除所选对象" disabled={!selection} onClick={remove}><Trash2 size={15} /></button>
+        <button type="button" title={t('撤销','Undo')} aria-label={t('撤销','Undo')} disabled={!history.current.past.length} onClick={() => undo()}><Undo2 size={16} /></button>
+        <button type="button" title={t('重做','Redo')} aria-label={t('重做','Redo')} disabled={!history.current.future.length} onClick={() => undo(true)}><Redo2 size={16} /></button>
+        {onRefresh && <button type="button" title={t('刷新','Refresh')} aria-label={t('刷新','Refresh')} onClick={()=>{finishText();setSelected(null);onRefresh();}}><RefreshCw size={15}/></button>}
+        <button type="button" className="pptx-wb-remove" title={filename && selection?.kind==='text'?t('删除文本框','Delete text box'):t('删除所选对象','Delete selection')} aria-label={filename && selection?.kind==='text'?t('删除文本框','Delete text box'):t('删除所选对象','Delete selection')} disabled={!selection} onClick={remove}><Trash2 size={15} /></button>
       </div>
 
       <div className="pptx-wb-workspace">
-        <aside className="pptx-wb-rail" aria-label="幻灯片列表">
-          <div className="pptx-wb-thumbnail" aria-label="第 1 张幻灯片预览">
+        <aside className="pptx-wb-rail" aria-label={t('幻灯片列表','Slides')}>
+          <div className="pptx-wb-thumbnail" aria-label={t('第 1 张幻灯片预览','Slide 1 preview')}>
             <div className="pptx-wb-page" aria-hidden="true"><SlideArtwork objects={visible} imageUrl={imageUrl} /></div>
           </div>
           <span>1</span>
@@ -262,13 +273,13 @@ export function SlideWorkbench({ objects, image, onChange }: SlideWorkbenchProps
         <div className="pptx-wb-stage" onPointerDown={event => {
           if (event.target === event.currentTarget) { finishText(); setSelected(null); }
         }}>
-          <div className="pptx-wb-page pptx-wb-surface" ref={surface} tabIndex={0} role="group" aria-label="第 1 张幻灯片画布" aria-describedby={hint}
+          <div className="pptx-wb-page pptx-wb-surface" ref={surface} tabIndex={0} role="group" aria-label={t('第 1 张幻灯片画布','Slide 1 canvas')} aria-describedby={hint}
             onPointerDown={event => { if (event.target === event.currentTarget) { finishText(); setSelected(null); } }}
             onPointerMove={event => changeGesture(event)} onPointerUp={event => changeGesture(event, true)}
             onPointerCancel={() => { gesture.current = null; setDragged(null); }}>
             <SlideArtwork objects={visible} imageUrl={imageUrl} editingId={edit?.object.id} />
             {visible.map((object, i) => <button key={object.id} type="button" className="pptx-wb-hit" style={positionStyle(object)}
-              aria-label={objectName(object, i)} aria-pressed={selected === object.id}
+              aria-label={objectName(object,i,locale)} aria-pressed={selected === object.id}
               onPointerDown={event => beginGesture(event, object)} onFocus={() => setSelected(object.id)}
               onClick={() => setSelected(object.id)} onDoubleClick={() => { if (object.kind === 'text') editText(object); }} />)}
             {selection && <div className="pptx-wb-selection" style={positionStyle(selection)}>
@@ -276,7 +287,7 @@ export function SlideWorkbench({ objects, image, onChange }: SlideWorkbenchProps
                 onPointerDown={event => beginGesture(event, selection, corner)} />)}
             </div>}
             {editingObject && <div className="pptx-wb-edit" style={{ ...positionStyle(editingObject), ...textStyle(editingObject) }}>
-              <textarea ref={textarea} aria-label="幻灯片文字" value={edit!.text} rows={1} spellCheck={false}
+              <textarea ref={textarea} aria-label={t('幻灯片文字','Slide text')} value={edit!.text} rows={1} spellCheck={false}
                 onChange={event => setTextEdit({ ...edit!, text: event.target.value })} onBlur={() => finishText()}
                 onKeyDown={event => {
                   if (event.nativeEvent.isComposing) return;
@@ -287,6 +298,13 @@ export function SlideWorkbench({ objects, image, onChange }: SlideWorkbenchProps
           </div>
         </div>
       </div>
+      {filename && <>
+        <button className="im-play" title={t('开始放映','Start slideshow')} aria-label={t('开始放映','Start slideshow')} onClick={()=>{finishText();show.current?.showModal();}}><Presentation size={17}/></button>
+        <dialog className="im-slideshow" ref={show} aria-label={t('幻灯片放映','Slideshow')}>
+          <div className="pptx-wb-page"><SlideArtwork objects={objects} imageUrl={imageUrl}/></div>
+          <button aria-label={t('结束放映','End slideshow')} onClick={()=>show.current?.close()}><X size={20}/></button>
+        </dialog>
+      </>}
     </section>
   );
 }

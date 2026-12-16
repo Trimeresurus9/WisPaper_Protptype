@@ -5,6 +5,7 @@ import { TableOfContents } from './TableOfContents';
 import { PageThumbnails } from './PageThumbnails';
 import { BlogView } from './BlogView';
 import { PaperView } from './PaperView';
+import type { FigureSource } from './figure-to-pptx/figureTask';
 import { TranslationView } from './TranslationView';
 import { CommentsPanel, PaperComment } from './CommentsPanel';
 import { UserPanel } from './UserPanel';
@@ -19,7 +20,7 @@ interface PaperDetailProps {
   onBack: () => void;
   backLabel?: string;
   initialLocalFile?: File | null;
-  onOpenFigureToPPTX?: () => void;
+  onOpenFigureToPPTX?: (source?: FigureSource) => void;
 }
 
 type TabType = 'blog' | 'paper' | 'translation';
@@ -93,6 +94,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
   const mainContentRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const localFileUrlRef = useRef<string | null>(null);
+  const localFileRef = useRef<File | null>(null);
   const resizeFrameRef = useRef<number | null>(null);
   const pendingRightSidebarWidthRef = useRef(rightSidebarWidth);
 
@@ -379,6 +381,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
 
     const objectUrl = URL.createObjectURL(file);
     const fileTitle = file.name.replace(/\.[^/.]+$/, '') || file.name;
+    localFileRef.current = file;
     localFileUrlRef.current = objectUrl;
     setLocalPaper({
       id: `local-reader-${file.name}-${file.size}-${file.lastModified}`,
@@ -422,6 +425,7 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
       if (localFileUrlRef.current) {
         URL.revokeObjectURL(localFileUrlRef.current);
         localFileUrlRef.current = null;
+        localFileRef.current = null;
       }
     };
   }, [initialLocalFile, paper?.id]);
@@ -1131,7 +1135,9 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
                 notes={notes}
                 onPageCount={setTotalPages}
                 onOpenNote={openSavedNote}
-                onConvertSelection={() => onOpenFigureToPPTX?.()}
+                onConvertSelection={(page, selection) =>
+                  onOpenFigureToPPTX?.(localFileRef.current ? { file: localFileRef.current, page, selection } : undefined)
+                }
               />
             )}
             {activePaper && activeTab === 'translation' && (
@@ -1194,7 +1200,9 @@ export function PaperDetail({ paper, onBack, backLabel = 'Back to Library', init
               passageQuestion={passageQuestion?.paperId === paperId ? passageQuestion : null}
               newChatRevision={newChatRevision}
               onChangeTab={setRightSidebarTab}
-              onOpenFigureToPPTX={onOpenFigureToPPTX}
+              onOpenFigureToPPTX={onOpenFigureToPPTX && (() =>
+                onOpenFigureToPPTX(localFileRef.current ? { file: localFileRef.current, page: currentPage } : undefined)
+              )}
             />
           ) : (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm leading-6 text-gray-500">

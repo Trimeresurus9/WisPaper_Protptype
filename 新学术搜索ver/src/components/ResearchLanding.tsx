@@ -5,6 +5,7 @@ import {
   Bot,
   ChevronDown,
   Library,
+  Menu,
   MessageSquareText,
   Radio,
   Search,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { marketingFeatureLinks } from './feature-seo/routes';
+import { CommunityLink } from './feature-seo/CommunityLink';
 import { marketingSourceHref } from './feature-seo/sourceRoutes';
 import appLogo from '../assets/3ce02a66a6df7d8cd1f86de17846e94de4e9df61.png';
 import workspacePreview from '../../docs/screenshots/qa/search-shortcut-final.png';
@@ -98,18 +100,20 @@ export function ResearchLanding({
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f4f9ff] font-['Geist','PingFang_SC','Microsoft_YaHei',sans-serif] text-[#202731]">
-      <header className="relative z-20 mx-auto flex h-[76px] max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-6">
+      <header className="relative z-20 mx-auto flex h-[76px] max-w-[1240px] items-center justify-between gap-1 whitespace-nowrap px-3 lg:px-6">
         <button type="button" onClick={onSearch} aria-label="WisPaper" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <img src={appLogo} alt="" className="h-8 w-8 rounded-[10px] sm:h-9 sm:w-9" />
-          <span className="hidden text-base font-semibold min-[380px]:block sm:text-[17px]">WisPaper</span>
+          <span className="hidden text-base font-semibold min-[520px]:block sm:text-[17px]">WisPaper</span>
         </button>
 
-        <nav className="flex items-center gap-2 text-sm text-[#2e3744] md:gap-9" aria-label={isZh ? '官网导航' : 'Site navigation'}>
+        <nav className="flex items-center gap-2 text-[13px] text-[#2e3744] min-[850px]:gap-4 min-[850px]:text-sm lg:gap-9" aria-label={isZh ? '官网导航' : 'Site navigation'}>
           <button className="hidden md:block" type="button" onClick={onSearch}>Search</button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="inline-flex items-center gap-1 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2">
-                {isZh ? '功能' : 'Features'}<ChevronDown className="h-3.5 w-3.5" aria-hidden="true"/>
+                <Menu className="h-5 w-5 min-[500px]:hidden" aria-hidden="true"/>
+                <span className="sr-only min-[500px]:not-sr-only">{isZh ? '功能' : 'Features'}</span>
+                <ChevronDown className="hidden h-3.5 w-3.5 min-[500px]:block" aria-hidden="true"/>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="center" sideOffset={8} className="min-w-44 rounded-xl bg-white p-1.5 shadow-lg">
@@ -122,17 +126,19 @@ export function ResearchLanding({
               <DropdownMenuItem onSelect={onOpenAgent} className="min-h-11 cursor-pointer md:min-h-0">{isZh ? '打开科研 Agent' : 'Open Research Agent'}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <CommunityLink locale={language} className="py-2 hover:text-[#1265c9]" />
           <a className="hidden md:block" href="#research-resources">Resources</a>
           <button className="hidden md:block" type="button" onClick={onOpenPricing}>Pricing</button>
         </nav>
 
-        <div className="flex items-center gap-1 text-sm sm:gap-2.5">
-          <button type="button" onClick={() => onLanguageChange(isZh ? 'en' : 'zh')} className="rounded-full px-2 py-2 text-[#687486] sm:px-3">
+        <div className="flex items-center gap-1 text-sm lg:gap-2.5">
+          <button type="button" onClick={() => onLanguageChange(isZh ? 'en' : 'zh')} className="rounded-full px-2 py-2 text-[#687486] lg:px-3">
             {isZh ? 'EN' : '中'}
           </button>
           <button type="button" className="hidden px-2 py-2 text-[#455164] sm:block">{isZh ? '登录' : 'Login'}</button>
-          <button type="button" onClick={onOpenWorkspace} className="inline-flex items-center gap-1.5 rounded-full bg-[#222a34] px-3 py-2 text-white transition hover:bg-[#111820] sm:px-4">
-            Workspace <ArrowRight className="h-3.5 w-3.5 -rotate-45" />
+          <button type="button" onClick={onOpenWorkspace} title="Workspace" className="inline-flex items-center gap-1.5 rounded-full bg-[#222a34] px-2.5 py-2 text-white transition hover:bg-[#111820] lg:px-4">
+            <span className={isZh ? undefined : 'sr-only min-[380px]:not-sr-only'}>Workspace</span>
+            <ArrowRight className="h-4 w-4 -rotate-45" aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -294,6 +300,7 @@ export function ResearchLanding({
                     return <p key={link}>{link}</p>;
                   })}
                   {title === 'Resources' && <>
+                    <CommunityLink locale={language} className="block hover:text-white" />
                     <a className="block hover:text-white" href={marketingSourceHref('guide',language)}>{isZh ? '选题教程' : 'Research topic guide'}</a>
                     <a className="block hover:text-white" href="/qiewen/zh/home">切问学术</a>
                   </>}

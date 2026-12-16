@@ -11,7 +11,7 @@ import { ScholarSearchHome, extractAcademicIdentifiers, type AcademicIdentifier 
 import { ExplorePage } from "./components/ExplorePage";
 import { WorkspaceHome } from "./components/WorkspaceHome";
 import { readHomeSession, HOME_SESSION_KEY } from "./components/home-task-config";
-import { SvgToolPanel } from "./components/image-to-svg/SvgToolPanel";
+import { ImageTool } from "./components/conversion/ImageTool";
 import { BrowserResearch } from "./components/browser-use/BrowserResearch";
 import { HomePage } from "./components/HomePage";
 import { ScholarQA } from "./components/ScholarQA";
@@ -24,7 +24,8 @@ import { ResearchProjects } from "./components/ResearchProjects";
 import { ResearchCanvas } from "./components/ResearchCanvas";
 import { InstitutionManagement } from "./components/InstitutionManagement";
 import { FigureToPPTX } from "./components/FigureToPPTX";
-import { ImageToPPTX } from "./components/ImageToPPTX";
+import { FigureTool } from "./components/figure-to-pptx/FigureTool";
+import type { FigureSource } from "./components/figure-to-pptx/figureTask";
 import { FeatureAgentLaunch } from "./components/feature-seo/FeatureAgentLaunch";
 import { observeSiteEntry } from "./components/feature-seo/featureTaskState";
 import { isQiewenHost } from "./components/feature-seo/routes";
@@ -74,14 +75,14 @@ const viewRoutes: Record<string, string> = {
   tools: '/app/tools',
   'figure-to-pptx': '/app/tools/figure-to-pptx',
   'image-to-svg': '/app/tools/png-to-svg',
-  'image-to-pptx': '/app/tools/image-to-pptx',
+  'image-to-pptx': '/app/tools/png-to-pptx',
   'figure-to-excel': '/app/tools/figure-to-excel',
   'excel-to-figure': '/app/tools/excel-to-figure',
 };
 
 const getViewFromPath = (pathname: string) => {
   if (pathname === '/') return 'explore';
-  if (pathname === '/app/tools/png-to-pptx') return 'image-to-pptx';
+  if (pathname === '/app/tools/image-to-pptx') return 'image-to-pptx';
   if (pathname === '/app/tools/image-to-svg') return 'image-to-svg';
   if (pathname === '/landing') return 'home';
   if (pathname === '/app/search' || pathname === '/app/explore' || pathname === '/app/ai-feeds') return 'explore';
@@ -186,16 +187,25 @@ export default function App() {
     try { sessionStorage.setItem(HOME_SESSION_KEY, JSON.stringify(session)); } catch {}
     setHomeSignedIn(true);
   };
-  const { credits: mockUserCredits, ready: creditsReady, setCredits: setMockUserCredits, isDownloadPaid, payForDownload } = useMockCredits();
+  const { credits: mockUserCredits, ready: creditsReady, setCredits: setMockUserCredits } = useMockCredits();
+  const isImageTool = viewMode === 'image-to-pptx' || viewMode === 'image-to-svg';
+  const isConversionTool = viewMode === 'figure-to-pptx' || isImageTool;
   const imageParams = new URLSearchParams(window.location.search);
   const svgAgent = viewMode === 'academic-agent' && window.location.pathname === '/app/agent' && imageParams.get('tool') === 'image-to-svg';
-  const svgLocale = imageParams.get('lang') === 'en' ? 'en' : 'zh';
+  const preTool = (isImageTool || viewMode === 'tools') && imageParams.get('variant') === 'pre';
+  const svgLocale = (imageParams.get('lang') ?? (preTool ? 'en' : 'zh')) === 'en' ? 'en' : 'zh';
   const featureTaskId = viewMode === 'academic-agent' && window.location.pathname === '/app/agent'
     ? new URLSearchParams(window.location.search).get('featureTask') : null;
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [showNotificationDrawer, setShowNotificationDrawer] = useState(false);
   const [readerInitialFile, setReaderInitialFile] = useState<File | null>(null);
-  const [figureToPPTXFromReader, setFigureToPPTXFromReader] = useState(false);
+  const [readerFigure, setReaderFigure] = useState<{ source?: FigureSource; origin: 'reader' | 'detail' }>();
+  const convertReaderFigure = (source?: FigureSource) => {
+    const origin = viewMode === 'reader' ? 'reader' : 'detail';
+    if (source && origin === 'reader') setReaderInitialFile(source.file);
+    setReaderFigure({ source, origin });
+    setViewMode('figure-to-pptx');
+  };
   const [shortcutResults, setShortcutResults] = useState<Paper[] | null>(null);
 
   React.useEffect(() => {
@@ -227,8 +237,7 @@ export default function App() {
     }
 
     const paperRoute = viewMode === 'quick-paper' || viewMode === 'detail';
-    const nextPath = viewMode === 'image-to-pptx' && window.location.pathname === '/app/tools/png-to-pptx'
-      ? window.location.pathname : viewRoutes[viewMode] ?? '/';
+    const nextPath = viewRoutes[viewMode] ?? '/';
     const isProjectDetail = viewMode === 'research-projects' && /^\/app\/projects\/\d+$/.test(window.location.pathname);
     const query = new URLSearchParams(window.location.search);
     if (!svgAgent && query.get('tool') === 'image-to-svg') query.delete('tool');
@@ -239,7 +248,7 @@ export default function App() {
     const unifiedHomeTask = viewMode === 'academic-agent' && homeAgentLaunch?.prompt === initialAgentPrompt ? homeAgentLaunch : undefined;
     const nextState = { view: viewMode, ...(unifiedHomeTask ? { unifiedHomeTask } : {}) };
     if (window.location.pathname + window.location.search !== nextUrl && !isProjectDetail) {
-      window.history.pushState(nextState, '', nextUrl + (viewMode === 'image-to-svg' ? window.location.hash : ''));
+      window.history.pushState(nextState, '', nextUrl + (isConversionTool ? window.location.hash : ''));
     } else if (!isProjectDetail && JSON.stringify(window.history.state?.unifiedHomeTask) !== JSON.stringify(unifiedHomeTask)) {
       window.history.replaceState({ ...window.history.state, ...nextState, unifiedHomeTask }, '', nextUrl);
     }
@@ -458,7 +467,7 @@ export default function App() {
         onResume={guide => { setViewMode(guide.page === 'home' ? 'explore' : guide.page === 'reader' ? 'quick-paper' : 'academic-agent'); onboarding.resume(guide); }}
         onSearch={handleStartSearchFromHome} onAgent={query => { setInitialAgentPrompt(query); setAgentKey(key => key + 1); setViewMode('academic-agent'); }}>
 
-      <div className={`${isHomeFlow ? "wh-shell " : ""}${isReaderView ? "h-screen overflow-hidden bg-white flex" : "min-h-screen bg-white flex"}`}>
+      <div className={`${isHomeFlow ? "wh-shell " : isConversionTool ? "ct-shell " : ""}${isReaderView ? "h-screen overflow-hidden bg-white flex" : "min-h-screen bg-white flex"}`}>
         {/* Left Sidebar - Only show in list view, library view, and scholar-qa view */}
         {(isHomeFlow || viewMode === "explore" || viewMode === "list" || viewMode === "reader" || viewMode === "library" || viewMode === "scholar-qa" || viewMode === "all-feeds" || viewMode === "paper-reproduction" || viewMode === "idea-discovery" || viewMode === "fudan-collection-search" || viewMode === "academic-agent" || viewMode === "research-projects" || viewMode === "research-canvas" || viewMode === "truecite" || viewMode === "tools" || viewMode === "figure-to-pptx" || viewMode === "image-to-pptx" || viewMode === "image-to-svg" || viewMode === "figure-to-excel" || viewMode === "excel-to-figure" || viewMode === "institution-admin") && viewMode !== "home-agent-case" && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent || svgAgent)) && (
           <LeftSidebar
@@ -609,10 +618,7 @@ export default function App() {
               paper={null}
               initialLocalFile={readerInitialFile}
               onBack={() => setViewMode("explore")}
-              onOpenFigureToPPTX={() => {
-                setFigureToPPTXFromReader(true);
-                setViewMode('figure-to-pptx');
-              }}
+              onOpenFigureToPPTX={convertReaderFigure}
             />
           ) : viewMode === "scholar-qa" ? (
             <ScholarQA
@@ -685,21 +691,27 @@ export default function App() {
           ) : viewMode === "tools" ? (
             <ToolsPage
               onOpenTrueCite={() => setViewMode('truecite')}
-              onOpenImageToPPTX={() => setViewMode('image-to-pptx')}
-              onOpenFigureToPPTX={() => { setFigureToPPTXFromReader(false); setViewMode('figure-to-pptx'); }}
-              onOpenFigureToExcel={() => { setFigureToPPTXFromReader(false); setViewMode('figure-to-excel'); }}
+              locale={svgLocale}
+              pre={preTool}
+              onOpenFigureToPPTX={() => { setReaderFigure(undefined); setViewMode('figure-to-pptx'); }}
+              onOpenFigureToExcel={() => { setReaderFigure(undefined); setViewMode('figure-to-excel'); }}
               onOpenExcelToFigure={() => setViewMode('excel-to-figure')}
             />
           ) : viewMode === "figure-to-pptx" ? (
-            <FigureToPPTX
-              fromReader={figureToPPTXFromReader}
-              onBackToTools={() => { setFigureToPPTXFromReader(false); setViewMode('tools'); }}
-              onBackToReader={() => { setFigureToPPTXFromReader(false); setViewMode('reader'); }}
+            <FigureTool
+              locale={svgLocale}
+              readerSource={readerFigure?.source}
+              onBackToTools={() => { setReaderFigure(undefined); setViewMode('tools'); }}
+              onBackToReader={readerFigure && (() => { setReaderFigure(undefined); setViewMode(readerFigure.origin); })}
             />
-          ) : viewMode === "image-to-svg" ? (
-            <SvgToolPanel locale={svgLocale}/>
-          ) : viewMode === "image-to-pptx" ? (
-            <ImageToPPTX onBackToTools={() => setViewMode('tools')} isDownloadPaid={isDownloadPaid} payForDownload={payForDownload} />
+          ) : isImageTool ? (
+            <ImageTool
+              key={viewMode}
+              pre={preTool}
+              format={viewMode === 'image-to-pptx' ? 'pptx' : 'svg'}
+              locale={svgLocale}
+              onBack={() => setViewMode('tools')}
+            />
           ) : viewMode === "figure-to-excel" ? (
             <FigureToPPTX
               output="excel"
@@ -723,7 +735,7 @@ export default function App() {
               initialLocalFile={null}
               onBack={() => setViewMode(selectedPaper ? 'quick-paper' : 'list')}
               backLabel={selectedPaper ? '返回快速结果页' : '返回搜索结果'}
-              onOpenFigureToPPTX={() => { setFigureToPPTXFromReader(true); setViewMode('figure-to-pptx'); }}
+              onOpenFigureToPPTX={convertReaderFigure}
             />
           )}
         </div>

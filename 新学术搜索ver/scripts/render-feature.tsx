@@ -1,4 +1,8 @@
 import React from 'react';
+import { InitialPosts } from '../src/components/image-share/catalog';
+import type { Card } from '../src/components/image-share/types';
+import { initialData } from './render-community';
+export { communityModel, communityPaths, renderCommunity, communitySitemap } from './render-community';
 import { renderToString } from 'react-dom/server';
 import FeatureSeoPage from '../src/components/feature-seo/FeatureSeoPage';
 import { getContent } from '../src/components/feature-seo/content';
@@ -56,7 +60,7 @@ function structuredData(route: PublicFeatureRoute, canonical: string, brandName:
   };
 }
 
-export function renderFeature(route: PublicFeatureRoute, script: string, styles: string[]) {
+export function renderFeature(route: PublicFeatureRoute, script: string, styles: string[], posts: Card[] = []) {
   const { seoTitle, seoDescription } = route.feature === 'image-to-svg' ? svgCopy[route.locale] : getContent(route.feature, route.brand, route.locale);
   const canonical = canonicalFeatureUrl(route);
   const alternate = (locale: 'zh' | 'en') => canonicalFeatureUrl({ ...route, locale });
@@ -92,7 +96,8 @@ export function renderFeature(route: PublicFeatureRoute, script: string, styles:
       {styles.map(href => <link key={href} rel="stylesheet" href={href} />)}
     </head>
     <body>
-      <div id="root" dangerouslySetInnerHTML={{ __html: renderToString(<FeatureSeoPage {...route} />) }} />
+      <div id="root" dangerouslySetInnerHTML={{ __html: renderToString(<InitialPosts.Provider value={posts}><FeatureSeoPage {...route} /></InitialPosts.Provider>) }} />
+      {posts.length > 0 && initialData(posts)}
       <script type="module" src={script}></script>
     </body>
   </html>;

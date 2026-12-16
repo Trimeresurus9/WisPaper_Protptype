@@ -53,6 +53,7 @@ test('desktop and mobile tool navigation match the brand and current page', asyn
       for (const [, menu] of menus) {
         assert.deepEqual([...menu.matchAll(/href="\.\/([^"]+)"/g)].map(match => match[1]), tools);
         assert.deepEqual([...menu.matchAll(/href="\.\/([^"]+)" aria-current="page"/g)].map(match => match[1]), [feature]);
+        assert.equal(menu.includes('href="/' + locale + '/examples"'), host === 'www.wispaper.ai');
       }
     }
   }
@@ -156,9 +157,10 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     const faq = graph.find(n=>n['@type']==='FAQPage');
     assert.equal(faq.mainEntity.length,5);
     assert.ok(faq.mainEntity[0].name.startsWith(zh ? 'Nano Banana 能直接生成 SVG' : 'Can Nano Banana generate SVG'));
-    // The paper workflow distinguishes editable layers from the original bitmap.
+    // The browser shows a read-only preview. Editing happens after download.
     assert.ok(faq.mainEntity[1].name.includes(zh ? '期刊论文里的截图' : 'screenshot from a journal paper'));
-    for (const term of zh ? ['组会汇报','同一色层','常见扩散模型生图','期刊论文','注明出处'] : ['lab meeting','same layer','confirm payment','Typical diffusion image generation','journal paper','credit the source']) assert.ok(html.includes(term), term);
+    for (const term of zh ? ['组会汇报','预览仅供查看','常见扩散模型生图','期刊论文','注明出处'] : ['lab meeting','The preview is read-only','confirm payment','Typical diffusion image generation','journal paper','credit the source']) assert.ok(html.includes(term), term);
+    assert.doesNotMatch(html, /色层|预览、改色|recolor layers|same layer|try colors in the preview/i);
     assert.doesNotMatch(JSON.stringify(graph), /演示|demo/i);
     for (const id of ['compare','examples','how-it-works','nano-banana-svg','vector-redraw-vs-diffusion','vs-tracing','image-guide','after-download','format-guide','svg-upload','fs-faq']) {
       assert.ok(html.includes('id="'+id+'"'), id);
@@ -182,15 +184,16 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     const sourceGuide = html.slice(html.indexOf('id="image-guide"'),html.indexOf('id="after-download"'));
     const start = html.indexOf('id="examples"');
     const gallery = html.slice(start, html.indexOf('class="svg-guide-body"'));
+    assert.ok(gallery.includes(zh ? '社区案例' : 'Community examples'));
+    assert.doesNotMatch(gallery, /role="tab"|aria-pressed=|精选案例|Featured/);
     const titles = zh
       ? ['LoRA 与 GraLoRA', 'DailyClue 类别分布', '机器人训练流程']
       : ['LoRA vs. GraLoRA', 'DailyClue categories', 'Robot training'];
     ['lora-gralora', 'dailyclue', 'robot-training'].forEach((id, i) => {
       const figure = gallery.split('id="figure-' + id + '"')[1].split('</figure>')[0];
       assert.ok(figure.indexOf('<h3>' + titles[i] + '</h3>') >= 0);
-      assert.ok(figure.includes('aria-haspopup="dialog"'));
-      assert.ok(figure.includes('href="/svg-examples/' + id + '.svg" download="' + id + '.svg"'));
-      assert.ok(figure.includes('href="/svg-examples/' + id + '.svg" target="_blank"'));
+      assert.ok(figure.includes('href="/' + (zh ? 'zh' : 'en') + '/image-to-svg/examples/' + id + '"'));
+      assert.doesNotMatch(figure, /<button|download=|target="_blank"|ic-try/);
       const preview = '/svg-examples/' + id + (i === 0 ? '.svg' : '-preview.webp');
       assert.ok(gallery.includes('src="' + preview + '"'));
       if (i !== 0) assert.ok(!html.includes('src="/svg-examples/' + id + '.svg"'));
@@ -397,6 +400,7 @@ test('search engines retain each brand’s crawl rules', async () => {
 test('preview home and source pages expose contextual links without JavaScript', async () => {
   for (const prefix of ['/en', '/zh', '/qiewen/zh']) {
     const home = (await fetchPage(prefix + '/home')).html;
+    assert.equal(home.includes('href="' + prefix + '/examples"'), !prefix.startsWith('/qiewen/'));
     for (const slug of features) assert.ok(home.includes('href="./' + slug + '"'));
     for (const [path, destination] of [
       ['scholar-search', './literature-review'],
@@ -748,5 +752,69 @@ test('the component gallery has its own built entry and is linked from the proto
   for (const prefix of ['/zh', '/en', '/qiewen/zh']) {
     assert.ok((await fetchPage(prefix + '/home')).html.includes('href="' + path + '"'));
     assert.ok(!(await fetchPage(prefix + '/paper-review')).html.includes('href="' + path + '"'));
+  }
+});
+
+test('community pages have complete crawl paths and only distinct results in the sitemap', async () => {
+  const origin = 'https://wispaper.ai';
+  const sitemap = (await fetchPage('/sitemap-examples.xml')).html;
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.equal(new Set(urls).size, urls.length);
+  assert.ok((await fetchPage('/sitemap.xml')).html.includes(origin + '/sitemap-examples.xml'));
+  assert.doesNotMatch(sitemap, /\/share\/|page=1\b|\/my-shares|\/mock\//);
+  for (const lang of ['zh', 'en']) {
+    const prefix = '/' + lang;
+    const all = prefix + '/examples';
+    const svg = prefix + '/image-to-svg/examples';
+    const pptx = prefix + '/image-to-pptx/examples';
+    const page = async path => {
+      const { status, html } = await fetchPage(path);
+      assert.equal(status, 200, path);
+      assert.ok(html.includes('<link rel="canonical" href="' + origin + path + '"'), path);
+      assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
+      assert.ok(urls.includes(origin + path), path);
+      const header = html.match(/<header\b[^>]*class="fs-header"[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+      const selected = [...header.matchAll(/<a href="([^"]+)" aria-current="page"/g)];
+      assert.deepEqual(selected.map(match => match[1]), [all, all], path);
+      for (const locale of ['en', 'zh']) {
+        assert.ok(html.includes('rel="alternate" hrefLang="' + (locale === 'en' ? 'en' : 'zh-CN') +
+          '" href="' + origin + path.replace(prefix + '/', '/' + locale + '/') + '"'), path);
+      }
+      return html;
+    };
+    const links = html => [...html.matchAll(/<figure class="ic-card"[^>]*><a href="([^"]+)"/g)].map(m => m[1]);
+    const pages = async (path, counts) => {
+      const ids = [];
+      for (const [i,count] of counts.entries()) {
+        const html = await page(path + (i ? '?page=' + (i+1) : ''));
+        assert.equal(links(html).length, count);
+        assert.equal(html.includes('class="ic-pager"'), counts.length > 1);
+        assert.equal((html.match(/<img src="[^"]+" alt="[^"]+" loading=/g) ?? []).length, count);
+        if (i+1 < counts.length) assert.ok(html.includes('href="' + path + '?page=' + (i+2) + '"'));
+        ids.push(...links(html));
+      }
+      assert.equal(new Set(ids).size,ids.length);
+      return ids;
+    };
+    const cards = await pages(all, [12,5]);
+    assert.deepEqual(new Set(cards),new Set([...await pages(svg,[12,1]),...await pages(pptx,[4])]));
+    for (const path of cards) {
+      const html = await page(path);
+      assert.match(html, /<figure><div class="is-ui"><div class="ic-still"><img src="[^"]+" alt="[^"]+"/);
+      assert.match(html, /<figcaption>[^<]+<\/figcaption>/);
+      const format = path.includes('image-to-svg') ? 'svg' : 'pptx';
+      assert.ok(html.includes('href="/app/tools/png-to-' + format + '?lang=' + lang + '"'));
+      assert.equal(links(html).length, 3);
+      assert.ok(links(html).every(h => h !== path && h.startsWith(prefix + '/image-to-' + format + '/examples/')));
+    }
+    for (const path of [svg, pptx]) {
+      const landing = (await fetchPage(path.slice(0,-9))).html;
+      assert.equal(links(landing).length, 3);
+      assert.ok(landing.includes('id="examples"') && landing.includes('href="' + path + '"'));
+    }
+    assert.equal((await fetchPage(all + '?page=1')).status,308);
+    for (const path of [all + '?page=3',pptx + '?page=2',svg + '/unknown']) {
+      assert.equal((await fetchPage(path)).status,404,path);
+    }
   }
 });

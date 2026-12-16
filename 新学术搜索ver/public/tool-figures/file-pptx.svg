@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 40" aria-hidden="true">
+<path d="M8 2h14l10 10v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="#fff1ea" stroke="#e97843" stroke-opacity=".35"/>
+<path d="M22 2v7a3 3 0 0 0 3 3h7" fill="#e97843" opacity=".4"/>
+<circle cx="19.5" cy="22" r="7" fill="#ffa777"/>
+<path d="M19.5 14v8h8" fill="#ffd1ae"/>
+<rect x="1" y="17" width="15" height="15" rx="3.5" fill="#e86b33"/>
+<text font-family="Arial" x="8.5" y="28" fill="white" text-anchor="middle" font-weight="bold" font-size="10">P</text>
+</svg>

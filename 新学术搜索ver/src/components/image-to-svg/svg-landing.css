@@ -1,4 +1,4 @@
-.fs-image-to-svg {
+.fs-image-to-svg, .fs-image-to-pptx {
   --svg-width:min(1232px,calc(100% - 2 * var(--gutter)));
   --svg-gaps:clamp(20px,2vw,30px);
   --svg-h2:clamp(24px,2.3vw,34px);
@@ -8,7 +8,7 @@
 .svg-hero-layout {width:var(--svg-width);margin:auto;padding:clamp(36px,4.1vw,64px) 0;display:grid;grid-template-columns:minmax(0,clamp(330px,31vw,460px)) minmax(0,1fr);gap:clamp(26px,2.6vw,40px);align-items:center}
 .svg-intro {min-width:0}
 .svg-intro h1 {margin:0;max-width:14em;color:var(--ink);font:650 clamp(35px,3vw,44px)/1.13 var(--fs-display);letter-spacing:-.047em;text-wrap:balance}
-.fs-image-to-svg:lang(zh-CN) .svg-intro h1 {max-width:none;font-size:clamp(31px,2.6vw,38px);line-height:1.18;letter-spacing:-.03em;text-wrap:wrap}
+:is(.fs-image-to-svg,.fs-image-to-pptx):lang(zh-CN) .svg-intro h1 {max-width:none;font-size:clamp(31px,2.6vw,38px);line-height:1.18;letter-spacing:-.03em;text-wrap:wrap}
 .svg-model-name {white-space:nowrap}
 .svg-title-rest {display:inline-block}
 .svg-intro p {margin:12px 0 0;max-width:34em;font-size:16px;line-height:1.65;color:#536275;text-wrap:balance}
@@ -30,10 +30,10 @@
  .svg-intro p {max-width:44em}
 }
 @media(max-width:760px) {
- .fs-image-to-svg {--svg-width:calc(100% - 36px)}
+ .fs-image-to-svg, .fs-image-to-pptx {--svg-width:calc(100% - 36px)}
  .svg-hero-layout {padding:32px 0 30px;gap:12px}
  .svg-intro h1 {max-width:15em;font-size:clamp(29px,7vw,38px);line-height:1.1}
- .fs-image-to-svg:lang(zh-CN) .svg-intro h1 {max-width:none;font-size:clamp(26px,7.1vw,33px);line-height:1.2}
+ :is(.fs-image-to-svg,.fs-image-to-pptx):lang(zh-CN) .svg-intro h1 {max-width:none;font-size:clamp(26px,7.1vw,33px);line-height:1.2}
  .svg-intro p {max-width:40em;margin-top:11px;font-size:15px;line-height:1.55}
  .svg-box.svg-intake {min-height:184px;padding:20px}
  .svg-intake .svg-drop-title {margin-top:8px}
@@ -42,8 +42,8 @@
 }
 /* Keep the wordmark clear of the longer Chinese tools menu on narrow screens. */
 @container fs-header (max-width:410px) {
- .fs-image-to-svg:lang(zh-CN) .fs-language svg {display:none}
+ :is(.fs-image-to-svg,.fs-image-to-pptx,.fs-examples):lang(zh-CN) .fs-language svg {display:none}
 }
 @container fs-header (max-width:360px) {
- .fs-image-to-svg:lang(zh-CN) .fs-brand img {display:none}
+ :is(.fs-image-to-svg,.fs-image-to-pptx,.fs-examples):lang(zh-CN) .fs-brand img {display:none}
 }

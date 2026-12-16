@@ -74,6 +74,7 @@ body:has(.fs-page) { margin: 0; }
 .fs-mobile-nav .fs-nav a[aria-current="page"] { background: var(--tint); }
 .fs-mobile-nav .fs-nav a::after { display: none; }
 .fs-header[data-brand="wispaper"] .fs-header-inner { white-space: nowrap; }
+.fs-header[data-brand="wispaper"] .fs-brand { flex-shrink: 0; }
 .fs-header-actions { margin-inline-start: auto; gap: 6px; }
 .fs-header-actions .fs-language { color: var(--fs-muted); }
 .fs-header-actions a { font-size: 14px; }
@@ -133,9 +134,22 @@ body:has(.fs-page) { margin: 0; }
 .fs-case-dialog::backdrop { background: rgb(24 35 52 / 42%); }
 
 /* The same live components appear both in a full page and in narrow gallery columns. */
-@container fs-header (1024px <= width <= 1200px) {
+@container fs-header (1024px <= width <= 1320px) {
   .fs-header[data-brand="wispaper"] .fs-header-inner { width: calc(100% - 48px); gap: 16px; }
   .fs-header[data-brand="wispaper"] .fs-desktop-nav .fs-nav { gap: 16px; }
+}
+@container fs-header (width > 1320px) {
+  .fs-header:lang(en) .fs-header-inner { gap: 32px; }
+  .fs-header:lang(en) .fs-desktop-nav .fs-nav { gap: 20px; }
+}
+@container fs-header (1024px <= width < 1200px) {
+  .fs-page:lang(en) .fs-header-inner { width: calc(100% - 32px); gap: 12px; }
+  .fs-header:lang(en) .fs-desktop-nav .fs-nav { gap: clamp(10px, 4cqi - 31px, 16px); }
+  .fs-page:lang(en) .fs-header a:not(.fs-brand) { font-size: 13px; }
+  .fs-page:lang(en) .fs-header-actions { gap: 2px; }
+  .fs-page:lang(en) .fs-header-actions a { padding-inline: 8px; }
+  .fs-page:lang(en) .fs-header-actions .fs-start { padding-inline: 10px; }
+  .fs-page:lang(en) .fs-header-actions .fs-language svg { display: none; }
 }
 @container fs-header (820px < width < 1024px) {
   .fs-header[data-brand="wispaper"] .fs-desktop-nav { display: none; }

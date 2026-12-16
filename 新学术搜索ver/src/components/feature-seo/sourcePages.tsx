@@ -2,6 +2,7 @@ import React from 'react';
 import { getContent, type Brand, type Locale } from './content';
 import { featureLabels, featureOrigins, featureSlugs } from './routes';
 import { sourceSlugs, type Source, type SourceRoute } from './sourceRoutes';
+import { CommunityLink } from './CommunityLink';
 
 const labels: Record<Source, [string, string]> = {
   search: ['学术搜索', 'Scholar Search'],
@@ -15,6 +16,7 @@ const sourceStyles = `
 .source-page a{color:#155e72;text-underline-offset:.2em}.source-page a:focus-visible{outline:2px solid #126980;outline-offset:4px}
 .source-head,.source-content{width:min(100% - 40px,760px);margin:0 auto}
 .source-head{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:70px;border-bottom:1px solid #d4dfe5}
+.source-head nav{display:flex;align-items:center;gap:22px}
 .source-page .source-brand{display:inline-flex;align-items:center;gap:9px;font-size:19px;font-weight:700;color:#162d39;text-decoration:none}
 .source-brand img{border-radius:8px;width:30px;height:30px}
 .source-content{padding:54px 0 70px}.source-content h1{font-size:clamp(32px,5vw,48px);line-height:1.18;letter-spacing:-.035em;margin:0 0 22px}
@@ -23,17 +25,22 @@ const sourceStyles = `
 .source-content aside{margin-top:34px;padding-top:20px;border-top:1px solid #d4dfe5}.source-content aside h2{margin-top:0}
 .source-content ul{padding-left:22px}.source-content li+li{margin-top:8px}
 @media(max-width:600px){.source-content{padding-top:36px}.source-page{font-size:15px}}
+@media(max-width:470px){.source-head:has(nav){flex-wrap:wrap;gap:8px;padding-block:12px}.source-head nav{width:100%;justify-content:space-between;font-size:14px}}
 `;
 
 export function sourceName(source: Source, locale: Locale) { return labels[source][locale === 'zh' ? 0 : 1]; }
 
 function Frame({ brand, locale, homeHref, children }: React.PropsWithChildren<{ brand: Brand; locale: Locale; homeHref: string }>) {
   const name = brand === 'qiewen' ? '切问学术' : 'WisPaper';
+  const official = <a href={featureOrigins[brand] + '/' + locale + '/home'}>{locale === 'zh' ? '官网首页' : 'Official site'} ↗</a>;
   return <div className="source-page">
     <style dangerouslySetInnerHTML={{ __html: sourceStyles }}/>
     <header className="source-head"><a className="source-brand" href={homeHref}><img src={'/feature-seo/' + brand + '.webp'} alt=""/>{name}</a>
-      <a href={featureOrigins[brand] + '/' + locale + '/home'}>{locale === 'zh' ? '官网首页' : 'Official site'} ↗</a></header>
-    <main className="source-content">{children}</main>
+      {brand === 'wispaper' ? <nav><CommunityLink locale={locale} />{official}</nav> : official}
+    </header>
+    <main className="source-content">{children}
+      {brand === 'wispaper' && <footer><CommunityLink locale={locale} /></footer>}
+    </main>
   </div>;
 }
 

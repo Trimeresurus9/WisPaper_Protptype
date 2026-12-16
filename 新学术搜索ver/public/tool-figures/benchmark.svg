@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" font-family="Arial,sans-serif" role="img" aria-label="多模型基准测试对比">
+<path d="M154 55L249.26 109.99L249.26 219.99L154 275L58.73 220.00L58.73 109.99Z" fill="#fff" stroke="#b8c8da" stroke-width="1.25" />
+<path d="M154 77L230.21 121L230.21 208.99L154 253L77.78 209.00L77.78 121Z" fill="#f8fafd" stroke="#b8c8da" stroke-width="1.25" />
+<path d="M154 99L211.15 132L211.15 198L154 231L96.84 198.00L96.84 132Z" fill="#fff" stroke="#b8c8da" stroke-width="1.25" />
+<path d="M154 121L192.10 143L192.10 187L154 209L115.89 187.00L115.89 143Z" fill="#f8fafd" stroke="#b8c8da" stroke-width="1.25" />
+<path d="M154 143L173.05 154L173.05 176L154 187L134.94 176L134.94 154Z" fill="#fff" stroke="#b8c8da" stroke-width="1.25" />
+<path d="M154 165l0 -110" fill="none" stroke="#a4b5c7" stroke-width="1.2" />
+<text x="154" y="39" fill="#263f55" font-size="14" font-weight="500" text-anchor="middle">Reasoning</text>
+<path d="M154 165l95.26 -55.00" fill="none" stroke="#a4b5c7" stroke-width="1.2" />
+<text x="271.77" y="103.99" fill="#263f55" font-size="14" font-weight="500" text-anchor="middle">Vision</text>
+<path d="M154 165l95.26 54.99" fill="none" stroke="#a4b5c7" stroke-width="1.2" />
+<text x="271.77" y="233.99" fill="#263f55" font-size="14" font-weight="500" text-anchor="middle">Coding</text>
+<path d="M154 165l1.34e-14 110" fill="none" stroke="#a4b5c7" stroke-width="1.2" />
+<text x="154.00" y="299" fill="#263f55" font-size="14" font-weight="500" text-anchor="middle">Math</text>
+<path d="M154 165l-95.26 55.00" fill="none" stroke="#a4b5c7" stroke-width="1.2" />
+<text x="36.22" y="234.00" fill="#263f55" font-size="14" font-weight="500" text-anchor="middle">Language</text>
+<path d="M154 165l-95.26 -55.00" fill="none" stroke="#a4b5c7" stroke-width="1.2" />
+<text x="36.22" y="103.99" fill="#263f55" font-size="14" font-weight="500" text-anchor="middle">Planning</text>
+<path d="M154 72L217.21 128.5L245.79 217.99L154 245L72.59 212.00L81.25 123Z" fill="#5086d7" stroke="#5086d7" stroke-width="3.5" fill-opacity=".16"/>
+<circle cx="154" cy="72" r="4" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<circle cx="217.21" cy="128.5" r="4" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<circle cx="245.79" cy="217.99" r="4" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<circle cx="154" cy="245" r="4" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<circle cx="72.59" cy="212.00" r="4" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<circle cx="81.25" cy="123" r="4" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<path d="M154 101L235.40 118L205.96 195L154 261L99.44 196.50L102.03 135Z" fill="#e99862" stroke="#e99862" stroke-width="3.5" fill-opacity=".16"/>
+<circle cx="154" cy="101" r="4" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<circle cx="235.40" cy="118" r="4" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<circle cx="205.96" cy="195" r="4" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<circle cx="154" cy="261" r="4" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<circle cx="99.44" cy="196.50" r="4" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<circle cx="102.03" cy="135" r="4" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<path d="M154 114L202.49 137L230.21 208.99L154 210L84.71 205.00L72.59 118Z" fill="#41afa1" stroke="#41afa1" stroke-width="3.5" fill-opacity=".16"/>
+<circle cx="154" cy="114" r="4" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<circle cx="202.49" cy="137" r="4" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<circle cx="230.21" cy="208.99" r="4" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<circle cx="154" cy="210" r="4" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<circle cx="84.71" cy="205.00" r="4" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<circle cx="72.59" cy="118" r="4" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<path d="M359 65H616" fill="none" stroke="#d7dfeb" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="342" y="70" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">100</text>
+<path d="M359 112H616" fill="none" stroke="#d7dfeb" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="342" y="117" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">80</text>
+<path d="M359 159H616" fill="none" stroke="#d7dfeb" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="342" y="164" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">60</text>
+<path d="M359 206H616" fill="none" stroke="#d7dfeb" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="342" y="211" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">40</text>
+<path d="M359 253H616" fill="none" stroke="#d7dfeb" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="342" y="258" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">20</text>
+<g transform="translate(373 253) rotate(0)">
+<rect x="0" y="-159" width="13" height="159" rx="1" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<path d="M6 -165v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="15" y="-134" width="13" height="134" rx="1" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<path d="M21 -140v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="30" y="-106" width="13" height="106" rx="1" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<path d="M36 -112v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<text x="19" y="23" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">VQA</text>
+</g>
+<g transform="translate(438 253) rotate(0)">
+<rect x="0" y="-123" width="13" height="123" rx="1" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<path d="M6 -129v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="15" y="-92" width="13" height="92" rx="1" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<path d="M21 -98v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="30" y="-68" width="13" height="68" rx="1" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<path d="M36 -74v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<text x="19" y="23" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">GQA</text>
+</g>
+<g transform="translate(503 253) rotate(0)">
+<rect x="0" y="-172" width="13" height="172" rx="1" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<path d="M6 -178v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="15" y="-126" width="13" height="126" rx="1" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<path d="M21 -132v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="30" y="-135" width="13" height="135" rx="1" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<path d="M36 -141v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<text x="19" y="23" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">MME</text>
+</g>
+<g transform="translate(568 253) rotate(0)">
+<rect x="0" y="-139" width="13" height="139" rx="1" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<path d="M6 -145v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="15" y="-105" width="13" height="105" rx="1" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<path d="M21 -111v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<rect x="30" y="-83" width="13" height="83" rx="1" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<path d="M36 -89v12m-4-12h8m-8 12h8" fill="none" stroke="#243a55" stroke-width="1.3" />
+<text x="19" y="23" fill="#263f55" font-size="13" font-weight="500" text-anchor="middle">MMB</text>
+</g>
+<path d="M359 52v201h260" fill="none" stroke="#627289" stroke-width="1.6" />
+<rect x="328" y="15" width="15" height="12" rx="2" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<text x="351" y="26" fill="#303c4b" font-size="15" font-weight="500" text-anchor="start">Ours</text>
+<rect x="428" y="15" width="15" height="12" rx="2" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<text x="451" y="26" fill="#303c4b" font-size="15" font-weight="500" text-anchor="start">Base</text>
+<rect x="528" y="15" width="15" height="12" rx="2" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<text x="551" y="26" fill="#303c4b" font-size="15" font-weight="500" text-anchor="start">Lite</text>
+<text x="490" y="306" fill="#263f55" font-size="15" font-weight="500" text-anchor="middle">Benchmark</text>
+</svg>

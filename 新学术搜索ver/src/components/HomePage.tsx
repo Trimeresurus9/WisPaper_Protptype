@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { marketingFeatureLinks } from './feature-seo/routes';
+import { CommunityLink } from './feature-seo/CommunityLink';
 import { HomeFaqSection } from './HomeFaqSection';
 import { HomeSearchLanding } from './HomeSearchLanding';
 import { LogoLoop } from './LogoLoop';
@@ -944,14 +945,15 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             : "border-white/70 bg-[#f4f7fb]/85",
         )}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 whitespace-nowrap px-3 py-4 md:px-6">
           <button
             type="button"
             onClick={() => {
               setActivePage('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-3"
+            aria-label="WisPaper"
+            className="flex items-center gap-3 max-[500px]:[&>span]:hidden"
           >
             {activePage === 'pricing' ? (
               <><img className="pricing-brand-mark" src={appLogo} alt="" /><span className="pricing-brand-name">WisPaper</span></>
@@ -959,14 +961,15 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-base font-bold text-white shadow-sm">
               W
             </div>
-            <div className="text-left">
+            <div className="hidden text-left min-[500px]:block">
               <p className="text-base font-semibold text-slate-950">WisPaper</p>
               <p className="text-xs text-slate-500">{isZh ? '首页' : 'Home'}</p>
             </div>
             </>}
           </button>
 
-          <nav className="hidden md:flex">
+          <CommunityLink locale={language} className="py-2 text-sm font-medium text-slate-600 md:hidden" />
+          <nav className="hidden justify-center md:flex md:max-[1160px]:order-last md:max-[1160px]:w-full">
             <div className="relative flex items-center gap-2 rounded-[1.6rem] border border-slate-200/80 bg-white/75 p-1.5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
               <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
 
@@ -1001,6 +1004,8 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <CommunityLink locale={language} className={cn(navItemClass, activePage === 'pricing' && 'h-[34px] border-none bg-transparent px-3.5 shadow-none')} />
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -1038,7 +1043,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
               className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
             >
               <Search className="h-4 w-4" />
-              <span>Workspace</span>
+              <span className="sr-only min-[420px]:not-sr-only">Workspace</span>
             </button>
             <div className="hidden items-center rounded-2xl border border-slate-200 bg-white p-1 md:inline-flex">
               <button

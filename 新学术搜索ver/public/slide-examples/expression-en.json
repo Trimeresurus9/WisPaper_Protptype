@@ -1,0 +1,17 @@
+{
+  "width": 960,
+  "height": 540,
+  "base": "/slide-examples/expression-en-base.webp",
+  "text": {
+    "x": 65,
+    "y": 35,
+    "width": 665,
+    "height": 67,
+    "text": "Gene expression",
+    "fontSize": 43,
+    "color": "#203650",
+    "bold": true,
+    "align": "left"
+  },
+  "poster": "/slide-examples/expression-en-poster.webp"
+}
