@@ -1,0 +1,17 @@
+{
+  "width": 960,
+  "height": 540,
+  "base": "/slide-examples/curves-en-base.webp",
+  "text": {
+    "x": 603,
+    "y": 55,
+    "width": 155,
+    "height": 36,
+    "text": "Training",
+    "fontSize": 23,
+    "color": "#ffffff",
+    "bold": false,
+    "align": "left"
+  },
+  "poster": "/slide-examples/curves-en-poster.webp"
+}

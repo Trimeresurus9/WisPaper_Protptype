@@ -1,54 +1,29 @@
+import { localTasks, type LocalTask } from '../conversion/localTasks';
 import type { SlideObject } from './slideModel';
 
-export interface ImagePptxJob {
-  id: string;
-  image: File;
-  presentation: Blob;
+export interface SlideTask extends LocalTask {
+  presentation?: Blob;
   edits?: SlideObject[];
-  startedAt: number;
-  readyAt: number;
 }
 
-async function accessHistory<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const database = await new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open('wispaper-image-to-pptx', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('jobs', { keyPath: 'id' });
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-  });
+// Preserve the existing image job store, IDs and paid-result references.
+// A draft has no presentation yet; old jobs already contain a generated file.
+type StoredSlide = Omit<SlideTask, 'file' | 'createdAt'> & { image: File; startedAt: number };
 
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const transaction = database.transaction('jobs', mode);
-      const request = action(transaction.objectStore('jobs'));
-      transaction.oncomplete = () => resolve(request.result);
-      transaction.onabort = () => reject(transaction.error ?? request.error);
-    });
-  } finally {
-    database.close();
-  }
-}
-
-export async function loadImagePptxHistory(): Promise<ImagePptxJob[]> {
-  const jobs = await accessHistory<ImagePptxJob[]>('readonly', store => store.getAll());
-  return jobs.sort((first, second) => second.startedAt - first.startedAt);
-}
-
-export function saveImagePptxJob(job: ImagePptxJob) {
-  return accessHistory('readwrite', store => store.put(job));
-}
-
-export function saveImagePptxEdits(id: string, edits: SlideObject[]) {
-  return accessHistory('readwrite', store => {
-    const read = store.get(id);
-    read.onsuccess = () => {
-      const job: ImagePptxJob | undefined = read.result;
-      if (job) store.put({ ...job, edits });
+export const slideTasks = localTasks<SlideTask, StoredSlide>('pptx', {
+  name: 'wispaper-image-to-pptx',
+  table: 'jobs',
+  fragment: 'slide',
+  read({ image, startedAt, ...saved }: StoredSlide) {
+    return {
+      ...saved,
+      file: image,
+      createdAt: startedAt,
+      submittedAt: saved.submittedAt ?? (saved.presentation ? startedAt : undefined),
+      status: saved.status ?? (saved.presentation ? 'ready' : 'draft'),
     };
-    return read;
-  });
-}
-
-export function removeImagePptxJob(id: string) {
-  return accessHistory('readwrite', store => store.delete(id));
-}
+  },
+  write({ file, createdAt, ...task }) {
+    return { ...task, image: file, startedAt: createdAt ?? task.updatedAt ?? Date.now() };
+  },
+});

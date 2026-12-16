@@ -7,7 +7,7 @@ import { figureToolPath, modelName, pptxToolPath, svgCopy } from './content';
 import { SvgWorkbench } from './SvgWorkspace';
 import { useSvgWorkspace } from './useSvgWorkspace';
 import { SvgGuide } from './SvgGuide';
-import { SvgExamples } from './SvgExamples';
+import { Gallery } from '../image-share/Gallery';
 import './svg-landing.css';
 
 // The public page explains the tool and hands an upload to /app/tools/png-to-svg.
@@ -34,7 +34,7 @@ export function SvgLanding({page}: {page:SvgRoute}) {
         </div>
       </div>
     </section>
-    <SvgExamples locale={locale}/>
+    <Gallery format="svg" locale={locale}/>
     <SvgGuide locale={locale}>
       <div className="fs-guide svg-guide-faq" data-faq-only>
         <FeatureFaq locale={locale} heading={locale === 'zh' ? '图片转 SVG 常见问题' : 'Image to SVG FAQ'} rows={[...copy.faq]} onOpen={()=>state.track('faq_open')}/>

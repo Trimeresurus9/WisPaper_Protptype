@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { publications } from './image-shares';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer, type EnvironmentModuleNode, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite';
@@ -43,6 +46,30 @@ async function cssForDev(server: ViteDevServer) {
   return styles;
 }
 
+function communityFile(url: URL) {
+  return 'feature-pages/wispaper' + url.pathname + (url.searchParams.has('page') ? '.' + url.searchParams.get('page') : '') + '.html';
+}
+
+function communityRequest(req: IncomingMessage, res: ServerResponse) {
+  if (!req.url || !['GET','HEAD'].includes(req.method || '')) return;
+  const url = new URL(req.url, 'http://localhost');
+  if (!/^\/(?:zh|en)\/(?:(?:image-to-(?:svg|pptx)\/)?examples(?:\/|$)|image-to-pptx\/?$)/.test(url.pathname)
+    && url.pathname !== '/sitemap-examples.xml') return;
+  res.setHeader('Cache-Control','no-store');
+  const page = url.searchParams.get('page');
+  if (isQiewenHost(req.headers.host || '') || !/^\/(?:sitemap-examples\.xml|(?:zh|en)\/(?:examples|image-to-pptx|image-to-(?:svg|pptx)\/examples(?:\/[\w-]+)?)\/?)$/.test(url.pathname)
+    || (page !== null && (!/^[1-9]\d{0,8}$/.test(page) || url.searchParams.getAll('page').length !== 1 || !/\/examples\/?$/.test(url.pathname)))) {
+    res.writeHead(404).end();
+    return;
+  }
+  if (url.pathname.endsWith('/') || page === '1') {
+    if (page === '1') url.searchParams.delete('page');
+    res.writeHead(308,{Location:url.pathname.replace(/\/$/,'') + url.search}).end();
+    return;
+  }
+  return url;
+}
+
 function resolveRequest(req: IncomingMessage, res: ServerResponse) {
   if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) return;
   const url = new URL(req.url, 'http://localhost');
@@ -78,6 +105,40 @@ export function featurePages(): Plugin[] {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         try {
+          const url = new URL(req.url || '/', 'http://localhost');
+          const tool = url.pathname.match(/^\/app\/tools\/png-to-(svg|pptx)$/);
+          const intake = tool && url.searchParams.get('variant') !== 'pre';
+          if (['GET','HEAD'].includes(req.method || '') && (intake || url.pathname === '/landing')) {
+            const locale = url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
+            const { renderEntry } = await server.ssrLoadModule('/scripts/render-image-entry.tsx');
+            const posts = tool ? publications(server).filter(c => c.format === tool[1]).slice(0,3) : [];
+            const body = renderEntry(locale,posts,tool?.[1]);
+            const styles = '<link rel="stylesheet" href="/src/index.css">' +
+              (tool ? '<link rel="stylesheet" href="/src/components/image-share/gallery.css">' : '');
+            const template = await readFile(path.join(config.root, 'index.html'), 'utf8');
+            const html = template.replace('<html lang="en">', '<html lang="' + locale + '">')
+              .replace('</head>', styles + '</head>')
+              .replace('<div id="root"></div>', () => '<div id="root">' + (tool ? '<noscript>' + body + '</noscript>' : body) + '</div>');
+            const rendered = await server.transformIndexHtml('/index.html',html,req.url);
+            res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+            return res.end(req.method === 'HEAD' ? undefined : rendered);
+          }
+          const community = communityRequest(req, res);
+          if (res.writableEnded) return;
+          if (community) {
+            const renderer = await server.ssrLoadModule(renderEntry);
+            const posts = publications(server);
+            if (community.pathname === '/sitemap-examples.xml') {
+              res.setHeader('Content-Type','application/xml; charset=utf-8');
+              return res.end(req.method === 'HEAD' ? undefined : renderer.communitySitemap(posts));
+            }
+            const model = renderer.communityModel(community.pathname + community.search, posts);
+            if (!model) return res.writeHead(404,{'X-Robots-Tag':'noindex'}).end();
+            const html = renderer.renderCommunity(model,posts,clientEntry,await cssForDev(server));
+            const body = await server.transformIndexHtml(req.url!,html);
+            res.setHeader('Content-Type','text/html; charset=utf-8');
+            return res.end(req.method === 'HEAD' ? undefined : body);
+          }
           const target = resolveRequest(req, res);
           if (res.writableEnded) return;
           if (!target) return next();
@@ -89,7 +150,10 @@ export function featurePages(): Plugin[] {
           let html: string;
           if (target.route) {
             const { renderFeature } = await server.ssrLoadModule(renderEntry);
-            html = renderFeature(target.route, clientEntry, await cssForDev(server));
+            const svg = target.route.feature === 'image-to-svg';
+            if (svg) res.setHeader('Cache-Control','no-store');
+            const posts = svg ? publications(server).filter(c => c.format === 'svg').slice(0,3) : [];
+            html = renderFeature(target.route, clientEntry, await cssForDev(server), posts);
           } else {
             const { renderHome, renderSource } = await server.ssrLoadModule(sourceRenderEntry);
             html = target.source ? renderSource(target.source, clientEntry) : renderHome(target.home, clientEntry);
@@ -102,6 +166,14 @@ export function featurePages(): Plugin[] {
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
+        const community = communityRequest(req, res);
+        if (res.writableEnded) return;
+        if (community) {
+          const file = community.pathname === '/sitemap-examples.xml' ? 'feature-pages/wispaper/sitemap-examples.xml' : communityFile(community);
+          if (!existsSync(path.resolve(config.root, config.build.outDir, file))) return res.writeHead(404).end();
+          req.url = '/' + file;
+          return next();
+        }
         const target = resolveRequest(req, res);
         if (res.writableEnded) return;
         if (target) req.url = '/' + target.file;
@@ -120,7 +192,13 @@ export function featurePages(): Plugin[] {
         optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null },
       });
       try {
-        const { renderFeature } = await renderer.ssrLoadModule(renderEntry);
+        const { renderFeature, renderCommunity, communityPaths, communityModel, communitySitemap } = await renderer.ssrLoadModule(renderEntry);
+        this.emitFile({type:'asset',fileName:'feature-pages/wispaper/sitemap-examples.xml',source:communitySitemap([])});
+        for (const route of communityPaths([], true)) {
+          const model = communityModel(route,[]);
+          this.emitFile({type:'asset',fileName:communityFile(new URL(route,'http://localhost')),
+            source:renderCommunity(model, [], '/' + client.fileName, styles)});
+        }
         for (const route of featureRoutes) {
           this.emitFile({ type: 'asset', fileName: staticPath(route), source: renderFeature(route, '/' + client.fileName, styles) });
           // The archived third-round literature review page, for side-by-side comparison.

@@ -39,7 +39,7 @@ export function matchMarketHome(pathname: string, hostname = '') {
 }
 
 export function marketingSourceHref(source: Source, locale: Locale) {
-  const preview = window.location.pathname.startsWith('/qiewen/');
-  const brand = preview || isQiewenHost(window.location.hostname) ? 'qiewen' : 'wispaper';
+  const preview = typeof window !== 'undefined' && window.location.pathname.startsWith('/qiewen/');
+  const brand = preview || (typeof window !== 'undefined' && isQiewenHost(window.location.hostname)) ? 'qiewen' : 'wispaper';
   return sourcePath({ source, locale: brand === 'qiewen' ? 'zh' : locale, brand }, preview);
 }

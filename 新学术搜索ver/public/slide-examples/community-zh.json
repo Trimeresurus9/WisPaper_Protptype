@@ -1,0 +1,17 @@
+{
+  "width": 960,
+  "height": 540,
+  "base": "/slide-examples/community-zh-base.webp",
+  "text": {
+    "x": 65,
+    "y": 35,
+    "width": 665,
+    "height": 67,
+    "text": "群落组成对比",
+    "fontSize": 43,
+    "color": "#203650",
+    "bold": true,
+    "align": "left"
+  },
+  "poster": "/slide-examples/community-zh-poster.webp"
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" font-family="Arial,sans-serif" role="img" aria-label="低秩适配与权重分解">
+<text x="140" y="32" fill="#20304a" font-size="18" font-weight="600" text-anchor="middle">a   Weight decomposition</text>
+<text x="472" y="32" fill="#20304a" font-size="18" font-weight="600" text-anchor="middle">b   Low-rank adaptation</text>
+<path d="M307 40V285" fill="none" stroke="#b6c1cd" stroke-width="1.3" stroke-dasharray="6 5"/>
+<g transform="translate(14 0) rotate(0)">
+<rect x="34" y="257" width="200" height="27" rx="0" fill="#e0e5eb" stroke="#7d8fa5" stroke-width="1.6"/>
+<text x="133" y="275" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Input  x</text>
+<rect x="26" y="125" width="105" height="88" rx="0" fill="#80b5e3" stroke="#2d638d" stroke-width="1.6"/>
+<text x="78" y="163" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Frozen</text>
+<text x="78" y="187" fill="#263f55" font-size="19" font-weight="500" text-anchor="middle">W₀</text>
+<rect x="34" y="57" width="200" height="26" rx="0" fill="#b1d696" stroke="#649449" stroke-width="1.6"/>
+<text x="135" y="75" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Output  h</text>
+<path d="M78 257V213M78 125V82M191 257V214M191 125V82" fill="none" stroke="#3d5263" stroke-width="2.3" />
+<g transform="translate(78 0) rotate(0)">
+<path d="M-6 92 0 82 6 92ZM-6 223 0 213 6 223Z" fill="#3d5263" stroke="none" stroke-width="0" />
+</g>
+<g transform="translate(191 0) rotate(0)">
+<path d="M-6 92 0 82 6 92ZM-6 223 0 213 6 223Z" fill="#3d5263" stroke="none" stroke-width="0" />
+</g>
+<text x="135" y="110" fill="#435566" font-size="26" font-weight="600" text-anchor="middle">+</text>
+<rect x="148" y="125" width="94" height="88" rx="0" fill="#fbc090" stroke="#b77042" stroke-width="1.6"/>
+<text x="194" y="174" fill="#263f55" font-size="19" font-weight="500" text-anchor="middle">ΔW</text>
+</g>
+<g transform="translate(331 0) rotate(0)">
+<rect x="34" y="257" width="200" height="27" rx="0" fill="#e0e5eb" stroke="#7d8fa5" stroke-width="1.6"/>
+<text x="133" y="275" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Input  x</text>
+<rect x="26" y="125" width="105" height="88" rx="0" fill="#80b5e3" stroke="#2d638d" stroke-width="1.6"/>
+<text x="78" y="163" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Frozen</text>
+<text x="78" y="187" fill="#263f55" font-size="19" font-weight="500" text-anchor="middle">W₀</text>
+<rect x="34" y="57" width="200" height="26" rx="0" fill="#b1d696" stroke="#649449" stroke-width="1.6"/>
+<text x="135" y="75" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Output  h</text>
+<path d="M78 257V213M78 125V82M191 257V214M191 125V82" fill="none" stroke="#3d5263" stroke-width="2.3" />
+<g transform="translate(78 0) rotate(0)">
+<path d="M-6 92 0 82 6 92ZM-6 223 0 213 6 223Z" fill="#3d5263" stroke="none" stroke-width="0" />
+</g>
+<g transform="translate(191 0) rotate(0)">
+<path d="M-6 92 0 82 6 92ZM-6 223 0 213 6 223Z" fill="#3d5263" stroke="none" stroke-width="0" />
+</g>
+<text x="135" y="110" fill="#435566" font-size="26" font-weight="600" text-anchor="middle">+</text>
+<path d="M145 214 164 175H222L242 214Z M145 125H242L222 163H164Z" fill="#ffbd8f" stroke="#ab6137" stroke-width="1.7" />
+<text x="193" y="148" fill="#263f55" font-size="18" font-weight="500" text-anchor="middle">B</text>
+<text x="193" y="201" fill="#263f55" font-size="18" font-weight="500" text-anchor="middle">A</text>
+</g>
+</svg>

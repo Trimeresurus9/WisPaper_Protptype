@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" font-family="Arial,sans-serif" role="img" aria-label="跨学科语料分布">
+<path d="M165.04 109.00 L165.07 65.00 A96 96 0 0 1 254.23 196.40 L213.33 180.17 A52 52 0 0 0 165.04 109.00Z" fill="#5086d7" stroke="#fff" stroke-width="1.4" />
+<path d="M165.07 65.00 L165.10 23.00 A138 138 0 0 1 217.50 33.38 L201.52 72.22 A96 96 0 0 0 165.07 65.00Z" fill="#5086d76b" stroke="#fff" stroke-width="1.4" />
+<path d="M201.52 72.22 L217.50 33.38 A138 138 0 0 1 262.04 62.88 L232.50 92.74 A96 96 0 0 0 201.52 72.22Z" fill="#5086d7a8" stroke="#fff" stroke-width="1.4" />
+<path d="M232.50 92.74 L262.04 62.88 A138 138 0 0 1 292.03 107.08 L253.37 123.49 A96 96 0 0 0 232.50 92.74Z" fill="#5086d77d" stroke="#fff" stroke-width="1.4" />
+<path d="M253.37 123.49 L292.03 107.08 A138 138 0 0 1 302.99 159.36 L260.99 159.86 A96 96 0 0 0 253.37 123.49Z" fill="#5086d7cc" stroke="#fff" stroke-width="1.4" />
+<path d="M260.99 159.86 L302.99 159.36 A138 138 0 0 1 293.27 211.89 L254.23 196.40 A96 96 0 0 0 260.99 159.86Z" fill="#5086d794" stroke="#fff" stroke-width="1.4" />
+<text x="225.40" y="125.01" fill="white" font-size="14" font-weight="600" text-anchor="middle">31%</text>
+<path d="M213.33 180.17 L254.23 196.40 A96 96 0 0 1 146.94 255.28 L155.22 212.07 A52 52 0 0 0 213.33 180.17Z" fill="#e99862" stroke="#fff" stroke-width="1.4" />
+<path d="M254.23 196.40 L293.27 211.89 A138 138 0 0 1 274.50 244.97 L241.18 219.41 A96 96 0 0 0 254.23 196.40Z" fill="#e998626b" stroke="#fff" stroke-width="1.4" />
+<path d="M241.18 219.41 L274.50 244.97 A138 138 0 0 1 247.43 271.67 L222.34 237.99 A96 96 0 0 0 241.18 219.41Z" fill="#e99862a8" stroke="#fff" stroke-width="1.4" />
+<path d="M222.34 237.99 L247.43 271.67 A138 138 0 0 1 214.09 289.97 L199.15 250.71 A96 96 0 0 0 222.34 237.99Z" fill="#e998627d" stroke="#fff" stroke-width="1.4" />
+<path d="M199.15 250.71 L214.09 289.97 A138 138 0 0 1 177.02 298.47 L173.36 256.63 A96 96 0 0 0 199.15 250.71Z" fill="#e99862cc" stroke="#fff" stroke-width="1.4" />
+<path d="M173.36 256.63 L177.02 298.47 A138 138 0 0 1 139.04 296.53 L146.94 255.28 A96 96 0 0 0 173.36 256.63Z" fill="#e9986294" stroke="#fff" stroke-width="1.4" />
+<text x="200.12" y="229.99" fill="white" font-size="14" font-weight="600" text-anchor="middle">22%</text>
+<path d="M155.22 212.07 L146.94 255.28 A96 96 0 0 1 70.68 178.92 L113.91 170.70 A52 52 0 0 0 155.22 212.07Z" fill="#41afa1" stroke="#fff" stroke-width="1.4" />
+<path d="M146.94 255.28 L139.04 296.53 A138 138 0 0 1 107.72 286.55 L125.15 248.34 A96 96 0 0 0 146.94 255.28Z" fill="#41afa16b" stroke="#fff" stroke-width="1.4" />
+<path d="M125.15 248.34 L107.72 286.55 A138 138 0 0 1 79.66 269.44 L105.63 236.44 A96 96 0 0 0 125.15 248.34Z" fill="#41afa1a8" stroke="#fff" stroke-width="1.4" />
+<path d="M105.63 236.44 L79.66 269.44 A138 138 0 0 1 56.43 246.19 L89.47 220.26 A96 96 0 0 0 105.63 236.44Z" fill="#41afa17d" stroke="#fff" stroke-width="1.4" />
+<path d="M89.47 220.26 L56.43 246.19 A138 138 0 0 1 39.36 218.09 L77.60 200.72 A96 96 0 0 0 89.47 220.26Z" fill="#41afa1cc" stroke="#fff" stroke-width="1.4" />
+<path d="M77.60 200.72 L39.36 218.09 A138 138 0 0 1 29.42 186.76 L70.68 178.92 A96 96 0 0 0 77.60 200.72Z" fill="#41afa194" stroke="#fff" stroke-width="1.4" />
+<text x="113.34" y="217.58" fill="white" font-size="14" font-weight="600" text-anchor="middle">19%</text>
+<path d="M113.91 170.70 L70.68 178.92 A96 96 0 0 1 103.85 86.99 L131.87 120.91 A52 52 0 0 0 113.91 170.70Z" fill="#8c79cf" stroke="#fff" stroke-width="1.4" />
+<path d="M70.68 178.92 L29.42 186.76 A138 138 0 0 1 27.04 157.44 L69.03 158.52 A96 96 0 0 0 70.68 178.92Z" fill="#8c79cf6b" stroke="#fff" stroke-width="1.4" />
+<path d="M69.03 158.52 L27.04 157.44 A138 138 0 0 1 30.93 128.27 L71.73 138.23 A96 96 0 0 0 69.03 158.52Z" fill="#8c79cfa8" stroke="#fff" stroke-width="1.4" />
+<path d="M71.73 138.23 L30.93 128.27 A138 138 0 0 1 40.92 100.59 L78.68 118.98 A96 96 0 0 0 71.73 138.23Z" fill="#8c79cf7d" stroke="#fff" stroke-width="1.4" />
+<path d="M78.68 118.98 L40.92 100.59 A138 138 0 0 1 56.54 75.66 L89.55 101.63 A96 96 0 0 0 78.68 118.98Z" fill="#8c79cfcc" stroke="#fff" stroke-width="1.4" />
+<path d="M89.55 101.63 L56.54 75.66 A138 138 0 0 1 77.10 54.61 L103.85 86.99 A96 96 0 0 0 89.55 101.63Z" fill="#8c79cf94" stroke="#fff" stroke-width="1.4" />
+<text x="96.33" y="141.22" fill="white" font-size="14" font-weight="600" text-anchor="middle">17%</text>
+<path d="M131.87 120.91 L103.85 86.99 A96 96 0 0 1 165.05 65.00 L165.03 109.00 A52 52 0 0 0 131.87 120.91Z" fill="#dd707a" stroke="#fff" stroke-width="1.4" />
+<path d="M103.85 86.99 L77.10 54.61 A138 138 0 0 1 92.59 43.51 L114.63 79.27 A96 96 0 0 0 103.85 86.99Z" fill="#dd707a6b" stroke="#fff" stroke-width="1.4" />
+<path d="M114.63 79.27 L92.59 43.51 A138 138 0 0 1 109.47 34.66 L126.37 73.11 A96 96 0 0 0 114.63 79.27Z" fill="#dd707aa8" stroke="#fff" stroke-width="1.4" />
+<path d="M126.37 73.11 L109.47 34.66 A138 138 0 0 1 127.41 28.21 L138.85 68.62 A96 96 0 0 0 126.37 73.11Z" fill="#dd707a7d" stroke="#fff" stroke-width="1.4" />
+<path d="M138.85 68.62 L127.41 28.21 A138 138 0 0 1 146.06 24.30 L151.83 65.90 A96 96 0 0 0 138.85 68.62Z" fill="#dd707acc" stroke="#fff" stroke-width="1.4" />
+<path d="M151.83 65.90 L146.06 24.30 A138 138 0 0 1 165.08 23.00 L165.05 65.00 A96 96 0 0 0 151.83 65.90Z" fill="#dd707a94" stroke="#fff" stroke-width="1.4" />
+<text x="140.31" y="97.30" fill="white" font-size="14" font-weight="600" text-anchor="middle">11%</text>
+<text x="165" y="159" fill="#293c4e" font-size="18" font-weight="600" text-anchor="middle">Corpus</text>
+<text x="165" y="180" fill="#263f55" font-size="14" font-weight="500" text-anchor="middle">28.4k</text>
+<text x="354" y="47" fill="#233649" font-size="17" font-weight="600" text-anchor="start">Domain</text>
+<text x="595" y="47" fill="#233649" font-size="16" font-weight="600" text-anchor="middle">Share</text>
+<g transform="translate(348 77) rotate(0)">
+<circle cx="0" cy="-4" r="6" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<text x="16" y="0" fill="#263e56" font-size="16" font-weight="500" text-anchor="start">Computer science</text>
+<rect x="16" y="10" width="220" height="5" rx="5" fill="#f0f3f8" stroke="none" stroke-width="1.6"/>
+<rect x="16" y="10" width="201.5" height="5" rx="5" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<text x="250" y="1" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">31%</text>
+</g>
+<g transform="translate(348 123) rotate(0)">
+<circle cx="0" cy="-4" r="6" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<text x="16" y="0" fill="#263e56" font-size="16" font-weight="500" text-anchor="start">Biology</text>
+<rect x="16" y="10" width="220" height="5" rx="5" fill="#f0f3f8" stroke="none" stroke-width="1.6"/>
+<rect x="16" y="10" width="143" height="5" rx="5" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<text x="250" y="1" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">22%</text>
+</g>
+<g transform="translate(348 169) rotate(0)">
+<circle cx="0" cy="-4" r="6" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<text x="16" y="0" fill="#263e56" font-size="16" font-weight="500" text-anchor="start">Physics</text>
+<rect x="16" y="10" width="220" height="5" rx="5" fill="#f0f3f8" stroke="none" stroke-width="1.6"/>
+<rect x="16" y="10" width="123.5" height="5" rx="5" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<text x="250" y="1" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">19%</text>
+</g>
+<g transform="translate(348 215) rotate(0)">
+<circle cx="0" cy="-4" r="6" fill="#8c79cf" stroke="none" stroke-width="1.6"/>
+<text x="16" y="0" fill="#263e56" font-size="16" font-weight="500" text-anchor="start">Chemistry</text>
+<rect x="16" y="10" width="220" height="5" rx="5" fill="#f0f3f8" stroke="none" stroke-width="1.6"/>
+<rect x="16" y="10" width="110.50" height="5" rx="5" fill="#8c79cf" stroke="none" stroke-width="1.6"/>
+<text x="250" y="1" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">17%</text>
+</g>
+<g transform="translate(348 261) rotate(0)">
+<circle cx="0" cy="-4" r="6" fill="#dd707a" stroke="none" stroke-width="1.6"/>
+<text x="16" y="0" fill="#263e56" font-size="16" font-weight="500" text-anchor="start">Economics</text>
+<rect x="16" y="10" width="220" height="5" rx="5" fill="#f0f3f8" stroke="none" stroke-width="1.6"/>
+<rect x="16" y="10" width="71.5" height="5" rx="5" fill="#dd707a" stroke="none" stroke-width="1.6"/>
+<text x="250" y="1" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">11%</text>
+</g>
+</svg>

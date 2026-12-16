@@ -1,0 +1,17 @@
+{
+  "width": 960,
+  "height": 540,
+  "base": "/slide-examples/pipeline-en-base.webp",
+  "text": {
+    "x": 55,
+    "y": 369,
+    "width": 250,
+    "height": 45,
+    "text": "Acquisition",
+    "fontSize": 29,
+    "color": "#356d9b",
+    "bold": true,
+    "align": "center"
+  },
+  "poster": "/slide-examples/pipeline-en-poster.webp"
+}

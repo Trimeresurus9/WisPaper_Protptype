@@ -2,9 +2,10 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Check, ChevronDown, Globe2 } from 'lucide-react';
 import { Button } from '../coss-ui/button';
 import { Separator } from '../coss-ui/separator';
-import { featureLabels, canonicalFeatureOrigin, type PublicFeatureRoute } from './routes';
+import { featureLabels, canonicalFeatureOrigin, type CommunityRoute, type PublicFeatureRoute } from './routes';
 import type { Feature } from './content';
 import { useFeatureScope } from './FeatureSpecimenScope';
+import { CommunityLink } from './CommunityLink';
 
 const navigation: Feature[] = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
 const wisPaperNavigation: PublicFeatureRoute['feature'][] = [...navigation, 'image-to-svg'];
@@ -18,16 +19,22 @@ export function resolveFeatureHref(href: string, basePath?: string) {
 }
 
 // `still` turns off every scroll-triggered entrance on the page; hover and toggles still respond.
-export function FeaturePageFrame({ page, children, still = false }: { page: PublicFeatureRoute; children: ReactNode; still?: boolean }) {
+export function FeaturePageFrame({ page, children, still = false, languageHref }: {
+  page: PublicFeatureRoute | CommunityRoute;
+  children: ReactNode;
+  still?: boolean;
+  languageHref?: string;
+}) {
   const { feature, brand, locale } = page;
   const { preview, basePath } = useFeatureScope();
   const zh = locale === 'zh';
-  const [home, setHome] = useState('./home');
+  const root = feature === 'examples' ? '/' + locale + '/' : './';
+  const [home, setHome] = useState(root + 'home');
 
   useEffect(() => {
     const publicSite = /^(www\.)?wispaper\.ai$/i.test(window.location.hostname);
-    setHome(brand === 'wispaper' && !publicSite ? '/landing?lang=' + locale : './home');
-  }, [brand, locale]);
+    setHome(brand === 'wispaper' && !publicSite ? '/landing?lang=' + locale : root + 'home');
+  }, [brand, locale, root]);
 
   const link = (href: string) => resolveFeatureHref(href, preview ? basePath : undefined);
   const homeHref = preview ? link('./home') : home;
@@ -35,11 +42,13 @@ export function FeaturePageFrame({ page, children, still = false }: { page: Publ
     <img src={'/feature-seo/' + brand + '.webp'} alt=""/>
     <span>{brand === 'wispaper' ? 'WisPaper' : '切问学术'}</span>
   </a>;
-  const headerTools = brand === 'wispaper' ? wisPaperNavigation : navigation;
+  const headerTools = feature === 'image-to-pptx' ? [...navigation,feature] as const
+    : brand === 'wispaper' ? wisPaperNavigation : navigation;
   const toolsNav = <nav className="fs-nav" aria-label={zh ? '科研功能' : 'Research tools'}>
-    {headerTools.map(item => <a key={item} href={link('./' + item)} aria-current={item === feature ? 'page' : undefined}>
-      {featureLabels[item][locale]}
+    {headerTools.map(item => <a key={item} href={link(root + item)} aria-current={item === feature ? 'page' : undefined}>
+      {item === 'image-to-pptx' ? (zh ? '图片转 PPTX' : 'Image to PPTX') : featureLabels[item][locale]}
     </a>)}
+    {brand === 'wispaper' && <CommunityLink locale={locale} active={feature === 'examples'} />}
   </nav>;
 
   return <div className={'fs-page fs-' + feature} lang={zh ? 'zh-CN' : 'en'} data-still={still || undefined}>
@@ -54,12 +63,12 @@ export function FeaturePageFrame({ page, children, still = false }: { page: Publ
       }} onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
       }}>
-        <summary>{zh ? '科研工具' : 'Tools'}<ChevronDown size={13} aria-hidden="true"/></summary>
+        <summary>{brand === 'qiewen' ? '科研工具' : zh ? '菜单' : 'Menu'}<ChevronDown size={13} aria-hidden="true"/></summary>
         {toolsNav}
       </details>
       <div className="fs-header-actions">
         {brand === 'wispaper' && <Button variant="ghost" size="sm" className="fs-language"
-          render={<a href={link('../' + (zh ? 'en' : 'zh') + '/' + feature)} hrefLang={zh ? 'en' : 'zh-CN'}/>}>
+          render={<a href={languageHref || link('../' + (zh ? 'en' : 'zh') + '/' + feature)} hrefLang={zh ? 'en' : 'zh-CN'}/>}>
           <Globe2 size={15} aria-hidden="true"/>{zh ? 'English' : '中文'}
         </Button>}
         <a className="fs-signin" href="/app/home">{zh ? '登录' : 'Sign in'}</a>
@@ -71,10 +80,11 @@ export function FeaturePageFrame({ page, children, still = false }: { page: Publ
       {brandLink}
       <Separator orientation="vertical" className="fs-footer-divider" aria-hidden="true"/>
       <nav className="fs-footer-features" aria-label={zh ? '全部科研功能' : 'All research tools'}>
-        {navigation.map(item => <a key={item} href={link('./' + item)}>{featureLabels[item][locale]}</a>)}
+        {navigation.map(item => <a key={item} href={link(root + item)}>{featureLabels[item][locale]}</a>)}
         {brand === 'wispaper' && <>
-          <a href={link('./image-to-svg')} aria-current={feature === 'image-to-svg' ? 'page' : undefined}>{featureLabels['image-to-svg'][locale]}</a>
+          <a href={link(root + 'image-to-svg')} aria-current={feature === 'image-to-svg' ? 'page' : undefined}>{featureLabels['image-to-svg'][locale]}</a>
           <a href="/app/tools/png-to-pptx">{zh ? '图片转 PPTX' : 'Image to PPTX'}</a>
+          <CommunityLink locale={locale} />
         </>}
       </nav>
       <span className="fs-footer-end">

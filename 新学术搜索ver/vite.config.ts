@@ -3,10 +3,11 @@
   import react from '@vitejs/plugin-react';
   import tailwindcss from '@tailwindcss/vite';
   import path from 'path';
+  import { localImageShares } from './scripts/image-shares';
   import { featurePages } from './scripts/feature-pages';
 
   export default defineConfig({
-    plugins: [react(), tailwindcss(), featurePages()],
+    plugins: [react(), tailwindcss(), localImageShares(), featurePages()],
     resolve: {
       dedupe: ['react', 'react-dom'],
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],

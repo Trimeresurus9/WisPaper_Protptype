@@ -1,8 +1,7 @@
+import { localTasks, type LocalTask } from '../conversion/localTasks';
 import type { VectorDrawing } from './vectorize';
 
-export interface SvgTask {
-  id: string;
-  file: File;
+export interface SvgTask extends LocalTask {
   drawing?: VectorDrawing;
 }
 export type SvgSurface = 'landing' | 'tools' | 'agent';
@@ -15,23 +14,8 @@ export function taskIdFromHash() {
 export function taskLink(href: string, id?: string) {
   return href + (id ? '#image=' + encodeURIComponent(id) : '');
 }
-async function taskStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await new Promise<IDBDatabase>((resolve,reject) => {
-    const open = indexedDB.open('wispaper-local-svg',1);
-    open.onupgradeneeded = () => open.result.createObjectStore('tasks',{keyPath:'id'});
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-  });
-  try {
-    return await new Promise<T>((resolve,reject) => {
-      const tx = db.transaction('tasks',mode);
-      const req = action(tx.objectStore('tasks'));
-      tx.oncomplete = () => resolve(req.result);
-      tx.onabort = () => reject(tx.error);
-    });
-  } finally { db.close(); }
-}
-export const saveSvgTask = (task: SvgTask) => taskStore('readwrite', s => s.put(task));
-export const loadSvgTask = (id: string): Promise<SvgTask | undefined> => taskStore('readonly', s => s.get(id));
+export const svgTasks = localTasks<SvgTask>('svg');
+export const saveSvgTask = svgTasks.save;
+export const loadSvgTask = svgTasks.get;
 export const svgAgentPath = (locale: string) => '/app/agent?tool=image-to-svg&lang=' + locale;
 export { pptxToolPath as pptxPath, svgToolPath } from './content';

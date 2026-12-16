@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" font-family="Arial,sans-serif" role="img" aria-label="双光路干涉实验装置">
+<text x="94" y="35" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Laser source</text>
+<text x="301" y="35" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Mirror M₁</text>
+<text x="526" y="35" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Beam splitter</text>
+<g transform="translate(45 204) rotate(0)">
+<path d="M-20-19h89v38H-20z" fill="#566f87" stroke="#344b5e" stroke-width="1.5" />
+<ellipse cx="-20" rx="7" ry="19" fill="#7394ad"/>
+<ellipse cx="69" rx="7" ry="19" fill="#354859"/>
+<rect x="69" y="-10" width="22" height="20" rx="3" fill="#7392a7" stroke="#314659" stroke-width="1.6"/>
+<path d="M6 -19v37" fill="none" stroke="#aec1d2" stroke-width="2" />
+<path d="M13 -19v37" fill="none" stroke="#aec1d2" stroke-width="2" />
+<path d="M20 -19v37" fill="none" stroke="#aec1d2" stroke-width="2" />
+<path d="M27 -19v37" fill="none" stroke="#aec1d2" stroke-width="2" />
+<path d="M34 -19v37" fill="none" stroke="#aec1d2" stroke-width="2" />
+</g>
+<g transform="translate(455 159) rotate(0)">
+<path d="M-20-15H90V15H-20Z" fill="#f2f7fa" stroke="#9bb4cc" stroke-width="1.4" />
+<circle cx="0" cy="3" r="5" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<circle cx="21" cy="0.70" r="5" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<circle cx="42" cy="-4.08" r="5" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<circle cx="63" cy="-6.94" r="5" fill="#8c79cf" stroke="none" stroke-width="1.6"/>
+</g>
+<path d="M135 204H516V87H249V204M249 204V87M516 87H594M516 87V248" fill="none" stroke="#f29a89" stroke-width="10" opacity=".37"/>
+<path d="M135 204H516V87H249V204M516 87H594M516 87V248" fill="none" stroke="#da4345" stroke-width="2.6" />
+<path d="M170 197l14 7 -14 7Z M242 150l7 -14 7 14Z M424 80l14 7 -14 7Z M421 197l14 7 -14 7Z M509 138l7 -14 7 14Z" fill="#ed9265" stroke="none" stroke-width="0" />
+<text x="154" y="180" fill="#263f55" font-size="17" font-weight="500" text-anchor="middle">I₀</text>
+<text x="430" y="66" fill="#263f55" font-size="17" font-weight="500" text-anchor="middle">I₁</text>
+<text x="412" y="182" fill="#263f55" font-size="17" font-weight="500" text-anchor="middle">I₂</text>
+<g transform="translate(249 87) rotate(-45)">
+<ellipse rx="13" ry="36" fill="#b1c7d8" stroke="#4d6a82" stroke-width="2"/>
+<ellipse cx="-6" rx="13" ry="36" fill="#e6f7ff" stroke="#52748e" stroke-width="2"/>
+</g>
+<g transform="translate(516 204) rotate(135)">
+<ellipse rx="13" ry="36" fill="#b1c7d8" stroke="#4d6a82" stroke-width="2"/>
+<ellipse cx="-6" rx="13" ry="36" fill="#e6f7ff" stroke="#52748e" stroke-width="2"/>
+</g>
+<g transform="translate(249 204) rotate(0)">
+<path d="M-23-12 0-24 26-13 2 0Z" fill="#c8ebfc" stroke="#638aa5" stroke-width="1.4" />
+<path d="M-23-12 2 0 2 30-23 17Z" fill="#98cde5" stroke="#638aa5" stroke-width="1.4" />
+<path d="M2 0 26-13 26 17 2 30Z" fill="#e1f3fb" stroke="#638aa5" stroke-width="1.4" />
+<path d="M-22-12 25 17V-13L-22 17Z" fill="#619ec555" stroke="#537895" stroke-width="1.2" />
+</g>
+<g transform="translate(516 87) rotate(0)">
+<path d="M-23-12 0-24 26-13 2 0Z" fill="#c8ebfc" stroke="#638aa5" stroke-width="1.4" />
+<path d="M-23-12 2 0 2 30-23 17Z" fill="#98cde5" stroke="#638aa5" stroke-width="1.4" />
+<path d="M2 0 26-13 26 17 2 30Z" fill="#e1f3fb" stroke="#638aa5" stroke-width="1.4" />
+<path d="M-22-12 25 17V-13L-22 17Z" fill="#619ec555" stroke="#537895" stroke-width="1.2" />
+</g>
+<rect x="323" y="68" width="85" height="38" rx="5" fill="#eef8feab" stroke="#8ab1d3" stroke-width="1.6"/>
+<circle cx="335" cy="93" r="4" fill="#5086d7" stroke="none" stroke-width="1.6"/>
+<circle cx="347" cy="90.24" r="4" fill="#e99862" stroke="none" stroke-width="1.6"/>
+<circle cx="359" cy="84.50" r="4" fill="#41afa1" stroke="none" stroke-width="1.6"/>
+<circle cx="371" cy="81.06" r="4" fill="#8c79cf" stroke="none" stroke-width="1.6"/>
+<circle cx="383" cy="83.07" r="4" fill="#dd707a" stroke="none" stroke-width="1.6"/>
+<circle cx="395" cy="88.70" r="4" fill="#e1b63f" stroke="none" stroke-width="1.6"/>
+<text x="365" y="132" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Sample</text>
+<g transform="translate(514 265) rotate(0)">
+<rect x="-37" y="-10" width="74" height="25" rx="5" fill="#56677a" stroke="#304b65" stroke-width="1.6"/>
+<rect x="-25" y="-17" width="50" height="11" rx="2" fill="#a8bccc" stroke="#63859d" stroke-width="1.6"/>
+</g>
+<g transform="translate(601 87) rotate(0)">
+<rect x="-12" y="-34" width="27" height="68" rx="5" fill="#748c9f" stroke="#364c60" stroke-width="1.6"/>
+<rect x="-17" y="-24" width="10" height="48" rx="2" fill="#b5cde1" stroke="#456684" stroke-width="1.6"/>
+</g>
+<text x="516" y="304" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Detector D₁</text>
+<text x="595" y="142" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">D₂</text>
+<text x="246" y="269" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Beam splitter</text>
+<text x="388" y="235" fill="#263f55" font-size="16" font-weight="500" text-anchor="middle">Mirror M₂</text>
+<path d="M434 227 481 210M296 42 258 64M246 251V238M526 42 517 56" fill="none" stroke="#46617c" stroke-width="1.3" />
+</svg>

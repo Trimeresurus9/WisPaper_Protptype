@@ -27,9 +27,9 @@ export async function checkInput(file: File) {
 type Bin = { key: number; rgb: number[]; n: number };
 // Split a weighted color histogram on its widest channel; unlike a fixed palette,
 // this keeps the actual fills of flat-color illustrations.
-function splitPalette(bins: Bin[]) {
+function splitPalette(bins: Bin[], limit: number) {
   const groups = [bins];
-  while (groups.length < 8) {
+  while (groups.length < limit) {
     let score = 0, best = -1, channel = 0;
     groups.forEach((group, index) => {
       const weight = group.reduce((s, b) => s + b.n, 0);
@@ -50,7 +50,7 @@ function splitPalette(bins: Bin[]) {
   return groups;
 }
 
-export function tracePixels(data: Uint8ClampedArray, w: number, h: number): ColorLayer[] {
+export function tracePixels(data: Uint8ClampedArray, w: number, h: number, paletteSize = 8): ColorLayer[] {
   const keys = new Int32Array(w*h).fill(-1);
   const bins = new Map<number, Bin>();
   for (let i = 0; i < keys.length; i++) {
@@ -63,7 +63,7 @@ export function tracePixels(data: Uint8ClampedArray, w: number, h: number): Colo
   }
   if (!bins.size) throw new ImageError('empty');
   for (const bin of bins.values()) bin.rgb = bin.rgb.map(v => v / bin.n);
-  const groups = splitPalette([...bins.values()]).sort((a,b) =>
+  const groups = splitPalette([...bins.values()], paletteSize).sort((a,b) =>
     b.reduce((s,v) => s + v.n,0) - a.reduce((s,v) => s + v.n,0));
   const ids = new Map<number,number>();
   const layers = groups.map((group, index) => {
@@ -101,13 +101,27 @@ export async function traceImage(file: File): Promise<VectorDrawing> {
     try { await image.decode(); } catch { throw new ImageError('decode'); }
     const width = image.naturalWidth, height = image.naturalHeight;
     if (width * height > maxPixels) throw new ImageError('dimensions');
-    const scale = Math.min(1, 384 / Math.max(width, height));
+    const longest = Math.max(width,height);
+    const scale = Math.min(1, 384 / longest);
     const canvas = document.createElement('canvas');
     const w = canvas.width = Math.max(1, Math.round(width * scale));
     const h = canvas.height = Math.max(1, Math.round(height * scale));
     const ctx = canvas.getContext('2d')!;
     ctx.drawImage(image,0,0,w,h);
-    return { width, height, gridWidth:w, gridHeight:h, layers:tracePixels(ctx.getImageData(0,0,w,h).data,w,h) };
+    const pixels = ctx.getImageData(0,0,w,h).data;
+    const layers = tracePixels(pixels,w,h);
+    // Diagrams compress into relatively few runs. Trace those again at the
+    // higher resolution to retain small labels and accent colors;
+    // keep the compact grid for photographs with dense paths.
+    if (longest>384 && layers.reduce((sum,l)=>sum+l.d.length,0)<w*h) {
+      const detail=Math.min(1,960/longest);
+      const gridWidth=canvas.width=Math.max(1,Math.round(width*detail));
+      const gridHeight=canvas.height=Math.max(1,Math.round(height*detail));
+      ctx.drawImage(image,0,0,gridWidth,gridHeight);
+      const data=ctx.getImageData(0,0,gridWidth,gridHeight).data;
+      return { width,height,gridWidth,gridHeight,layers:tracePixels(data,gridWidth,gridHeight,12) };
+    }
+    return { width, height, gridWidth:w, gridHeight:h, layers };
   } finally { URL.revokeObjectURL(url); }
 }
 

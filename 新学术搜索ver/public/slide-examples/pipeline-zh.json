@@ -1,0 +1,17 @@
+{
+  "width": 960,
+  "height": 540,
+  "base": "/slide-examples/pipeline-zh-base.webp",
+  "text": {
+    "x": 55,
+    "y": 369,
+    "width": 250,
+    "height": 45,
+    "text": "数据采集",
+    "fontSize": 29,
+    "color": "#356d9b",
+    "bold": true,
+    "align": "center"
+  },
+  "poster": "/slide-examples/pipeline-zh-poster.webp"
+}

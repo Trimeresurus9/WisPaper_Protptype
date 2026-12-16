@@ -1,6 +1,7 @@
 import React from 'react';
 import { Presentation, X } from 'lucide-react';
 import { Paper } from '../types';
+import type { Region } from './figure-to-pptx/figureTask';
 import { UploadedPdfPages } from './reader/UploadedPdfPages';
 import { PassageHighlights } from './reader/PassageHighlights';
 import { getPassageRanges, readPassage, visiblePassageRect } from './reader/passageRanges';
@@ -29,7 +30,7 @@ interface PaperViewProps {
   notes?: ReaderNote[];
   onPageCount?: (count: number) => void;
   selectionMode?: boolean;
-  onConvertSelection?: () => void;
+  onConvertSelection?: (page: number, selection?: Region) => void;
 }
 
 type SelectionRect = { left: number; top: number; width: number; height: number };
@@ -56,6 +57,7 @@ export function PaperView({
 }: PaperViewProps) {
   const samplePages = React.useMemo(() => samplePaperPages(paper), [paper]);
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const selectionBoxRef = React.useRef<HTMLDivElement>(null);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const dragStartRef = React.useRef<{ x: number; y: number } | null>(null);
   const [selectionRect, setSelectionRect] = React.useState<SelectionRect | null>(null);
@@ -204,6 +206,23 @@ export function PaperView({
     setSelectionRect((current) => current && current.width >= 36 && current.height >= 36 ? current : null);
   };
 
+  // Translate the reader marquee into page coordinates, independent of zoom,
+  // scroll position and the size of the conversion workspace.
+  function convertSelection(box: DOMRect) {
+    const pages = contentRef.current?.querySelectorAll<HTMLElement>('.wp-uploaded-sheet[data-page]') ?? [];
+    for (const page of pages) {
+      const bounds = page.getBoundingClientRect();
+      if (box.top >= bounds.top && box.bottom <= bounds.bottom && box.left >= bounds.left && box.right <= bounds.right) {
+        onConvertSelection?.(Number(page.dataset.page), {
+          x: (box.left - bounds.left) / bounds.width, y: (box.top - bounds.top) / bounds.height,
+          width: box.width / bounds.width, height: box.height / bounds.height,
+        });
+        return;
+      }
+    }
+    onConvertSelection?.(currentPage);
+  }
+
   const selectionLayer = selectionMode ? (
     <div
       className="absolute inset-0 z-30 cursor-crosshair"
@@ -215,6 +234,7 @@ export function PaperView({
       {selectionRect ? (
         <div
           className="absolute rounded-md border-2 border-blue-600 bg-blue-500/10 shadow-[0_0_0_9999px_rgba(15,23,42,0.12)]"
+          ref={selectionBoxRef}
           style={selectionRect}
         >
           {!isSelecting ? (
@@ -226,7 +246,7 @@ export function PaperView({
                 type="button"
                 onClick={(event) => {
                   event.stopPropagation();
-                  onConvertSelection?.();
+                  if (selectionBoxRef.current) convertSelection(selectionBoxRef.current.getBoundingClientRect());
                 }}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition hover:bg-blue-700"
               >
