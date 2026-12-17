@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Flag, RotateCcw, Scan, TextCursorInput, ZoomIn } from 'lucide-react';
-import { examples, SvgOriginal } from '../image-to-svg/SvgExamples';
+import { ArrowLeft, RotateCcw, Scan, TextCursorInput, ZoomIn } from 'lucide-react';
+import { examples } from '../image-to-svg/SvgExamples';
 import { api, defaultTitle, home, nameOf, strings, useRefresh } from './api';
-import { Dialog } from './Common';
 import { catalog, illustrations, type Case } from './catalog';
 import { Convert, Header } from './PublicHeader';
 import { fits } from './preview';
@@ -62,56 +61,15 @@ export async function official(format: Format, locale: Locale, id: string): Prom
   };
 }
 
-export function Report({ item, locale }: { item: Pick<View, 'format' | 'id'>; locale: Locale }) {
-  const t = strings(locale);
-  const [show, setShow] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [reason, setReason] = useState('');
-  const [failed, setFailed] = useState(false);
-  const label = t('举报', 'Report');
-  async function submit() {
-    try {
-      if (!(await api('report', { id: item.id, format: item.format, reason }))) throw Error();
-      setShow(false);
-      setSent(true);
-    } catch {
-      setFailed(true);
-    }
-  }
-  return (
-    <>
-      <button className="is-report" disabled={sent} onClick={() => setShow(true)}>
-        <Flag size={14} />
-        {sent ? t('已举报', 'Reported') : label}
-      </button>
-      {show && (
-        <Dialog title={label} close={() => setShow(false)}>
-          <label className="is-field">
-            {t('举报原因', 'Reason for reporting')}
-            <textarea maxLength={160} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          {failed && <p role="alert">{t('未能提交，请重试。', 'Could not send. Please retry.')}</p>}
-          <div className="is-foot">
-            <button className="is-primary" disabled={!reason.trim()} onClick={submit}>
-              {t('提交举报', 'Send report')}
-            </button>
-          </div>
-        </Dialog>
-      )}
-    </>
-  );
-}
-
 export function Trial({ item, locale }: { item: View; locale: Locale }) {
   const t = strings(locale);
-  const { preview, format, id } = item;
+  const { preview, format } = item;
   const { text: box, base, width, height } = preview;
   const [text, setText] = useState(box?.text || '');
   const [error, setError] = useState(false);
   const [zoom, setZoom] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const tried = useRef(false);
   useEffect(() => {
     const el = scroll.current!;
     const x = box ? (box.x + box.width / 2) / width : 0.5;
@@ -119,13 +77,6 @@ export function Trial({ item, locale }: { item: View; locale: Locale }) {
     el.scrollLeft = zoom ? x * el.scrollWidth - el.clientWidth / 2 : 0;
     el.scrollTop = zoom ? y * el.scrollHeight - el.clientHeight / 2 : 0;
   }, [zoom]);
-  function trial() {
-    if (tried.current || !item.revision) return;
-    tried.current = true;
-    void api('trial', { id, format }).catch(() => {
-      tried.current = false;
-    });
-  }
   function reset() {
     setText(box?.text || '');
     setError(false);
@@ -137,7 +88,6 @@ export function Trial({ item, locale }: { item: View; locale: Locale }) {
     }
     setError(false);
     setText(value);
-    if (value !== box.text) trial();
   }
   const focus = () => {
     input.current?.focus();
@@ -213,18 +163,14 @@ export function Trial({ item, locale }: { item: View; locale: Locale }) {
   );
 }
 
-export function Detail({ format, locale, id, link }: { format: Format; locale: Locale; id: string; link: boolean }) {
+export function Detail({ format, locale, id }: { format: Format; locale: Locale; id: string }) {
   const t = strings(locale);
   const [item, setItem] = useState<View | null>();
   const [failure, setFailure] = useState(false);
-  const sample = !link && catalog(format, locale).find((c) => c.id === id);
   const refresh = async () => {
     try {
-      if (sample && item) return;
-      const data = sample
-        ? await official(format, locale, id)
-        : await api<Shared | null | true>('view', { format, id, link, revision: item?.revision });
-      if (data !== true) setItem(data && link === !data.title ? data : null);
+      const data = await api<Shared | null | true>('view', { format, id, link: true, revision: item?.revision });
+      if (data !== true) setItem(data);
       setFailure(false);
     } catch {
       setFailure(true);
@@ -251,11 +197,8 @@ export function Detail({ format, locale, id, link }: { format: Format; locale: L
           <>
             <div className="is-title">
               <h1>{item.title || defaultTitle(format, locale)}</h1>
-              {!link && <span>{item.byline || t('匿名', 'Anonymous')}</span>}
-              {!sample && !link && <Report locale={locale} item={item} />}
             </div>
             <Trial key={item.revision} item={item} locale={locale} />
-            {sample && sample.source === 'official' && format === 'svg' && <SvgOriginal id={id} locale={locale} />}
           </>
         )}
       </main>

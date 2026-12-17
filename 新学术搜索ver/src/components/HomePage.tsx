@@ -927,6 +927,32 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
     );
   }
 
+  const resourceMenu = (mobile: boolean) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className={mobile
+            ? "group inline-flex items-center gap-1 py-2 text-sm font-medium text-slate-600 md:hidden"
+            : cn(navItemClass, isResourcePage && "border-slate-200 bg-white text-slate-950 shadow-[0_14px_30px_-20px_rgba(15,23,42,0.45)]")}
+        >
+          <span>{isZh ? '资源' : 'Resources'}</span>
+          <ChevronDown className="h-4 w-4 transition-transform duration-300 group-data-[state=open]:rotate-180" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" className="min-w-52 rounded-2xl border-slate-200/90 bg-white/95 p-2 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
+        <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
+          <CommunityLink locale={language} />
+        </DropdownMenuItem>
+        {resourceMenuItems.map((item) => (
+          <DropdownMenuItem key={item.key} className="min-h-11 cursor-pointer md:min-h-0" onSelect={() => setActivePage(item.key)}>
+            {item.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
     <div
       className={cn(
@@ -968,7 +994,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             </>}
           </button>
 
-          <CommunityLink locale={language} className="py-2 text-sm font-medium text-slate-600 md:hidden" />
+          {resourceMenu(true)}
           <nav className="hidden justify-center md:flex md:max-[1160px]:order-last md:max-[1160px]:w-full">
             <div className="relative flex items-center gap-2 rounded-[1.6rem] border border-slate-200/80 bg-white/75 p-1.5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
               <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
@@ -1005,26 +1031,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <CommunityLink locale={language} className={cn(navItemClass, activePage === 'pricing' && 'h-[34px] border-none bg-transparent px-3.5 shadow-none')} />
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(navItemClass, isResourcePage && "border-slate-200 bg-white text-slate-950 shadow-[0_14px_30px_-20px_rgba(15,23,42,0.45)]")}
-                  >
-                    <span>Resources</span>
-                    <ChevronDown className="h-4 w-4 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" className="w-52 rounded-2xl border-slate-200/90 bg-white/95 p-2 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
-                  {resourceMenuItems.map((item) => (
-                    <DropdownMenuItem key={item.key} className="cursor-pointer" onSelect={() => setActivePage(item.key)}>
-                      {item.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {resourceMenu(false)}
 
               <button
                 type="button"
@@ -1140,8 +1147,9 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-slate-950">Resources</p>
+              <p className="text-sm font-semibold text-slate-950">{isZh ? '资源' : 'Resources'}</p>
               <div className="mt-4 space-y-3 text-sm text-slate-500">
+                <CommunityLink locale={language} className="block transition hover:text-slate-950" />
                 {resourceMenuItems.map((item) => (
                   <button
                     key={item.key}

@@ -5,7 +5,7 @@ import { strings } from '../image-share/api';
 import type { Format, Locale } from '../image-share/types';
 import { useMockCredits } from '../../utils/mockCredits';
 import type { TaskRow } from './localTasks';
-import { CaseGallery } from './CaseGallery';
+import { Gallery } from '../image-share/Gallery';
 import './conversion.css';
 
 type Tool = { locale: Locale; format: Format };
@@ -260,7 +260,7 @@ export function Recent({ locale, format, rows, open, remove }: HistoryProps) {
               <p className="ct-message">
                 {output(deleting)}
                 <br />
-                {t('关联的分享链接和投稿也将撤回。', 'Associated links and submissions will also be withdrawn.')}
+                {t('分享链接也将失效。', 'The share link will also stop working.')}
               </p>
               <div className="ct-footer">
                 <button className="ct-muted" onClick={() => setDeleting(undefined)}>
@@ -343,7 +343,7 @@ export function Launcher({
         </div>
         {rows.length > 0 && <Recent {...{ locale, format, rows, open, remove }} />}
       </div>
-      <CaseGallery locale={locale} format={format} />
+      <Gallery locale={locale} format={format} external />
     </>
   );
 }

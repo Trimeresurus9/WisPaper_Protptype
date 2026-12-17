@@ -21,7 +21,6 @@ export type Preview = {
   poster: string;
   text?: TextBox;
 };
-export type Status = 'link' | 'pending' | 'published' | 'returned';
 export type Card = {
   format: Format;
   id: string;
@@ -33,12 +32,5 @@ export type Card = {
   alt?: string;
 };
 export type Shared = Omit<Card, 'poster'> & { preview: Preview; revision: number };
-export type Managed = Shared & {
-  work: string;
-  status: Status;
-  reason: string;
-  reports: string[];
-  views: number;
-  trials: number;
-};
-export type ReviewItem = Pick<Managed, 'id' | 'format' | 'title' | 'byline' | 'locale' | 'caption' | 'status' | 'reports' | 'preview'>;
+export type ShareLink = Pick<Shared, 'id' | 'format' | 'revision'>;
+export type ShareStatus = { link: true; item: ShareLink } | { link: false };

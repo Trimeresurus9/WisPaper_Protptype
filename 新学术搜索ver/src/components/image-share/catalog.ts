@@ -1,6 +1,5 @@
-import { createContext, useContext, useRef, useState } from 'react';
 import { examples } from '../image-to-svg/SvgExamples';
-import { api, isLocal, strings, useRefresh } from './api';
+import { strings } from './api';
 import type { Card, Format, Locale } from './types';
 
 // These are the supplied design illustrations, not attributed submissions.
@@ -16,7 +15,7 @@ export const illustrations = {
   matrix: ['向量分布与相似度矩阵', 'Embeddings and similarity', 'Embedding space', 214],
 } as const;
 type Figure = keyof typeof illustrations;
-export type Case = Card & { source: 'illustration' | 'official' | 'community' };
+export type Case = Card & { source: 'illustration' | 'official' };
 const order: Record<Format, Figure[]> = {
   pptx: ['fusion', 'cells', 'benchmark', 'lora', 'corpus', 'signaling', 'network', 'matrix', 'optics'],
   svg: ['signaling', 'corpus', 'optics', 'network', 'benchmark', 'matrix', 'cells', 'lora', 'fusion'],
@@ -79,34 +78,15 @@ export function publishedSamples(format: Format, locale: Locale) {
     .map((c) => ({ ...c, caption: captions[c.id][locale === 'zh' ? 0 : 1] }));
 }
 
-export const InitialPosts = createContext<Card[]>([]);
+// Tool homepages show a hand-picked subset, in editorial order.
+const featuredIds: Record<Format, string[]> = {
+  svg: ['lora-gralora', 'dailyclue', 'robot-training'],
+  pptx: ['pipeline', 'expression', 'curves'],
+};
 
-export function useCases(format: Format, locale: Locale, legacy = false) {
-  const [posts, setPosts] = useState(useContext(InitialPosts));
-  const [failed, setFailed] = useState(false);
-  const request = useRef(0);
-  async function update() {
-    const token = ++request.current;
-    try {
-      const data = await api<Card[]>('list', { format });
-      if (request.current === token) {
-        setPosts(data);
-        setFailed(false);
-      }
-    } catch {
-      if (request.current === token) {
-        setFailed(true);
-        setPosts([]);
-      }
-    }
-  }
-  useRefresh(update, isLocal());
-
-  const cards: Case[] = [
-    ...posts.map((card) => ({ ...card, source: 'community' as const })),
-    ...(legacy ? catalog(format, locale) : publishedSamples(format, locale)),
-  ];
-  return { cards: [...new Map(cards.map((c) => [c.id, c])).values()], failed, update };
+export function featuredExamples(format: Format, locale: Locale) {
+  const cards = publishedSamples(format, locale);
+  return featuredIds[format].map(id => cards.find(card => card.id === id)!);
 }
 
 const captions: Record<string, [string, string]> = {

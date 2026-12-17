@@ -1,12 +1,11 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { Check, Info } from 'lucide-react';
-import { consentText, consentVersion } from './consent';
+import { Check } from 'lucide-react';
 import { readHomeSession } from '../home-task-config';
-import type { Format, Locale, Managed } from './types';
-import { api, isLocal, strings, toUrl, useRefresh } from './api';
+import type { Format, Locale, ShareLink, ShareStatus } from './types';
+import { api, isLocal, strings, useRefresh } from './api';
 import { makePreview, type Work } from './preview';
-import { CopyLink, Login, statusLabel, Withdraw, RemovalNotice } from './Common';
+import { CopyLink, Login } from './Common';
 
 export function DownloadStarted({ locale }: { locale: Locale }) {
   return (
@@ -17,15 +16,13 @@ export function DownloadStarted({ locale }: { locale: Locale }) {
   );
 }
 
-type ShareProps = { locale: Locale; work: Work; sample?: boolean };
-
-type ShareStatus = { link: boolean; post?: Exclude<Managed['status'], 'link'> };
+type ShareProps = { locale: Locale; work: Work };
 
 export function ShareAction(props: ShareProps) {
   return <TaskShare key={props.work.id} {...props} />;
 }
 
-function TaskShare({ locale, work, sample }: ShareProps) {
+function TaskShare({ locale, work }: ShareProps) {
   const t = strings(locale);
   const [open, setOpen] = useState(false);
   const [login, setLogin] = useState(false);
@@ -39,10 +36,9 @@ function TaskShare({ locale, work, sample }: ShareProps) {
       .then(setStatus)
       .catch(() => setStatus(undefined));
   }, available && !open);
-  const shared = !!status?.link || status?.post === 'published';
+  const shared = !!status?.link;
   const label = t('分享', 'Share');
-  const shareLabel = !status ? label : shared ? t('已分享', 'Shared') : t('未分享', 'Not shared');
-  const description = status?.post ? shareLabel + ' · ' + statusLabel({ status: status.post }, locale) : shareLabel;
+  const description = !status ? label : shared ? t('已分享', 'Shared') : t('未分享', 'Not shared');
   return (
     <>
       <Popover.Root
@@ -96,14 +92,13 @@ function TaskShare({ locale, work, sample }: ShareProps) {
             }}
           >
             {available ? (
-              <SharePanel locale={locale} work={work} sample={sample} onStatus={setStatus} close={() => setOpen(false)} />
+              <SharePanel locale={locale} work={work} onStatus={setStatus} close={() => setOpen(false)} />
             ) : (
-              <span role="status">{t('分享和投稿仅在本地原型中可用。', 'Sharing and submissions are available in the local prototype.')}</span>
+              <span role="status">{t('仅本地原型支持分享。', 'Sharing is available in the local prototype only.')}</span>
             )}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
-      <RemovalNotice locale={locale} />
       {login && (
         <Login
           locale={locale}
@@ -120,61 +115,46 @@ function TaskShare({ locale, work, sample }: ShareProps) {
 
 type PanelProps = ShareProps & { close: () => void; onStatus: (status: ShareStatus) => void };
 
-function SharePanel({ locale, work, sample, onStatus, close }: PanelProps) {
+function SharePanel({ locale, work, onStatus, close }: PanelProps) {
   const t = strings(locale);
   const format: Format = 'drawing' in work ? 'svg' : 'pptx';
   const workId = work.id;
-  const [items, setItems] = useState<Managed[]>();
+  const [status, setStatus] = useState<ShareStatus>();
   const firstOpen = useRef(true);
   const [confirm, setConfirm] = useState<'remove' | 'update'>();
-  const [consent, setConsent] = useState(true);
-  const [showTerms, setShowTerms] = useState(false);
-  const termsId = useId();
   const [busy, setBusy] = useState(false);
-
   const [error, setError] = useState('');
-  const link = items?.find((i) => i.status === 'link');
-  const post = items?.find((i) => i.status !== 'link');
-  const activePost = post?.status === 'returned' ? undefined : post;
-  const submitting = consent && !activePost;
+  const link = status?.link ? status.item : undefined;
   const failed = t('分享失败，请重试。', 'Could not share. Try again.');
 
-  function resetOptions() {
-    setShowTerms(false);
-    setError('');
-  }
   function reload() {
-    api<Managed[]>('mine', { work: workId })
-      .then(setItems)
+    api<ShareStatus>('share-status', { work: workId })
+      .then(setStatus)
       .catch(() => setError(failed));
   }
   useRefresh(reload);
 
-  useEffect(() => {
-    if (items) onStatus({ link: !!link, post: post && post.status !== 'link' ? post.status : undefined });
-  }, [items, onStatus]);
-
   // Only opening the popover can create a link. Refreshes must not revive a revoked one.
   useEffect(() => {
-    if (!items || !firstOpen.current) return;
+    if (!status) return;
+    onStatus(status);
+    if (!firstOpen.current) return;
     firstOpen.current = false;
-    // A gallery submission can outlive its link. Let the author inspect or
-    // withdraw it without silently issuing another URL.
-    if (!link && !post) void saveLink();
-  }, [items]);
+    if (!status.link) void saveLink();
+  }, [status, onStatus]);
 
   async function saveLink() {
     if (busy) return;
     setBusy(true);
-    resetOptions();
+    setError('');
     try {
-      const saved = await api<Managed>('create', {
+      const saved = await api<ShareLink>('create', {
         format,
         work: workId,
         preview: await makePreview(work),
         id: link?.id,
       });
-      setItems((rows) => [saved, ...(rows ?? []).filter((row) => row.status !== 'link')]);
+      setStatus({ link: true, item: saved });
       setConfirm(undefined);
     } catch {
       setError(failed);
@@ -188,7 +168,7 @@ function SharePanel({ locale, work, sample, onStatus, close }: PanelProps) {
     setError('');
     try {
       await api('remove', { id: link.id });
-      onStatus({ link: false, post: post && post.status !== 'link' ? post.status : undefined });
+      onStatus({ link: false });
       close();
     } catch {
       setError(t('取消失败，请重试。', 'Could not stop sharing. Try again.'));
@@ -196,118 +176,28 @@ function SharePanel({ locale, work, sample, onStatus, close }: PanelProps) {
       setBusy(false);
     }
   }
-  async function submit() {
-    // Publish exactly the snapshot at the shared URL, never a newer private edit.
-    const preview = link?.preview;
-    if (!preview || !items || !submitting || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      const result = await api<Managed>('submit', {
-        format,
-        work: workId,
-        preview,
-        id: post?.id,
-        locale,
-        sample: !!sample,
-        consent,
-        version: consentVersion,
-      });
-      setItems((rows) => [result, ...(rows ?? []).filter((i) => i.status === 'link')]);
-      resetOptions();
-    } catch {
-      setError(t('投稿失败，请重试。', 'Could not submit. Try again.'));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function withdrawn(all: boolean) {
-    // Keep copying private after an explicit withdrawal in this popover.
-    setConsent(false);
-    resetOptions();
-    if (all || !link) {
-      onStatus({ link: false });
-      close();
-    } else {
-      setItems([link]);
-    }
-  }
-  const options = items && (
-    <div className="is-share-options" lang={locale}>
-      {post && (
-        <div className="is-public-state" role="status">
-          <span>
-            {t('社区案例', 'Community')} · {statusLabel(post, locale)}
-          </span>
-          {post.status === 'published' && (
-            <a target="_blank" rel="noopener" href={toUrl(post, locale)}>
-              {t('查看案例', 'View example')}
-            </a>
-          )}
-          <Withdraw item={post} hasLink={!!link} locale={locale} done={withdrawn} />
-        </div>
-      )}
-      {post?.status === 'returned' && <p role="alert">{post.reason}</p>}
-      {link && !activePost && (
-        <>
-          <div className="is-permission">
-            <label className="is-check">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={consent}
-                aria-describedby={termsId}
-                onChange={(e) => {
-                  setConsent(e.target.checked);
-                  setError('');
-                }}
-              />
-              {t('同意公开你的创作内容', 'I agree to make my work public')}
-            </label>
-            <button
-              type="button"
-              aria-label={t('公开说明', 'Publication details')}
-              className="is-info"
-              aria-expanded={showTerms}
-              aria-controls={termsId}
-              onClick={() => setShowTerms(!showTerms)}
-            >
-              <Info size={15} />
-            </button>
-          </div>
-          <p hidden={!showTerms} id={termsId}>
-            {consentText[locale]}
-          </p>
-        </>
-      )}
-    </div>
-  );
   const alert = error && <p role="alert">{error}</p>;
 
   if (!link) {
-    if (!error && (!items || busy || (firstOpen.current && !post)))
+    if (!error && (!status || busy || firstOpen.current))
       return <div role="status">{t('正在生成链接…', 'Creating link…')}</div>;
     return (
-      <>
-        <div className="is-link-heading">
-          <span role="status">{error || t('链接已失效', 'Link inactive')}</span>
-          <button
-            className="is-action"
-            onClick={
-              items
-                ? saveLink
-                : () => {
-                    setError('');
-                    reload();
-                  }
-            }
-          >
-            {error ? t('重试', 'Retry') : t('生成链接', 'Create link')}
-          </button>
-        </div>
-        {options}
-      </>
+      <div className="is-link-heading">
+        <span role="status">{error || t('链接已失效', 'Link inactive')}</span>
+        <button
+          className="is-action"
+          onClick={
+            status
+              ? saveLink
+              : () => {
+                  setError('');
+                  reload();
+                }
+          }
+        >
+          {error ? t('重试', 'Retry') : t('生成链接', 'Create link')}
+        </button>
+      </div>
     );
   }
   if (confirm) {
@@ -319,11 +209,7 @@ function SharePanel({ locale, work, sample, onStatus, close }: PanelProps) {
         </strong>
         <p>
           {remove
-            ? post?.status === 'published'
-              ? t('链接将失效，社区案例仍会保留。', 'The link will stop working. The public example will remain.')
-              : post
-                ? t('链接将失效，投稿仍会保留。', 'The link will stop working. Your submission will remain.')
-                : t('任何人都将无法通过此链接访问。', 'Anyone with this link will lose access.')
+            ? t('任何人都将无法通过此链接访问。', 'Anyone with this link will lose access.')
             : t('替换链接中的内容，地址不变。', 'Replace the content at the same URL.')}
         </p>
         {alert}
@@ -371,10 +257,9 @@ function SharePanel({ locale, work, sample, onStatus, close }: PanelProps) {
         item={link}
         locale={locale}
         disabled={busy}
-        onSubmit={submitting ? submit : undefined}
         onUpdate={format === 'pptx' ? () => setConfirm('update') : undefined}
       />
-      {options}
+      <p className="is-link-permission">{t('任何获得链接的人均可查看', 'Anyone with the link can view.')}</p>
       {alert}
     </>
   );

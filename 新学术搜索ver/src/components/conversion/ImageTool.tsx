@@ -130,7 +130,7 @@ function History({ format, locale, pre, state }: PanelProps) {
   if (!pre && !rows.length) return null;
   const deletable = ppt || !pre;
   const remove = (id: string) => {
-    if (confirm(t('删除任务并撤回关联的分享和投稿？', 'Delete this task and withdraw associated shares and posts?')))
+    if (confirm(t('删除任务并停用分享链接？', 'Delete this task and disable its share link?')))
       void state.remove(id);
   };
   return (
