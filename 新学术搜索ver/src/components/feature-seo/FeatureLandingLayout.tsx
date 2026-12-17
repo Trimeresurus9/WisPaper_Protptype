@@ -1,11 +1,11 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpRight, Check, ChevronDown, Globe2 } from 'lucide-react';
+import { ArrowUpRight, Check, Globe2 } from 'lucide-react';
 import { Button } from '../coss-ui/button';
 import { Separator } from '../coss-ui/separator';
 import { featureLabels, canonicalFeatureOrigin, type CommunityRoute, type PublicFeatureRoute } from './routes';
 import type { Feature } from './content';
 import { useFeatureScope } from './FeatureSpecimenScope';
-import { CommunityLink } from './CommunityLink';
+import { CommunityLink, NavDisclosure } from './CommunityLink';
 
 const navigation: Feature[] = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
 const wisPaperNavigation: PublicFeatureRoute['feature'][] = [...navigation, 'image-to-svg'];
@@ -44,28 +44,27 @@ export function FeaturePageFrame({ page, children, still = false, languageHref }
   </a>;
   const headerTools = feature === 'image-to-pptx' ? [...navigation,feature] as const
     : brand === 'wispaper' ? wisPaperNavigation : navigation;
-  const toolsNav = <nav className="fs-nav" aria-label={zh ? '科研功能' : 'Research tools'}>
+  const resourcesLabel = zh ? '资源' : 'Resources';
+  const examples = <CommunityLink locale={locale} active={feature === 'examples'} />;
+  const toolsNav = (mobile: boolean) => <nav className="fs-nav" aria-label={zh ? '科研功能' : 'Research tools'}>
     {headerTools.map(item => <a key={item} href={link(root + item)} aria-current={item === feature ? 'page' : undefined}>
       {item === 'image-to-pptx' ? (zh ? '图片转 PPTX' : 'Image to PPTX') : featureLabels[item][locale]}
     </a>)}
-    {brand === 'wispaper' && <CommunityLink locale={locale} active={feature === 'examples'} />}
+    {brand === 'wispaper' && (mobile
+      ? <div className="fs-mobile-resources"><span>{resourcesLabel}</span>{examples}</div>
+      : <NavDisclosure className="fs-resources" label={resourcesLabel}>
+          <div className="fs-resource-links">{examples}</div>
+        </NavDisclosure>
+    )}
   </nav>;
 
   return <div className={'fs-page fs-' + feature} lang={zh ? 'zh-CN' : 'en'} data-still={still || undefined}>
     <header className="fs-header" data-brand={brand}><div className="fs-header-inner">
       {brandLink}
-      <div className="fs-desktop-nav">{toolsNav}</div>
-      <details className="fs-mobile-nav" onKeyDown={event => {
-        if (event.key === 'Escape' && event.currentTarget.open) {
-          event.currentTarget.open = false;
-          event.currentTarget.querySelector('summary')?.focus();
-        }
-      }} onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }}>
-        <summary>{brand === 'qiewen' ? '科研工具' : zh ? '菜单' : 'Menu'}<ChevronDown size={13} aria-hidden="true"/></summary>
-        {toolsNav}
-      </details>
+      <div className="fs-desktop-nav">{toolsNav(false)}</div>
+      <NavDisclosure className="fs-mobile-nav" label={brand === 'qiewen' ? '科研工具' : zh ? '菜单' : 'Menu'}>
+        {toolsNav(true)}
+      </NavDisclosure>
       <div className="fs-header-actions">
         {brand === 'wispaper' && <Button variant="ghost" size="sm" className="fs-language"
           render={<a href={languageHref || link('../' + (zh ? 'en' : 'zh') + '/' + feature)} hrefLang={zh ? 'en' : 'zh-CN'}/>}>

@@ -126,8 +126,22 @@ export function ResearchLanding({
               <DropdownMenuItem onSelect={onOpenAgent} className="min-h-11 cursor-pointer md:min-h-0">{isZh ? '打开科研 Agent' : 'Open Research Agent'}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <CommunityLink locale={language} className="py-2 hover:text-[#1265c9]" />
-          <a className="hidden md:block" href="#research-resources">Resources</a>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="inline-flex items-center gap-1 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2">
+                {isZh ? '资源' : 'Resources'}
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true"/>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="center" sideOffset={8} className="min-w-44 rounded-xl bg-white p-1.5 shadow-lg">
+              <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
+                <CommunityLink locale={language} />
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
+                <a href="#research-resources">{isZh ? '更多资源' : 'More resources'}</a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <button className="hidden md:block" type="button" onClick={onOpenPricing}>Pricing</button>
         </nav>
 
@@ -287,7 +301,7 @@ export function ResearchLanding({
               ['Desktop App', ['Windows', 'macOS Apple Silicon', 'macOS Intel']],
             ].map(([title, links]) => (
               <div key={title as string}>
-                <p className="text-sm font-medium text-white">{title as string}</p>
+                <p className="text-sm font-medium text-white">{title === 'Resources' && isZh ? '资源' : title as string}</p>
                 <div className="mt-4 space-y-3 text-xs text-white/48">
                   {title === 'Features' && featureLinks.map(({ href, label }) => (
                     <a key={href} className="block hover:text-white" href={href}>

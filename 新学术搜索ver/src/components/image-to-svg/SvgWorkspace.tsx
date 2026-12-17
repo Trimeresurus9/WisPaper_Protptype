@@ -143,7 +143,7 @@ export function SvgWorkbench({state,locale,surface}: {state:SvgWorkspace;locale:
       </div> : task ? <div className="svg-body">
         <div className="svg-file">{phase!=='ready' && (url && badThumb!==url?<img src={url} alt="" onError={()=>setBadThumb(url)}/>:<FileImage size={24}/>)}
           <strong title={task.file.name}>{task.file.name}</strong><button type="button" className="svg-link" onClick={pick}>{zh?'换一张图':'Change image'}</button>
-          {phase==='ready' && task.drawing && <ShareAction key={task.id} locale={locale} work={{id:task.id,drawing:task.drawing}} sample={task.sample}/>}
+          {phase==='ready' && task.drawing && <ShareAction key={task.id} locale={locale} work={{id:task.id,drawing:task.drawing}}/>}
         </div>
         {phase==='working' && <div className="svg-wait" role="status"><LoaderCircle className="svg-spin" size={22}/>{zh?'正在转换为 SVG…':'Converting to SVG…'}</div>}
         {(phase==='draft'||phase==='failed') && <div className="ct-form">

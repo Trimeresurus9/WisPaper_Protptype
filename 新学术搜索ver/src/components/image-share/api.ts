@@ -1,14 +1,13 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef } from 'react';
-import type { Format, Locale, Managed } from './types';
+import type { Format, Locale, ShareLink } from './types';
 import { pptxToolPath, svgToolPath } from '../image-to-svg/content';
 
 export const home = (format: Format, locale: Locale) => '/' + locale + '/image-to-' + format;
 export const tool = (format: Format, locale: Locale) => (format === 'svg' ? svgToolPath : pptxToolPath) + '?lang=' + locale;
 export const detail = (format: Format, locale: Locale, id: string, link = false) =>
   home(format, locale) + (link ? '/share/' : '/examples/') + id;
-export const toUrl = (item: Pick<Managed, 'id' | 'format' | 'locale' | 'status'>, locale: Locale) =>
-  location.origin + detail(item.format, item.locale || locale, item.id, item.status === 'link');
+export const toUrl = (item: ShareLink, locale: Locale) => location.origin + detail(item.format, locale, item.id, true);
 export const strings = (locale: Locale) => (zh: string, en: string) => (locale === 'zh' ? zh : en);
 export const nameOf = (format: Format, locale: Locale) => (locale === 'zh' ? '图片转 ' : 'Image to ') + format.toUpperCase();
 export { defaultTitle } from './titles';

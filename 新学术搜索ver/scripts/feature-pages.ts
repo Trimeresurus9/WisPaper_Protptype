@@ -1,6 +1,5 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { publications } from './image-shares';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer, type EnvironmentModuleNode, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite';
@@ -111,8 +110,7 @@ export function featurePages(): Plugin[] {
           if (['GET','HEAD'].includes(req.method || '') && (intake || url.pathname === '/landing')) {
             const locale = url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
             const { renderEntry } = await server.ssrLoadModule('/scripts/render-image-entry.tsx');
-            const posts = tool ? publications(server).filter(c => c.format === tool[1]).slice(0,3) : [];
-            const body = renderEntry(locale,posts,tool?.[1]);
+            const body = renderEntry(locale,tool?.[1]);
             const styles = '<link rel="stylesheet" href="/src/index.css">' +
               (tool ? '<link rel="stylesheet" href="/src/components/image-share/gallery.css">' : '');
             const template = await readFile(path.join(config.root, 'index.html'), 'utf8');
@@ -127,14 +125,13 @@ export function featurePages(): Plugin[] {
           if (res.writableEnded) return;
           if (community) {
             const renderer = await server.ssrLoadModule(renderEntry);
-            const posts = publications(server);
             if (community.pathname === '/sitemap-examples.xml') {
               res.setHeader('Content-Type','application/xml; charset=utf-8');
-              return res.end(req.method === 'HEAD' ? undefined : renderer.communitySitemap(posts));
+              return res.end(req.method === 'HEAD' ? undefined : renderer.communitySitemap());
             }
-            const model = renderer.communityModel(community.pathname + community.search, posts);
+            const model = renderer.communityModel(community.pathname + community.search);
             if (!model) return res.writeHead(404,{'X-Robots-Tag':'noindex'}).end();
-            const html = renderer.renderCommunity(model,posts,clientEntry,await cssForDev(server));
+            const html = renderer.renderCommunity(model,clientEntry,await cssForDev(server));
             const body = await server.transformIndexHtml(req.url!,html);
             res.setHeader('Content-Type','text/html; charset=utf-8');
             return res.end(req.method === 'HEAD' ? undefined : body);
@@ -150,10 +147,7 @@ export function featurePages(): Plugin[] {
           let html: string;
           if (target.route) {
             const { renderFeature } = await server.ssrLoadModule(renderEntry);
-            const svg = target.route.feature === 'image-to-svg';
-            if (svg) res.setHeader('Cache-Control','no-store');
-            const posts = svg ? publications(server).filter(c => c.format === 'svg').slice(0,3) : [];
-            html = renderFeature(target.route, clientEntry, await cssForDev(server), posts);
+            html = renderFeature(target.route, clientEntry, await cssForDev(server));
           } else {
             const { renderHome, renderSource } = await server.ssrLoadModule(sourceRenderEntry);
             html = target.source ? renderSource(target.source, clientEntry) : renderHome(target.home, clientEntry);
@@ -193,11 +187,11 @@ export function featurePages(): Plugin[] {
       });
       try {
         const { renderFeature, renderCommunity, communityPaths, communityModel, communitySitemap } = await renderer.ssrLoadModule(renderEntry);
-        this.emitFile({type:'asset',fileName:'feature-pages/wispaper/sitemap-examples.xml',source:communitySitemap([])});
-        for (const route of communityPaths([], true)) {
-          const model = communityModel(route,[]);
+        this.emitFile({type:'asset',fileName:'feature-pages/wispaper/sitemap-examples.xml',source:communitySitemap()});
+        for (const route of communityPaths(true)) {
+          const model = communityModel(route);
           this.emitFile({type:'asset',fileName:communityFile(new URL(route,'http://localhost')),
-            source:renderCommunity(model, [], '/' + client.fileName, styles)});
+            source:renderCommunity(model, '/' + client.fileName, styles)});
         }
         for (const route of featureRoutes) {
           this.emitFile({ type: 'asset', fileName: staticPath(route), source: renderFeature(route, '/' + client.fileName, styles) });

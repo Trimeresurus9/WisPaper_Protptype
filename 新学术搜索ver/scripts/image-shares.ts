@@ -1,11 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { Plugin, ViteDevServer } from 'vite';
-import type { Preview } from '../src/components/image-share/types';
-import { consentVersion } from '../src/components/image-share/consent';
-import { defaultTitle } from '../src/components/image-share/titles';
-import { authorized, isPublic, managed, openSnapshots, resultPreview, reviewItem, visible, type Entry } from './share-snapshots';
+import type { Plugin } from 'vite';
+import type { Preview, ShareStatus } from '../src/components/image-share/types';
+import { metadata, openSnapshots, resultPreview, visible } from './share-snapshots';
 
 const color = /^#[0-9a-f]{6}$/i;
 const idPattern = /^[a-f0-9-]{36}$/i;
@@ -73,103 +71,36 @@ function checkedPreview(p: Preview, format: string) {
   return preview;
 }
 
-const stores = new WeakMap<ViteDevServer, ReturnType<typeof openSnapshots>>();
-export function publications(server: ViteDevServer) {
-  return stores.get(server)?.published() ?? [];
-}
-
 function handle(store: ReturnType<typeof openSnapshots>, action: string, visitor: string, body: Record<string, any>) {
   const { format, id, work } = body;
-  const { state } = store;
-  const { entries, gone } = state;
-  const found = entries.get(id);
-  const mine = [...entries.values()].reverse().filter(e => e.owner === visitor);
-  const clip = (v: unknown, max: number) => typeof v === 'string' ? v.trim().slice(0,max) : '';
-  const reason = clip(body.reason, 160);
-  function remove(entry: Entry) {
-    if (isPublic(entry)) gone.add(entry.id);
-    entries.delete(entry.id);
+  if (action === 'view') {
+    const found = store.get(id);
+    if (!found || found.format !== format || body.link !== true) return null;
+    return body.revision === found.revision ? true : visible(found);
+  }
+  if (action === 'remove') {
+    const found = store.get(id);
+    if (!found || found.owner !== visitor) throw Error();
+    store.remove(found);
+    return true;
   }
 
-  if (action === 'list') return store.published().filter(e => e.format === format);
-  if (action === 'mine' || action === 'share-status') {
-    if (typeof work !== 'string' || !work) throw Error();
-    const current = mine.filter(e => e.work === work);
-    if (action === 'mine') return current.map(managed);
-    return {
-      link: current.some(e => e.status === 'link'),
-      post: current.find(e => e.status !== 'link')?.status,
-    };
-  }
-  if (action === 'review') return mine.filter(e => authorized(e) && (e.status === 'pending' || isPublic(e))).map(reviewItem);
-  if (action === 'report') {
-    if (!reason || typeof id !== 'string' || !['svg','pptx'].includes(format)) throw Error();
-    if (found && found.format === format && isPublic(found)) found.reports.push(reason);
-    else if (/^[a-z-]{2,32}$/.test(id)) {
-      const key = format + '/' + id;
-      state.flags.set(key, [...(state.flags.get(key) ?? []), reason]);
-    } else throw Error();
-    store.save();
-    return true;
-  }
-  if (action === 'view' || action === 'trial') {
-    if (!found || found.format !== format || !(found.status === 'link' || isPublic(found))) return null;
-    if (action === 'view' && (found.status === 'link') !== !!body.link) return null;
-    if (visitor !== found.owner) {
-      const previous = found.views.size + found.trials.size;
-      found.views.add(visitor);
-      if (action === 'trial' && found.preview.text) found.trials.add(visitor);
-      if (previous !== found.views.size + found.trials.size) store.save();
-    }
-    if (action === 'trial' || body.revision === found.revision) return true;
-    return visible(found);
+  if (typeof work !== 'string' || !work) throw Error();
+  const current = store.forWork(visitor, work);
+  if (action === 'share-status') {
+    return (current ? { link: true, item: metadata(current) } : { link: false }) satisfies ShareStatus;
   }
   if (action === 'remove-work') {
-    for (const entry of mine) if (entry.work === work) remove(entry);
-    store.save();
+    if (current) store.remove(current);
     return true;
   }
-  if (action === 'create' || action === 'submit') {
-    const post = action === 'submit';
-    if (!['svg','pptx'].includes(format) || typeof work !== 'string' || !/^[a-zA-Z0-9-]{1,100}$/.test(work)) throw Error();
-    const old = mine.find(e => e.work === work && (e.status !== 'link') === post);
-    if (post && (body.consent !== true || body.version !== consentVersion ||
-      !['zh','en'].includes(body.locale) || (old && old.status !== 'returned'))) throw Error();
-    if ((old?.id ?? null) !== (id ?? null) || (old && old.format !== format)) throw Error();
-    const preview = checkedPreview(body.preview, format);
-    const key = !post && old ? old.id : randomUUID();
-    const entry: Entry = {
-      owner: visitor, work, format, id: key, status: post ? 'pending' : 'link',
-      title: post ? defaultTitle(format, body.locale, body.sample === true) : '', byline: '',
-      locale: post ? body.locale : undefined,
-      consent: post ? { version: consentVersion, granted: Date.now(), snapshot: key } : undefined,
-      reason: '', reports: [], views: old?.views ?? new Set(), trials: old?.trials ?? new Set(),
-      preview, revision: ++state.revision,
-    };
-    if (old) remove(old);
-    entries.set(key, entry);
-    store.save();
-    return managed(entry);
-  }
-  if (!found || found.owner !== visitor) throw Error();
-  if (action === 'remove') {
-    remove(found);
-    store.save();
-    return true;
-  }
-  if (action === 'moderate' && authorized(found) && (found.status === 'pending' || isPublic(found))) {
-    if (body.approve === true && found.status === 'pending') {
-      found.status = 'published';
-      found.published = Date.now();
-    } else {
-      if (!reason || body.approve !== false) throw Error();
-      if (isPublic(found)) gone.add(found.id);
-      found.status = 'returned';
-      found.reason = reason;
-    }
-    found.revision = ++state.revision;
-    store.save();
-    return true;
+  if (action === 'create') {
+    if (!['svg','pptx'].includes(format) || !/^[a-zA-Z0-9-]{1,100}$/.test(work)) throw Error();
+    if ((current?.id ?? null) !== (id ?? null) || (current && current.format !== format)) throw Error();
+    return store.put({
+      owner: visitor, work, format, id: current?.id ?? randomUUID(),
+      preview: checkedPreview(body.preview, format),
+    });
   }
   throw Error();
 }
@@ -182,8 +113,6 @@ export function localImageShares(): Plugin {
     apply: 'serve',
     configureServer(server) {
       const store = openSnapshots(server.config.server.port);
-      stores.set(server, store);
-      const { entries, gone } = store.state;
       server.middlewares.use((req, res, next) => {
         const path = (req.url || '').split('?')[0];
         const linkPage = path.match(/^\/(zh|en)\/image-to-(svg|pptx)\/share(?:\/([^/]+))?\/?$/);
@@ -193,45 +122,41 @@ export function localImageShares(): Plugin {
           res.writeHead(302, { Location: '/app/tools?lang=' + oldShares[1], 'Cache-Control': 'no-store' }).end();
           return;
         }
-        if (linkPage || path === '/mock/image-review') {
+        if ((detail && idPattern.test(detail[3])) || /^\/mock\/image-review\/?$/.test(path) ||
+          /^\/community-preview(?:\/|$)/.test(path)) {
+          res.writeHead(410, { 'Cache-Control': 'no-store', 'X-Robots-Tag': privateRobots }).end();
+          return;
+        }
+        if (linkPage) {
           res.setHeader('X-Robots-Tag', privateRobots);
           res.setHeader('Referrer-Policy', 'no-referrer');
           res.setHeader('Cache-Control', 'no-store');
-          const item = linkPage && entries.get(linkPage[3]);
-          if (linkPage && (!item || item.format !== linkPage[2] || item.status !== 'link')) {
+          const item = store.get(linkPage[3]);
+          if (!item || item.format !== linkPage[2]) {
             res.writeHead(404, {'Content-Type':'text/plain; charset=utf-8'}).end(linkPage[1] === 'zh' ? '该分享已失效' : 'This share is no longer available.');
             return;
           }
-          if (linkPage && item) {
-            const label = item.format.toUpperCase() + (linkPage[1] === 'zh' ? ' 转换结果' : ' conversion result');
-            const fallback = '<noscript><h1>' + label + '</h1><img style="max-width:100%" src="/share-preview/' + item.id + '/poster" alt="' + label + '"></noscript>';
-            readFile(join(server.config.root, 'index.html'), 'utf8')
-              .then(html => server.transformIndexHtml('/index.html', html.replace('<div id="root"></div>', '<div id="root">' + fallback + '</div>'), req.url))
-              .then(html => {
-                res.setHeader('Content-Type', 'text/html; charset=utf-8');
-                res.end(req.method === 'HEAD' ? undefined : html);
-              }).catch(next);
-            return;
-          }
-        }
-        if (detail && gone.has(detail[3])) {
-          res.writeHead(410, {'Content-Type':'text/plain; charset=utf-8', 'Cache-Control':'no-store', 'X-Robots-Tag':'noindex'})
-            .end(detail[1] === 'zh' ? '该作品已撤下。' : 'This example has been removed.');
+          const label = item.format.toUpperCase() + (linkPage[1] === 'zh' ? ' 转换结果' : ' conversion result');
+          const fallback = '<noscript><h1>' + label + '</h1><img style="max-width:100%" src="/share-preview/' + item.id + '/poster" alt="' + label + '"></noscript>';
+          readFile(join(server.config.root, 'index.html'), 'utf8')
+            .then(html => server.transformIndexHtml('/index.html', html.replace('<div id="root"></div>', '<div id="root">' + fallback + '</div>'), req.url))
+            .then(html => {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              res.end(req.method === 'HEAD' ? undefined : html);
+            }).catch(next);
           return;
         }
-        if (!/^\/(share|community)-preview\//.test(path)) return next();
+        if (!path.startsWith('/share-preview/')) return next();
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Referrer-Policy', 'no-referrer');
-        const [, scope, id, part] = path.split('/');
-        const entry = entries.get(id);
-        const link = scope === 'share-preview';
-        if (link) res.setHeader('X-Robots-Tag', privateRobots);
-        const data = entry && (link ? entry.status === 'link' : isPublic(entry)) &&
-          (part === 'poster' || part === 'base') && path.split('/').length === 4 &&
+        res.setHeader('X-Robots-Tag', privateRobots);
+        const [, , id, part] = path.split('/');
+        const entry = store.get(id);
+        const data = entry && (part === 'poster' || part === 'base') && path.split('/').length === 4 &&
           resultPreview(entry)[part];
         if (!data || !localHosts.test(req.headers.host || '') || !['GET','HEAD'].includes(req.method || '')) {
-          res.writeHead(gone.has(id) ? 410 : 404).end();
+          res.writeHead(404).end();
           return;
         }
         res.setHeader('Content-Type', data.slice(5,data.indexOf(';')));
@@ -249,6 +174,11 @@ export function localImageShares(): Plugin {
           res.writeHead(403).end('null');
           return;
         }
+        const action = req.url!.slice(1);
+        if (!['share-status', 'view', 'create', 'remove', 'remove-work'].includes(action)) {
+          res.writeHead(410).end('null');
+          return;
+        }
         try {
           const chunks: Buffer[] = [];
           let size = 0;
@@ -256,15 +186,10 @@ export function localImageShares(): Plugin {
             if ((size += chunk.length) > 8 * 1024 * 1024) throw Error();
             chunks.push(chunk);
           }
-          const action = req.url!.slice(1);
           const body = JSON.parse(Buffer.concat(chunks).toString());
-          const notify = ['moderate','remove','remove-work'].includes(action);
-          const before = notify && store.published().map(e => e.id).join();
           const result = handle(store, action, visitor, body);
-          if (['create','submit','remove','remove-work','moderate','report'].includes(action))
+          if (['create','remove','remove-work'].includes(action))
             server.ws.send({type:'custom', event:'image-shares:refresh', data:null});
-          if (notify && before !== store.published().map(e => e.id).join())
-            server.ws.send({type:'custom', event:'image-shares:publication', data:null});
           res.end(JSON.stringify(result));
         } catch {
           res.writeHead(400).end('null');

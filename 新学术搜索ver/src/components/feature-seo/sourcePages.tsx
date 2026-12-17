@@ -2,7 +2,7 @@ import React from 'react';
 import { getContent, type Brand, type Locale } from './content';
 import { featureLabels, featureOrigins, featureSlugs } from './routes';
 import { sourceSlugs, type Source, type SourceRoute } from './sourceRoutes';
-import { CommunityLink } from './CommunityLink';
+import { CommunityLink, NavDisclosure } from './CommunityLink';
 
 const labels: Record<Source, [string, string]> = {
   search: ['学术搜索', 'Scholar Search'],
@@ -17,6 +17,12 @@ const sourceStyles = `
 .source-head,.source-content{width:min(100% - 40px,760px);margin:0 auto}
 .source-head{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:70px;border-bottom:1px solid #d4dfe5}
 .source-head nav{display:flex;align-items:center;gap:22px}
+.source-resources{position:relative}
+.source-resources summary{display:flex;align-items:center;gap:4px;cursor:pointer;list-style:none;min-height:40px;color:#155e72}
+.source-resources summary::-webkit-details-marker{display:none}
+.source-resources[open] summary svg{transform:rotate(180deg)}
+.source-resources a{position:absolute;left:0;top:100%;width:max-content;min-width:150px;padding:12px 16px;border:1px solid #e5e7eb;border-radius:12px;background:white;box-shadow:0 10px 24px rgb(20 40 61 / 10%);font-size:14px;text-decoration:none}
+.source-resources a:hover{background:#edf5ff}
 .source-page .source-brand{display:inline-flex;align-items:center;gap:9px;font-size:19px;font-weight:700;color:#162d39;text-decoration:none}
 .source-brand img{border-radius:8px;width:30px;height:30px}
 .source-content{padding:54px 0 70px}.source-content h1{font-size:clamp(32px,5vw,48px);line-height:1.18;letter-spacing:-.035em;margin:0 0 22px}
@@ -36,7 +42,12 @@ function Frame({ brand, locale, homeHref, children }: React.PropsWithChildren<{ 
   return <div className="source-page">
     <style dangerouslySetInnerHTML={{ __html: sourceStyles }}/>
     <header className="source-head"><a className="source-brand" href={homeHref}><img src={'/feature-seo/' + brand + '.webp'} alt=""/>{name}</a>
-      {brand === 'wispaper' ? <nav><CommunityLink locale={locale} />{official}</nav> : official}
+      {brand === 'wispaper' ? <nav>
+        <NavDisclosure className="source-resources" label={locale === 'zh' ? '资源' : 'Resources'}>
+          <CommunityLink locale={locale} />
+        </NavDisclosure>
+        {official}
+      </nav> : official}
     </header>
     <main className="source-content">{children}
       {brand === 'wispaper' && <footer><CommunityLink locale={locale} /></footer>}

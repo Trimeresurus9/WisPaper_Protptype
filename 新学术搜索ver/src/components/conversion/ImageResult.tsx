@@ -105,7 +105,7 @@ export function ImageResult({
   const filetype = format.toUpperCase();
   return (
     <section className="im-panel im-result">
-      {!pre && header && work && createPortal(<ShareAction locale={locale} work={work} sample={job.sample} />, header)}
+      {!pre && header && work && createPortal(<ShareAction locale={locale} work={work} />, header)}
       {ppt ? (
         objects ? (
           <SlideWorkbench

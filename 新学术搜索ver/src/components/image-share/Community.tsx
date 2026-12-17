@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import { FeatureHero, FeaturePageFrame } from '../feature-seo/FeatureLandingLayout';
 import { SvgOriginal } from '../image-to-svg/SvgExamples';
-import { api, collection, isLocal, nameOf, strings, tool } from './api';
+import { collection, nameOf, strings, tool } from './api';
 import type { Case } from './catalog';
 import type { Format, Locale } from './types';
 import { CaseGrid, Credit } from './Gallery';
-import { Report, Trial, official, type View } from './Detail';
+import { figurePrompt } from './figurePrompts';
+import { Trial, official, type View } from './Detail';
 import { PptxLanding } from './PptxLanding';
 import './community.css';
 
@@ -27,17 +28,11 @@ function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind:
       setPrevious(ref.pathname + ref.search);
     }
     let alive = true;
-    const load = source === 'community'
-      ? api<View | null>('view', { id, format })
-      : official(format, locale, id);
-    load.then(data => {
-      if (alive) {
-        if (!data && source === 'community') location.reload();
-        else setView(data);
-      }
+    official(format, locale, id).then(data => {
+      if (alive) setView(data);
     }).catch(() => { if (alive) setView(null); });
     return () => { alive = false; };
-  }, [retry, id, format, locale, source]);
+  }, [retry, id, format, locale]);
   const all = collection(locale);
   const group = collection(locale, format);
   const backLink = (path: string) => previous.split('?')[0] === path ? previous : path;
@@ -45,12 +40,12 @@ function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind:
     <>
       <article className="ic-detail">
         <nav className="ic-crumbs" aria-label={t('面包屑', 'Breadcrumbs')}>
-          <a href={backLink(all)}>{t('社区案例', 'Community examples')}</a>
+          <a href={backLink(all)}>{t('科研绘图案例', 'Research Figure Examples')}</a>
           <ChevronRight size={15} aria-hidden="true" />
           <a href={backLink(group)}>{nameOf(format, locale)}</a>
         </nav>
         <h1>{item.title}</h1>
-        <Credit card={item} locale={locale} />
+        <Credit card={item} />
         <figure>
           <div className="is-ui">
             {view ? <Trial item={view} locale={locale} /> : (
@@ -62,12 +57,12 @@ function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind:
           </div>
           {item.caption && <figcaption>{item.caption}</figcaption>}
         </figure>
+        <ExamplePrompt text={figurePrompt(id, locale, format)} locale={locale} />
         <div className="ic-actions">
           <a className="ic-convert" href={tool(format, locale)}>
             {t('转换我的图片', 'Convert my image')} <ArrowRight size={16} />
           </a>
           {source === 'official' && format === 'svg' && <SvgOriginal id={id} locale={locale} />}
-          {isLocal() && <LocalReport item={item} locale={locale} />}
         </div>
       </article>
       {related.length > 0 && <section className="ic-related">
@@ -78,11 +73,39 @@ function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind:
   );
 }
 
-// The prototype's report form is only available after connecting to the local service.
-function LocalReport({ item, locale }: { item: Case; locale: Locale }) {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => setEnabled(true), []);
-  return enabled ? <Report item={item} locale={locale} /> : null;
+function ExamplePrompt({ text, locale }: { text: string; locale: Locale }) {
+  const t = strings(locale);
+  const prompt = useRef<HTMLParagraphElement>(null);
+  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle');
+  useEffect(() => {
+    if (state !== 'copied') return;
+    const timer = setTimeout(() => setState('idle'), 2000);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState('copied');
+    } catch {
+      if (prompt.current) window.getSelection()?.selectAllChildren(prompt.current);
+      setState('manual');
+    }
+  }
+
+  return (
+    <section className="ic-prompt">
+      <div>
+        <h2>{t('示例提示词', 'Example prompt')}</h2>
+        <button type="button" onClick={copy} aria-live="polite">
+          {state === 'copied' ? <><Check size={16} />{t('已复制', 'Copied')}</>
+            : <><Copy size={16} />{t('复制提示词', 'Copy prompt')}</>}
+        </button>
+      </div>
+      <p ref={prompt}>{text}</p>
+      {state === 'manual' && <p role="status">{t('请手动复制提示词。', 'Please copy the prompt manually.')}</p>}
+    </section>
+  );
 }
 
 function Collection({ locale, format, formats, page, pages, cards }: Extract<CommunityModel, { kind: 'collection' }>) {
@@ -110,10 +133,10 @@ function Collection({ locale, format, formats, page, pages, cards }: Extract<Com
   return (
     <>
       <FeatureHero
-        title={t('WisPaper 社区案例', 'WisPaper Community Examples')}
+        title={t('科研绘图案例', 'Research Figure Examples')}
         subtitle={t(
-          '从实验光路图到模型训练曲线，看看科研插图转成 SVG 或 PPTX 的效果。',
-          'Explore research figures in SVG and PowerPoint, from optical diagrams to model training curves.'
+          '浏览 SVG 和 PPTX 科研插图，复制示例提示词，试着转换自己的图片。',
+          'Explore SVG and PowerPoint figures and copy a prompt to try on your own image.'
         )}
         form={
           <nav className="fs-chips ic-filters" aria-label={t('格式', 'Format')}>
@@ -124,7 +147,6 @@ function Collection({ locale, format, formats, page, pages, cards }: Extract<Com
             )}
           </nav>
         }
-        trust={[t('仅展示 WisPaper 示例和作者授权公开的作品。', 'All examples are shared with permission.')]}
       />
       <div className="ic-gallery ic-collection">
         <CaseGrid cards={cards} locale={locale} wall />
@@ -145,21 +167,10 @@ function Collection({ locale, format, formats, page, pages, cards }: Extract<Com
 export function Community({ model }: { model: CommunityModel }) {
   const { locale } = model;
   const other = locale === 'zh' ? 'en' : 'zh';
-  useEffect(() => {
-    if (model.kind === 'pptx') return;
-    const refresh = () => location.reload();
-    const restore = (e: PageTransitionEvent) => { if (e.persisted) refresh(); };
-    window.addEventListener('pageshow', restore);
-    import.meta.hot?.on('image-shares:publication', refresh);
-    return () => {
-      window.removeEventListener('pageshow', restore);
-      import.meta.hot?.off('image-shares:publication', refresh);
-    };
-  }, []);
   if (model.kind === 'pptx') return <PptxLanding locale={locale} />;
   const languageHref = model.kind === 'collection'
     ? collection(other, model.format, model.page)
-    : collection(other, model.item.format) + (model.item.locale ? '' : '/' + model.item.id);
+    : collection(other, model.item.format) + '/' + model.item.id;
   return (
     <FeaturePageFrame page={{ brand: 'wispaper', feature: 'examples', locale }} still languageHref={languageHref}>
       {model.kind === 'detail' ? (

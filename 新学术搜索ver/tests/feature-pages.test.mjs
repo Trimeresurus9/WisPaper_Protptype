@@ -184,7 +184,7 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     const sourceGuide = html.slice(html.indexOf('id="image-guide"'),html.indexOf('id="after-download"'));
     const start = html.indexOf('id="examples"');
     const gallery = html.slice(start, html.indexOf('class="svg-guide-body"'));
-    assert.ok(gallery.includes(zh ? '社区案例' : 'Community examples'));
+    assert.ok(gallery.includes(zh ? '科研绘图案例' : 'Research Figure Examples'));
     assert.doesNotMatch(gallery, /role="tab"|aria-pressed=|精选案例|Featured/);
     const titles = zh
       ? ['LoRA 与 GraLoRA', 'DailyClue 类别分布', '机器人训练流程']
@@ -755,7 +755,7 @@ test('the component gallery has its own built entry and is linked from the proto
   }
 });
 
-test('community pages have complete crawl paths and only distinct results in the sitemap', async () => {
+test('research figures have copyable prompts, curated related examples and complete crawl paths', async () => {
   const origin = 'https://wispaper.ai';
   const sitemap = (await fetchPage('/sitemap-examples.xml')).html;
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
@@ -776,6 +776,11 @@ test('community pages have complete crawl paths and only distinct results in the
       const header = html.match(/<header\b[^>]*class="fs-header"[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
       const selected = [...header.matchAll(/<a href="([^"]+)" aria-current="page"/g)];
       assert.deepEqual(selected.map(match => match[1]), [all, all], path);
+      const resources = header.match(/<details class="fs-resources">([\s\S]*?)<\/details>/)?.[1] ?? '';
+      assert.ok(resources.includes(lang === 'zh' ? '<summary>资源' : '<summary>Resources'), path);
+      assert.ok(resources.includes('href="' + all + '"'), path);
+      assert.ok(resources.includes(lang === 'zh' ? '科研绘图案例' : 'Research Figure Examples'), path);
+      assert.doesNotMatch(html, /社区案例|Community examples|同意公开|shared with permission/i);
       for (const locale of ['en', 'zh']) {
         assert.ok(html.includes('rel="alternate" hrefLang="' + (locale === 'en' ? 'en' : 'zh-CN') +
           '" href="' + origin + path.replace(prefix + '/', '/' + locale + '/') + '"'), path);
@@ -798,6 +803,7 @@ test('community pages have complete crawl paths and only distinct results in the
     };
     const cards = await pages(all, [12,5]);
     assert.deepEqual(new Set(cards),new Set([...await pages(svg,[12,1]),...await pages(pptx,[4])]));
+    const prompts = new Set();
     for (const path of cards) {
       const html = await page(path);
       assert.match(html, /<figure><div class="is-ui"><div class="ic-still"><img src="[^"]+" alt="[^"]+"/);
@@ -805,11 +811,19 @@ test('community pages have complete crawl paths and only distinct results in the
       const format = path.includes('image-to-svg') ? 'svg' : 'pptx';
       assert.ok(html.includes('href="/app/tools/png-to-' + format + '?lang=' + lang + '"'));
       assert.equal(links(html).length, 3);
-      assert.ok(links(html).every(h => h !== path && h.startsWith(prefix + '/image-to-' + format + '/examples/')));
+      assert.equal(new Set(links(html)).size, 3);
+      assert.ok(links(html).every(h => h !== path && cards.includes(h)), path);
+      const section = html.match(/<section class="ic-prompt">([\s\S]*?)<\/section>/)?.[1] ?? '';
+      assert.ok(section.includes(lang === 'zh' ? '示例提示词' : 'Example prompt'), path);
+      assert.ok(section.includes(lang === 'zh' ? '复制提示词' : 'Copy prompt'), path);
+      const text = section.match(/<p>([^<]+)<\/p>/)?.[1];
+      assert.ok(text && !prompts.has(text), path);
+      prompts.add(text);
     }
     for (const path of [svg, pptx]) {
       const landing = (await fetchPage(path.slice(0,-9))).html;
-      assert.equal(links(landing).length, 3);
+      const picks = path === svg ? ['lora-gralora','dailyclue','robot-training'] : ['pipeline','expression','curves'];
+      assert.deepEqual(links(landing), picks.map(id => path + '/' + id));
       assert.ok(landing.includes('id="examples"') && landing.includes('href="' + path + '"'));
     }
     assert.equal((await fetchPage(all + '?page=1')).status,308);

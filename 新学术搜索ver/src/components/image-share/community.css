@@ -78,6 +78,14 @@
 .ic-still {padding:18px;background:#fff;border-radius:13px;border:1px solid #dce5ef}
 .ic-still img {display:block;object-fit:contain;width:100%;height:clamp(180px,min(45cqw,48dvh),590px)}
 .ic-detail figcaption {margin-top:16px;color:#455975;font-size:15px;line-height:1.8;text-wrap:pretty;max-width:82ch;overflow-wrap:anywhere}
+.ic-prompt {margin-top:20px;padding:16px 20px;border-radius:13px;background:#f2f6fc}
+.ic-prompt>div,.ic-prompt button {display:flex;align-items:center;gap:7px}
+.ic-prompt>div {justify-content:space-between;flex-wrap:wrap}
+.ic-prompt h2 {font-size:17px;font-weight:630;line-height:1.5}
+.ic-prompt button {padding:5px 0;color:var(--wp-blue-strong);font-size:14px;font-weight:550;cursor:pointer}
+.ic-prompt button:hover {text-decoration:underline}
+.ic-prompt p {font-size:15px;color:#344965;margin-top:8px;line-height:1.75;user-select:text}
+.ic-prompt [role=status] {font-size:14px;color:var(--wp-blue-strong)}
 .ic-actions {flex-wrap:wrap;margin-top:18px;gap:14px 24px}
 .ic-actions a.ic-convert {padding:11px 19px;gap:9px;border-radius:10px;background:#1265db;color:white;font-weight:580}
 .ic-actions a.ic-convert:hover {background:#1058bc;color:white}
@@ -88,6 +96,8 @@
   .ic-detail .is-scroll {padding:8px}
   .ic-detail .is-paper {width:min(100%,calc(62dvh * var(--ratio)))}
   .ic-detail figcaption {font-size:14px;margin-top:12px}
+  .ic-prompt {padding:13px 15px;margin-top:16px}
+  .ic-prompt h2 {font-size:16px}
   .ic-actions .svg-view-actions {order:3;flex-basis:100%;flex-wrap:wrap}
   .ic-related {margin-top:28px;padding-top:20px}
 }
