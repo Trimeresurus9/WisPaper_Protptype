@@ -1,12 +1,13 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import { imageFeatureOrigin as origin } from '../src/components/feature-seo/routes';
+import { featureOrigins, imageFeatureOrigin, type FeatureBrand } from '../src/components/feature-seo/routes';
 import { relatedIds } from '../src/components/image-share/figurePrompts';
-import { catalog, publishedSamples } from '../src/components/image-share/catalog';
+import { catalog, featuredExamples, featuredIds, publishedSamples } from '../src/components/image-share/catalog';
 import { collection, detail, home, nameOf, strings } from '../src/components/image-share/api';
 import { Community, type CommunityModel } from '../src/components/image-share/Community';
 import type { Format, Locale } from '../src/components/image-share/types';
 
+const communityOrigins = { wispaper: imageFeatureOrigin, qiewen: featureOrigins.qiewen };
 const limit = 12;
 const languages: Locale[] = ['zh','en'];
 const kinds: Format[] = ['svg','pptx'];
@@ -20,7 +21,8 @@ function inventory(locale: Locale) {
     .sort((a,b) => lead.indexOf(a.id) - lead.indexOf(b.id));
 }
 
-export function communityPaths(includeLegacy = false) {
+export function communityPaths(includeLegacy = false, brand: FeatureBrand = 'wispaper') {
+  if (brand === 'qiewen') return [collection('zh', 'svg'), ...featuredIds.svg.map(id => detail('svg', 'zh', id))];
   const paths = new Set<string>();
   for (const locale of languages) {
     paths.add(home('pptx',locale));
@@ -35,9 +37,9 @@ export function communityPaths(includeLegacy = false) {
   return [...paths];
 }
 
-export function communitySitemap() {
+export function communitySitemap(brand: FeatureBrand = 'wispaper') {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + communityPaths().map(p => '  <url><loc>' + origin + p + '</loc></url>').join('\n')
+    + communityPaths(false, brand).map(p => '  <url><loc>' + communityOrigins[brand] + p + '</loc></url>').join('\n')
     + '\n</urlset>\n';
 }
 
@@ -46,11 +48,12 @@ function initialData(model: CommunityModel) {
     dangerouslySetInnerHTML={{ __html: JSON.stringify({model}).replace(/</g,'\\u003c') }} />;
 }
 
-export function communityModel(path: string): CommunityModel | undefined {
-  const url = new URL(path, origin);
+export function communityModel(path: string, brand: FeatureBrand = 'wispaper'): CommunityModel | undefined {
+  const url = new URL(path, communityOrigins[brand]);
   const locale = url.pathname.split('/')[1] as Locale;
-  if (url.pathname === home('pptx', locale)) return {kind:'pptx', locale};
-  const cards = inventory(locale);
+  if (brand === 'qiewen' && !communityPaths(false, brand).includes(url.pathname)) return;
+  if (brand === 'wispaper' && url.pathname === home('pptx', locale)) return {kind:'pptx', brand, locale};
+  const cards = brand === 'qiewen' ? featuredExamples('svg', locale, brand) : inventory(locale);
   const formats = kinds.filter(f => cards.some(c => c.format === f));
   const format = formats.find(f => url.pathname.startsWith(collection(locale,f)));
   const group = cards.filter(c => !format || c.format === format);
@@ -58,19 +61,21 @@ export function communityModel(path: string): CommunityModel | undefined {
     const page = Number(url.searchParams.get('page') ?? 1);
     const pages = Math.ceil(group.length / limit);
     if (Number.isSafeInteger(page) && page >= 1 && page <= pages)
-      return {kind:'collection', locale, format, formats, page, pages, cards:group.slice((page-1)*limit, page*limit)};
+      return {kind:'collection', brand, locale, format, formats, page, pages, cards:group.slice((page-1)*limit, page*limit)};
   } else if (format && !url.searchParams.has('page')) {
     const item = group.find(c => detail(format, locale, c.id) === url.pathname)
-      ?? catalog(format,locale).find(c => detail(format,locale,c.id) === url.pathname);
+      ?? (brand === 'wispaper' && catalog(format,locale).find(c => detail(format,locale,c.id) === url.pathname));
     if (item) {
-      const related = relatedIds(item.id).map(id => cards.find(card => card.id === id)!);
-      return {kind:'detail', locale, item, related};
+      const related = brand === 'qiewen' ? cards.filter(card => card.id !== item.id)
+        : relatedIds(item.id).map(id => cards.find(card => card.id === id)!);
+      return {kind:'detail', brand, locale, item, related};
     }
   }
 }
 
 export function renderCommunity(model: CommunityModel, script: string, styles: string[]) {
-  const { locale } = model;
+  const { locale, brand } = model;
+  const origin = communityOrigins[brand];
   const t = strings(locale);
   const item = model.kind === 'detail' ? model.item : undefined;
   const format = model.kind === 'collection' ? model.format : undefined;
@@ -83,23 +88,24 @@ export function renderCommunity(model: CommunityModel, script: string, styles: s
     : format ? nameOf(format,locale) + t(' 案例：科研插图与图表',' Examples: Research Figures and Charts')
     : t('科研绘图案例：SVG 与 PPTX','Research Figure Examples: SVG and PPTX'))
     + (model.kind === 'collection' && model.page > 1 ? t(' · 第 ' + model.page + ' 页',' · Page ' + model.page) : '')
-    + ' | WisPaper';
+    + (brand === 'qiewen' ? '｜切问学术' : ' | WisPaper');
   const description = item?.caption || item?.title || title;
   const body = renderToString(<Community model={model}/>);
   const page = <html lang={t('zh-CN','en')}>
     <head>
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <link rel="icon" type="image/webp" href="/feature-seo/wispaper.webp" />
+      <link rel="icon" type="image/webp" href={'/feature-seo/' + brand + '.webp'} />
       <title>{title}</title>
       <link rel="canonical" href={url(locale)} />
       {legacy && <meta name="robots" content="noindex" />}
-      {languages.map(lang =>
+      {brand === 'wispaper' && languages.map(lang =>
         <link key={lang} rel="alternate" hrefLang={lang === 'zh' ? 'zh-CN' : 'en'} href={url(lang)} />)}
       <meta name="description" content={description} />
       <meta property="og:title" content={title}/>
       <meta property="og:url" content={url(locale)}/>
       <meta property="og:description" content={description}/>
+      {brand === 'qiewen' && <meta property="og:site_name" content="切问学术"/>}
       {item && <meta property="og:image" content={origin + item.poster}/>}
       {styles.map(href => <link key={href} rel="stylesheet" href={href} />)}
     </head>

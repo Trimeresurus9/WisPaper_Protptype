@@ -1,31 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Locale } from '../feature-seo/content';
+import type { Brand, Locale } from '../feature-seo/content';
 import { trackFeatureInteraction } from '../feature-seo/featureTaskState';
-import { saveSvgTask, svgTasks, svgToolPath, taskIdFromHash, taskLink, type SvgSurface, type SvgTask } from './tasks';
+import { svgStore, svgToolPath, taskIdFromHash, taskLink, type SvgSurface, type SvgTask } from './tasks';
 import { checkInput, ImageError, traceImage, type ImageProblem } from './vectorize';
 import { useLocalTasks } from '../conversion/localTasks';
 
 type Problem = ImageProblem | 'single' | 'restore' | 'storage' | 'remove' | 'sample';
-export const svgToolHref = (locale: Locale) => svgToolPath + '?lang=' + locale;
+export function svgToolHref(locale: Locale, brand: Brand = 'wispaper') {
+  const preview = brand === 'qiewen' && location.pathname.startsWith('/qiewen/');
+  return (preview ? '/qiewen' : '') + svgToolPath + '?lang=' + locale;
+}
 export async function opticsImage(){
   const response=await fetch('/tool-figures/optics.png');
   if(!response.ok)throw Error();
   return new File([await response.blob()], 'Beam_splitter.png', { type: 'image/png' });
 }
 
-export function useSvgWorkspace(locale: Locale, surface: SvgSurface) {
-  const local = useLocalTasks(svgTasks, surface !== 'landing');
+export function useSvgWorkspace(locale: Locale, surface: SvgSurface, brand: Brand = 'wispaper') {
+  const store = svgStore(brand);
+  const local = useLocalTasks(store, surface !== 'landing');
   const { task } = local;
   const [opening, setOpening] = useState(false);
   const [problem, setProblem] = useState<Problem>();
   const serial = useRef(0);
-  const context = { feature: 'image-to-svg', brand: 'wispaper', locale, surface } as const;
+  const context = { feature: 'image-to-svg', brand, locale, surface } as const;
   const track = (name: Parameters<typeof trackFeatureInteraction>[1]) => trackFeatureInteraction(context, name);
 
   useEffect(() => {
     const id = taskIdFromHash();
     track('page_view');
-    if (id && surface === 'landing') location.replace(taskLink(svgToolHref(locale), id));
+    if (id && surface === 'landing') location.replace(taskLink(svgToolHref(locale, brand), id));
     const reopen = (event: PageTransitionEvent) => {
       if (event.persisted && surface === 'landing') setOpening(false);
     };
@@ -57,7 +61,7 @@ export function useSvgWorkspace(locale: Locale, surface: SvgSurface) {
     if (surface === 'landing') {
       setOpening(true);
       try {
-        await saveSvgTask(next);
+        await store.save(next);
       } catch {
         if (generation === serial.current) {
           setOpening(false);
@@ -65,7 +69,7 @@ export function useSvgWorkspace(locale: Locale, surface: SvgSurface) {
         }
         return;
       }
-      if (generation === serial.current) location.assign(taskLink(svgToolHref(locale), next.id));
+      if (generation === serial.current) location.assign(taskLink(svgToolHref(locale, brand), next.id));
       return;
     }
     local.begin(next);
@@ -100,7 +104,7 @@ export function useSvgWorkspace(locale: Locale, surface: SvgSurface) {
     if (!task || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     try {
-      await saveSvgTask(task);
+      await store.save(task);
       location.assign(taskLink(base, task.id));
     } catch {
       setProblem('storage');

@@ -10,11 +10,10 @@ interface Wallet {
 }
 
 const initialWallet: Wallet = { credits: 50_000, paidDownloadIds: [], revision: 0 };
-const databaseName = 'wispaper-mock-credits';
 type Change = (wallet: Wallet) => Wallet;
 
 // One read/write transaction serializes balance changes and result purchases across tabs.
-async function accessWallet(change?: Change): Promise<Wallet> {
+async function accessWallet(databaseName: string, change?: Change): Promise<Wallet> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const open = indexedDB.open(databaseName, 1);
     open.onupgradeneeded = () => open.result.createObjectStore('account');
@@ -52,7 +51,8 @@ async function accessWallet(change?: Change): Promise<Wallet> {
 
 export class InsufficientCredits extends Error {}
 
-export function useMockCredits() {
+export function useMockCredits(brand: 'wispaper' | 'qiewen' = 'wispaper') {
+  const databaseName = brand + '-mock-credits';
   const [wallet, setWallet] = useState(initialWallet);
   const [ready, setReady] = useState(false);
   const channel = useRef<BroadcastChannel | null>(null);
@@ -64,7 +64,7 @@ export function useMockCredits() {
   useEffect(() => {
     let active = true;
     const refresh = () => {
-      void accessWallet().then(next => { if (active) receive(next); }).catch(() => {}).finally(() => { if (active) setReady(true); });
+      void accessWallet(databaseName).then(next => { if (active) receive(next); }).catch(() => {}).finally(() => { if (active) setReady(true); });
     };
     const updates = typeof BroadcastChannel === 'function' ? new BroadcastChannel(databaseName) : null;
     if (updates) updates.onmessage = refresh;
@@ -77,10 +77,10 @@ export function useMockCredits() {
       channel.current = null;
       updates?.close();
     };
-  }, []);
+  }, [databaseName]);
 
   async function save(change: Change) {
-    const next = await accessWallet(change);
+    const next = await accessWallet(databaseName, change);
     receive(next);
     channel.current?.postMessage(next.revision);
   }

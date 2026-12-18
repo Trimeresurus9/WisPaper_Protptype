@@ -49,7 +49,7 @@
       ]
     },
     {
-      "source": "/zh/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal)",
+      "source": "/zh/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal|image-to-svg)",
       "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
       "destination": "/feature-pages/qiewen/zh/:feature.html"
     },
@@ -62,6 +62,26 @@
       "source": "/:locale(en|zh)/image-to-pptx",
       "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
       "destination": "/feature-pages/wispaper/:locale/image-to-pptx.html"
+    },
+    {
+      "source": "/qiewen/zh/image-to-svg/examples",
+      "missing": [{ "type": "query", "key": "page" }],
+      "destination": "/feature-pages/qiewen/zh/image-to-svg/examples.html"
+    },
+    {
+      "source": "/qiewen/zh/image-to-svg/examples/:id",
+      "destination": "/feature-pages/qiewen/zh/image-to-svg/examples/:id.html"
+    },
+    {
+      "source": "/zh/image-to-svg/examples",
+      "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "missing": [{ "type": "query", "key": "page" }],
+      "destination": "/feature-pages/qiewen/zh/image-to-svg/examples.html"
+    },
+    {
+      "source": "/zh/image-to-svg/examples/:id",
+      "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/feature-pages/qiewen/zh/image-to-svg/examples/:id.html"
     },
     {
       "source": "/:locale(en|zh)/:tool(image-to-svg|image-to-pptx)/examples/:id",
@@ -91,11 +111,11 @@
       "destination": "/feature-pages/wispaper/sitemap-examples.xml"
     },
     {
-      "source": "/qiewen/zh/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal)",
+      "source": "/qiewen/zh/:feature(paper-review|literature-review|idea-discovery|nsfc-proposal|image-to-svg)",
       "destination": "/feature-pages/qiewen/zh/:feature.html"
     },
     {
-      "source": "/:name(robots\\.txt|sitemap\\.xml|sitemap-features\\.xml)",
+      "source": "/:name(robots\\.txt|sitemap\\.xml|sitemap-features\\.xml|sitemap-examples\\.xml)",
       "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
       "destination": "/feature-pages/qiewen/:name"
     },
@@ -104,7 +124,7 @@
       "destination": "/feature-pages/wispaper/:name"
     },
     {
-      "source": "/qiewen/:name(robots\\.txt|sitemap\\.xml|sitemap-features\\.xml)",
+      "source": "/qiewen/:name(robots\\.txt|sitemap\\.xml|sitemap-features\\.xml|sitemap-examples\\.xml)",
       "destination": "/feature-pages/qiewen/:name"
     },
     {
@@ -118,6 +138,12 @@
     },
     { "source": "/mock/:path*", "destination": "/index.html" },
     { "source": "/scholar-search", "destination": "/index.html" },
+    { "source": "/qiewen/app/tools/png-to-svg", "destination": "/qiewen-svg.html" },
+    {
+      "source": "/app/tools/png-to-svg",
+      "has": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/qiewen-svg.html"
+    },
     { "source": "/app/:path*", "destination": "/index.html" },
     { "source": "/landing", "destination": "/index.html" }
   ]

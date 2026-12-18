@@ -31,3 +31,7 @@ body:has(.svg-figure-reader[open]){overflow:hidden}
  .svg-example-stage[data-zoomed] .svg-example-viewport {height:min(46dvh,400px)}
  .svg-fit-art {width:min(calc(100cqw - 10px),calc((100cqh - 10px) * var(--figure-ratio)))}
 }
+@media(max-width:350px){
+ .fs-examples[data-brand=qiewen] .svg-view-actions {gap:4px}
+ .fs-examples[data-brand=qiewen] .svg-view-actions :is(a,button) {padding-inline:6px}
+}

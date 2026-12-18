@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import { FeatureHero, FeaturePageFrame } from '../feature-seo/FeatureLandingLayout';
+import type { FeatureBrand } from '../feature-seo/routes';
 import { SvgOriginal } from '../image-to-svg/SvgExamples';
-import { collection, nameOf, strings, tool } from './api';
-import type { Case } from './catalog';
+import { collection, detail, nameOf, strings, tool } from './api';
+import { featuredIds, type Case } from './catalog';
 import type { Format, Locale } from './types';
 import { CaseGrid, Credit } from './Gallery';
 import { figurePrompt } from './figurePrompts';
@@ -12,12 +13,13 @@ import { PptxLanding } from './PptxLanding';
 import './community.css';
 
 export type CommunityModel =
-  | { kind: 'pptx'; locale: Locale }
-  | { kind: 'collection'; locale: Locale; formats: Format[]; format?: Format; page: number; pages: number; cards: Case[] }
-  | { kind: 'detail'; locale: Locale; item: Case; related: Case[] };
+  | { kind: 'pptx'; brand: 'wispaper'; locale: Locale }
+  | { kind: 'collection'; brand: FeatureBrand; locale: Locale; formats: Format[]; format?: Format; page: number; pages: number; cards: Case[] }
+  | { kind: 'detail'; brand: FeatureBrand; locale: Locale; item: Case; related: Case[] };
 
-function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind: 'detail'}>) {
+function ExampleDetail({ item, related, locale, brand }: Extract<CommunityModel, {kind: 'detail'}>) {
   const { id, format, source } = item;
+  const qiewen = brand === 'qiewen';
   const t = strings(locale);
   const [view, setView] = useState<View | null>();
   const [retry, setRetry] = useState(0);
@@ -40,9 +42,9 @@ function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind:
     <>
       <article className="ic-detail">
         <nav className="ic-crumbs" aria-label={t('面包屑', 'Breadcrumbs')}>
-          <a href={backLink(all)}>{t('科研绘图案例', 'Research Figure Examples')}</a>
+          <a href={qiewen ? '../../image-to-svg' : backLink(all)}>{qiewen ? '图片转 SVG' : t('科研绘图案例', 'Research Figure Examples')}</a>
           <ChevronRight size={15} aria-hidden="true" />
-          <a href={backLink(group)}>{nameOf(format, locale)}</a>
+          <a href={qiewen ? '../examples' : backLink(group)}>{qiewen ? '科研绘图案例' : nameOf(format, locale)}</a>
         </nav>
         <h1>{item.title}</h1>
         <Credit card={item} />
@@ -59,7 +61,7 @@ function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind:
         </figure>
         <ExamplePrompt text={figurePrompt(id, locale, format)} locale={locale} />
         <div className="ic-actions">
-          <a className="ic-convert" href={tool(format, locale)}>
+          <a className="ic-convert" href={qiewen ? '../../..' + tool(format, locale) : tool(format, locale)}>
             {t('转换我的图片', 'Convert my image')} <ArrowRight size={16} />
           </a>
           {source === 'official' && format === 'svg' && <SvgOriginal id={id} locale={locale} />}
@@ -67,7 +69,7 @@ function ExampleDetail({ item, related, locale }: Extract<CommunityModel, {kind:
       </article>
       {related.length > 0 && <section className="ic-related">
         <h2>{t('相关案例', 'Related examples')}</h2>
-        <CaseGrid cards={related} locale={locale} lazy />
+        <CaseGrid cards={related} locale={locale} directory={qiewen ? './' : undefined} lazy />
       </section>}
     </>
   );
@@ -108,14 +110,15 @@ function ExamplePrompt({ text, locale }: { text: string; locale: Locale }) {
   );
 }
 
-function Collection({ locale, format, formats, page, pages, cards }: Extract<CommunityModel, { kind: 'collection' }>) {
+function Collection({ brand, locale, format, formats, page, pages, cards }: Extract<CommunityModel, { kind: 'collection' }>) {
+  const qiewen = brand === 'qiewen';
   const t = strings(locale);
   const pageHref = (p: number) => collection(locale, format, p);
 
   // Native navigation preserves history. The same offset is used for the
   // breadcrumb when it returns to a previously visited page of this list.
   useEffect(() => {
-    const key = 'examples-scroll:' + pageHref(page);
+    const key = 'examples-scroll:' + (qiewen ? 'qiewen:' : '') + pageHref(page);
     const remember = () => {
       try { sessionStorage.setItem(key, String(window.scrollY)); } catch {}
     };
@@ -128,17 +131,17 @@ function Collection({ locale, format, formats, page, pages, cards }: Extract<Com
     }
     window.addEventListener('pagehide', remember);
     return () => window.removeEventListener('pagehide', remember);
-  }, [format, locale, page]);
+  }, [qiewen, format, locale, page]);
 
   return (
     <>
       <FeatureHero
         title={t('科研绘图案例', 'Research Figure Examples')}
-        subtitle={t(
+        subtitle={qiewen ? '打开案例，放大查看细节或下载 SVG 原件。' : t(
           '浏览 SVG 和 PPTX 科研插图，复制示例提示词，试着转换自己的图片。',
           'Explore SVG and PowerPoint figures and copy a prompt to try on your own image.'
         )}
-        form={
+        form={!qiewen &&
           <nav className="fs-chips ic-filters" aria-label={t('格式', 'Format')}>
             {[undefined, ...formats].map(kind =>
               <a className="fs-chip" key={kind || 'all'} href={collection(locale, kind)} aria-current={format === kind ? 'page' : undefined}>
@@ -149,7 +152,7 @@ function Collection({ locale, format, formats, page, pages, cards }: Extract<Com
         }
       />
       <div className="ic-gallery ic-collection">
-        <CaseGrid cards={cards} locale={locale} wall />
+        <CaseGrid cards={cards} locale={locale} directory={qiewen ? './examples/' : undefined} wall />
         {pages > 1 && (
           <nav className="ic-pager" aria-label={t('分页', 'Pagination')}>
             {page > 1 && <a rel="prev" href={pageHref(page - 1)} aria-label={t('上一页', 'Previous page')}><ChevronLeft size={18} /></a>}
@@ -165,14 +168,17 @@ function Collection({ locale, format, formats, page, pages, cards }: Extract<Com
 }
 
 export function Community({ model }: { model: CommunityModel }) {
-  const { locale } = model;
+  const { brand, locale } = model;
   const other = locale === 'zh' ? 'en' : 'zh';
   if (model.kind === 'pptx') return <PptxLanding locale={locale} />;
   const languageHref = model.kind === 'collection'
     ? collection(other, model.format, model.page)
-    : collection(other, model.item.format) + '/' + model.item.id;
+    : detail(model.item.format, other, model.item.id);
+  const peerPath = model.kind === 'collection'
+    ? model.format === 'svg' && model.page === 1 ? collection('zh', 'svg') : undefined
+    : model.item.format === 'svg' && featuredIds.svg.includes(model.item.id) ? detail('svg', 'zh', model.item.id) : undefined;
   return (
-    <FeaturePageFrame page={{ brand: 'wispaper', feature: 'examples', locale }} still languageHref={languageHref}>
+    <FeaturePageFrame page={{ brand, feature: 'examples', locale, peerPath, detail: model.kind === 'detail' }} still languageHref={languageHref}>
       {model.kind === 'detail' ? (
         <div className="ic-gallery ic-collection"><ExampleDetail {...model} /></div>
       ) : <Collection {...model} />}

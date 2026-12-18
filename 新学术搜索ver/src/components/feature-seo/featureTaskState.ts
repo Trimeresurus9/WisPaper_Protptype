@@ -18,7 +18,7 @@ export type LocalFeatureTask = FeatureContext & FeatureDraft & {
   started: boolean;
 };
 
-type InteractionContext = FeatureContext | { feature:'image-to-svg'; brand:'wispaper'; locale:Locale; surface:SvgSurface; reviewMode?: never };
+type InteractionContext = FeatureContext | { feature:'image-to-svg'; brand:Brand; locale:Locale; surface:SvgSurface; reviewMode?: never };
 function reviewModeFor({ feature, reviewMode }: InteractionContext) {
   return feature === 'literature-review' ? (reviewMode === 'deep' ? 'deep' : 'quick') : undefined;
 }

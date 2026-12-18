@@ -29,7 +29,7 @@
 .svg-steps h3 {margin:9px 0 0;color:var(--ink);font-size:var(--svg-h3);font-weight:650;line-height:1.4}
 .svg-steps li::before {content:counter(step);display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#e8f1fb;color:#1365ae;font-size:13px;font-weight:700}
 .svg-steps li p {margin:8px 0 0}
-/* Can Nano Banana make SVG */
+/* Existing vectors */
 .svg-answer>p {margin:14px 0 0;max-width:72ch}
 /* Keep old comparison links pointing to the new topic. */
 .svg-versus {position:relative}

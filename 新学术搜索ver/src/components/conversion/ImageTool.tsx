@@ -19,7 +19,7 @@ import {
 import './image-tool.css';
 
 type PanelProps = ImageProps & { state: ImageState };
-function Intake({ format, locale, pre, state, pick }: PanelProps & { pick: () => void }) {
+function Intake({ format, locale, pre, state, pick, brand }: PanelProps & { pick: () => void }) {
   const t = strings(locale);
   const [drag, setDrag] = useState(false);
   const recent = !pre && !!state.rows.length;
@@ -64,7 +64,7 @@ function Intake({ format, locale, pre, state, pick }: PanelProps & { pick: () =>
           remove={state.remove}
           rows={state.rows.map((row) => (canDelete(row, state.now) ? row : { ...row, status: 'working' }))}
         />
-      ) : (
+      ) : brand === 'qiewen' ? null : (
         <ImageDemo format={format} locale={locale} />
       )}
     </section>
@@ -307,15 +307,16 @@ function Progress({ format, locale, state, job, url }: PanelProps & { job: Job; 
   );
 }
 
-export function ImageTool({ locale, format, pre, onBack }: ImageProps & { onBack: () => void }) {
+export function ImageTool({ locale, format, pre, brand, onBack }: ImageProps & { onBack: () => void }) {
   const t = strings(locale);
-  const state = useImageJobs({ locale, format, pre });
+  const state = useImageJobs({ locale, format, pre, brand });
+  const qiewen = brand === 'qiewen';
   const { phase } = state;
   const task = pre && phase === 'draft' ? undefined : state.task;
   const [header, setHeader] = useState<HTMLElement | null>(null);
   const ref = useRef<HTMLInputElement>(null);
   const pick = () => ref.current?.click();
-  const url = useImageUrl(format === 'svg' && phase === 'ready' ? undefined : task?.file);
+  const url = useImageUrl(!qiewen && format === 'svg' && phase === 'ready' ? undefined : task?.file);
   const confirming = phase === 'draft' || (!pre && phase === 'failed');
   const step = !task || confirming || phase === 'uploading' ? 0 : phase === 'ready' ? 2 : 1;
   const steps = [
@@ -323,13 +324,14 @@ export function ImageTool({ locale, format, pre, onBack }: ImageProps & { onBack
     format === 'pptx' ? t('生成 PPTX', 'Generate PPTX') : t('转换进度', 'Conversion progress'),
     t('结果预览', 'Preview result'),
   ];
-  const props = { format, locale, state, pre };
+  const props = { format, locale, state, pre, brand };
   return (
-    <main className="im-tool" lang={locale} data-kind={format} data-optimized={!pre}>
+    <main className="im-tool" lang={locale} data-brand={brand} data-kind={format} data-optimized={!pre}>
       <header ref={setHeader}>
-        <button className="im-back" aria-label={t('返回工具列表', 'Back to tools')} onClick={onBack}>
+        <button className="im-back" aria-label={qiewen ? '返回图片转 SVG 首页' : t('返回工具列表', 'Back to tools')} onClick={onBack}>
           <ArrowLeft size={19} />
         </button>
+        {qiewen && <><img src="/feature-seo/qiewen.webp" alt="" width="24" height="24"/><strong>切问学术</strong></>}
         <h1>{nameOf(format, locale)}</h1>
       </header>
       <div className="im-layout">

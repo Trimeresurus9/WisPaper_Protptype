@@ -26,13 +26,16 @@ export function ImageResult({
   format,
   locale,
   pre,
+  brand,
   job,
   state,
   url,
   header,
 }: ImageProps & { job: Job; state: ImageState; url: string; header: HTMLElement | null }) {
   const t = strings(locale);
-  const wallet = useMockCredits();
+  const wallet = useMockCredits(brand);
+  const qiewen = brand === 'qiewen';
+  const [showSource, setShowSource] = useState(false);
   const paid = wallet.isDownloadPaid(job.id);
   const ppt = format === 'pptx';
   const cost = ppt ? IMAGE_PPTX_DOWNLOAD_COST : previewCost;
@@ -82,7 +85,7 @@ export function ImageResult({
           : job.presentation!
         : new Blob([svgDocument(job.drawing!)], { type: 'image/svg+xml;charset=utf-8' });
       if (!paid) await wallet.payForDownload(job.id, cost);
-      downloadFile(file, ppt ? title : 'editable.svg');
+      downloadFile(file, ppt ? title : qiewen ? '科研插图.svg' : 'editable.svg');
       setDownloaded(true);
     } catch (error) {
       setError(
@@ -128,9 +131,14 @@ export function ImageResult({
       ) : (
         drawing && (
           <div className="im-vector">
-            <div className="im-toolbar">editable.svg</div>
+            <div className="im-toolbar">
+              {qiewen ? <div className="im-compare" role="group" aria-label="对照原图">
+                <button aria-pressed={showSource} onClick={() => setShowSource(true)}>原图</button>
+                <button aria-pressed={!showSource} onClick={() => setShowSource(false)}>SVG 预览</button>
+              </div> : 'editable.svg'}
+            </div>
             <div className="im-vector-stage">
-              <SvgPreview drawing={drawing} locale={locale} />
+              {showSource ? <img src={url} alt="上传的原图"/> : <SvgPreview drawing={drawing} locale={locale} />}
             </div>
           </div>
         )
@@ -157,10 +165,12 @@ export function ImageResult({
               : t('支付并下载（' + costLabel + ' 积分）', 'Pay and download (' + costLabel + ' credits)')}
         </button>
         {!pre && downloaded && <DownloadStarted locale={locale} />}
+        {qiewen && downloaded && <p role="status">已开始下载，再次下载免费。</p>}
         <button className="im-button im-another" disabled={busy} onClick={() => state.open()}>
           {t('转换另一张图片', 'Convert another image')}
         </button>
         {!pre && job.prompt && <Receipt locale={locale} prompt={job.prompt} />}
+        {qiewen && <p className="im-limit">本地描摹预览，支付仅作模拟。</p>}
         {!pre && ppt && (
           <p className="im-limit">
             {job.sample

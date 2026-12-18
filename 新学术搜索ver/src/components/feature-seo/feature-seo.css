@@ -73,8 +73,7 @@ body:has(.fs-page) { margin: 0; }
 .fs-resources summary { font-weight: 500; font-size: 14px; }
 .fs-resources summary:hover, .fs-resources[open] summary, .fs-resources:has([aria-current="page"]) summary { color: var(--wp-blue); }
 .fs-mobile-nav .fs-nav, .fs-resource-links { position: absolute; top: 100%; display: grid; gap: 0; width: max-content; min-width: 150px; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: white; box-shadow: 0 10px 24px rgb(20 40 61 / 10%); }
-.fs-mobile-nav .fs-nav { left: 0; }
-.fs-header[data-brand="wispaper"] .fs-mobile-nav .fs-nav { left: 50%; transform: translateX(-50%); max-height: calc(100dvh - 64px); overflow-y: auto; }
+.fs-mobile-nav .fs-nav { left: 50%; transform: translateX(-50%); max-height: calc(100dvh - 64px); overflow-y: auto; }
 .fs-mobile-resources { display: grid; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--rule); }
 .fs-mobile-resources span { padding-inline: 12px; color: var(--fs-muted); font-size: 12px; }
 .fs-resource-links { right: 0; }
@@ -85,6 +84,10 @@ body:has(.fs-page) { margin: 0; }
 .fs-header[data-brand="wispaper"] .fs-brand { flex-shrink: 0; }
 .fs-header-actions { margin-inline-start: auto; gap: 6px; }
 .fs-header-actions .fs-language { color: var(--fs-muted); }
+.fs-platform { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 500; }
+.fs-header-actions .fs-platform { padding: 8px 10px; color: #365773; border-radius: 8px; }
+.fs-header-actions .fs-platform:hover, .fs-mobile-nav .fs-platform:hover { color: var(--wp-blue-strong); background: var(--tint); }
+.fs-platform svg { color: var(--wp-blue-strong); }
 .fs-header-actions a { font-size: 14px; }
 .fs-signin { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 10px; color: #374151; font-weight: 500; }
 .fs-start {
@@ -149,6 +152,8 @@ body:has(.fs-page) { margin: 0; }
 @container fs-header (width > 1320px) {
   .fs-header:lang(en) .fs-header-inner { gap: 32px; }
   .fs-header:lang(en) .fs-desktop-nav .fs-nav { gap: 20px; }
+  .fs-header:lang(en):has(.fs-platform) .fs-header-inner { gap: 18px; }
+  .fs-header:lang(en):has(.fs-platform) .fs-desktop-nav .fs-nav { gap: 18px; }
 }
 @container fs-header (1024px <= width < 1200px) {
   .fs-page:lang(en) .fs-header-inner { width: calc(100% - 32px); gap: 12px; }
@@ -159,14 +164,22 @@ body:has(.fs-page) { margin: 0; }
   .fs-page:lang(en) .fs-header-actions .fs-start { padding-inline: 10px; }
   .fs-page:lang(en) .fs-header-actions .fs-language svg { display: none; }
 }
-@container fs-header (820px < width < 1024px) {
-  .fs-header[data-brand="wispaper"] .fs-desktop-nav { display: none; }
-  .fs-header[data-brand="wispaper"] .fs-mobile-nav { display: block; }
+@container fs-header (1200px <= width < 1240px) {
+  .fs-header:lang(en):has(.fs-platform) .fs-header-inner { gap: 12px; }
+  .fs-header:lang(en):has(.fs-platform) .fs-desktop-nav .fs-nav { gap: 12px; }
+}
+@container fs-header (width < 1120px) {
+  .fs-header:lang(en):has(.fs-platform) .fs-desktop-nav,
+  .fs-header:lang(en) .fs-header-actions .fs-platform { display: none; }
+  .fs-header:lang(en):has(.fs-platform) .fs-mobile-nav { display: block; }
+}
+@container fs-header (width < 1024px) {
+  .fs-desktop-nav { display: none; }
+  .fs-mobile-nav { display: block; }
+  .fs-header-actions .fs-platform { display: none; }
 }
 @container fs-header (max-width: 820px) {
   .fs-header-inner { min-height: 56px; width: calc(100% - 32px); gap: 12px; }
-  .fs-desktop-nav { display: none; }
-  .fs-mobile-nav { display: block; }
   .fs-header-actions { gap: 2px; }
   .fs-header-actions a { font-size: 13px; }
   .fs-signin { display: none; }

@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
-import type { Locale } from '../feature-seo/content';
-import { pptxToolPath, svgCopy } from './content';
+import { pptxToolPath, type getSvgCopy } from './content';
 import './svg-guide.css';
 
 function SourceSwatch({kind}: {kind: 'diagram' | 'chart' | 'gradient'}) {
@@ -30,18 +29,18 @@ function SourceSwatch({kind}: {kind: 'diagram' | 'chart' | 'gradient'}) {
   </svg>;
 }
 
-export function SvgGuide({locale, children}: {locale:Locale; children:React.ReactNode}) {
-  const all = svgCopy[locale], copy = all.guide;
+export function SvgGuide({content: all, children}: {content: ReturnType<typeof getSvgCopy>; children:React.ReactNode}) {
+  const copy = all.guide;
   return <div className="svg-guide-body">
     <section className="svg-guide-section svg-steps" id="how-it-works" aria-labelledby="steps-heading">
       <h2 id="steps-heading">{all.steps.title}</h2>
       <ol>{all.steps.items.map((step, i) => <li key={step.name} id={'svg-step-' + (i+1)}><h3>{step.name}</h3><p>{step.text}</p></li>)}</ol>
     </section>
-    <section className="svg-guide-section svg-answer" id="nano-banana-svg" aria-labelledby="answer-heading">
+    {'answer' in all && <section className="svg-guide-section svg-answer" id="nano-banana-svg" aria-labelledby="answer-heading">
       <h2 id="answer-heading">{all.answer.title}</h2>
       {all.answer.paragraphs.map(text => <p key={text}>{text}</p>)}
-    </section>
-    <section className="svg-guide-section svg-versus" id="vector-redraw-vs-diffusion" aria-labelledby="versus-heading">
+    </section>}
+    {'versus' in all && <section className="svg-guide-section svg-versus" id="vector-redraw-vs-diffusion" aria-labelledby="versus-heading">
       <span className="svg-legacy-anchor" id="vs-tracing" aria-hidden="true"/>
       <h2 id="versus-heading">{all.versus.title}</h2>
       <div className="svg-versus-table"><table>
@@ -49,7 +48,7 @@ export function SvgGuide({locale, children}: {locale:Locale; children:React.Reac
         <tbody>{all.versus.rows.map(([label, redraw, diffusion]) => <tr key={label}><th scope="row">{label}</th><td>{redraw}</td><td>{diffusion}</td></tr>)}</tbody>
       </table></div>
       <p className="svg-versus-note">{all.versus.note}</p>
-    </section>
+    </section>}
     <section className="svg-guide-section svg-source-section" id="image-guide" aria-labelledby="source-heading">
       <h2 id="source-heading">{copy.sourceTitle}</h2>
       <dl className="svg-source-list">
@@ -59,18 +58,18 @@ export function SvgGuide({locale, children}: {locale:Locale; children:React.Reac
         </div>)}
       </dl>
     </section>
-    <section className="svg-guide-section svg-uses" id="after-download" aria-labelledby="use-heading">
+    {'uses' in copy && <section className="svg-guide-section svg-uses" id="after-download" aria-labelledby="use-heading">
       <h2 id="use-heading">{copy.useTitle}</h2>
       <dl>{copy.uses.map(({name,text}) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
       <p className="svg-uses-note">{copy.usesNote}</p>
-    </section>
-    <section className="svg-guide-section svg-formats" id="format-guide" aria-labelledby="format-heading">
+    </section>}
+    {'formats' in copy && <section className="svg-guide-section svg-formats" id="format-guide" aria-labelledby="format-heading">
       <h2 id="format-heading">{copy.formatTitle}</h2>
       <dl>{copy.formats.map(({goal,advice},i) => <div key={goal}><dt>{goal}</dt><dd>{advice}
         {i===0 && <a href="#svg-upload">{copy.upload}<ArrowUp size={15}/></a>}
         {i===1 && <a href={pptxToolPath}>{copy.pptx}<ArrowUpRight size={15}/></a>}
       </dd></div>)}</dl>
-    </section>
+    </section>}
     {children}
   </div>;
 }

@@ -1,4 +1,5 @@
 import { examples } from '../image-to-svg/SvgExamples';
+import type { FeatureBrand } from '../feature-seo/routes';
 import { strings } from './api';
 import type { Card, Format, Locale } from './types';
 
@@ -79,14 +80,17 @@ export function publishedSamples(format: Format, locale: Locale) {
 }
 
 // Tool homepages show a hand-picked subset, in editorial order.
-const featuredIds: Record<Format, string[]> = {
+export const featuredIds: Record<Format, string[]> = {
   svg: ['lora-gralora', 'dailyclue', 'robot-training'],
   pptx: ['pipeline', 'expression', 'curves'],
 };
 
-export function featuredExamples(format: Format, locale: Locale) {
+export function featuredExamples(format: Format, locale: Locale, brand: FeatureBrand = 'wispaper') {
   const cards = publishedSamples(format, locale);
-  return featuredIds[format].map(id => cards.find(card => card.id === id)!);
+  return featuredIds[format].map(id => {
+    const card = cards.find(c => c.id === id)!;
+    return brand === 'qiewen' ? { ...card, byline: '切问学术示例' } : card;
+  });
 }
 
 const captions: Record<string, [string, string]> = {
