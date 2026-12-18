@@ -46,17 +46,17 @@ export const examples = [
 ] as const;
 
 
-type Example = typeof examples[number];
+type Example = {
+  id: string; width: number; height: number; focus: readonly number[];
+  title: string; alt: string; caption: string; href: string; preview?: string;
+};
 
-function FigureFileLinks({id, locale}: {id:string; locale: Locale}) {
-  const filename = id + '.svg';
-  const href = '/svg-examples/' + filename;
+function FigureFileLinks({id, title, href, locale}: Pick<Example, 'id' | 'title' | 'href'> & {locale: Locale}) {
   const zh = locale === 'zh';
   const download = zh ? '下载 SVG' : 'Download SVG';
   const open = zh ? '打开原件' : 'Open original';
-  const title = examples.find(e=>e.id===id)?.[locale].title || (zh?'分束器光路图':'Beam splitter optics');
   return <>
-    <a href={href} download={filename} aria-label={download + ' — ' + title}>
+    <a href={href} download={id + '.svg'} aria-label={download + ' — ' + title}>
       <Download size={15} aria-hidden="true"/>{download}
     </a>
     <a href={href} target="_blank" rel="noopener" aria-label={open + ' — ' + title}>
@@ -69,9 +69,7 @@ function ExampleFigure({ item, locale, zoomed, onZoom }: {
   item: Example; locale: Locale; zoomed: boolean; onZoom: (zoom: boolean) => void;
 }) {
   const zh = locale === 'zh';
-  const { id, width, height, preview } = item;
-  const { title, alt, caption } = item[locale];
-  const href = '/svg-examples/' + id + '.svg';
+  const { id, width, height, preview, title, alt, caption, href } = item;
   const zoom = zh ? '放大细节' : 'Zoom in';
   const fit = zh ? '适应画布' : 'Fit to view';
   const viewport = useRef<HTMLDivElement>(null);
@@ -104,7 +102,7 @@ function ExampleFigure({ item, locale, zoomed, onZoom }: {
           onClick={() => zoomed ? onZoom(false) : enterZoom()}>
           {zoomed ? <Scan size={16}/> : <ZoomIn size={16}/>} {zoomed ? fit : zoom}
         </button>
-        <FigureFileLinks id={item.id} locale={locale}/>
+        <FigureFileLinks id={id} title={title} href={href} locale={locale}/>
       </div>
     </div>
     <div className="svg-example-stage" data-zoomed={zoomed || undefined}>
@@ -128,7 +126,7 @@ function ExampleFigure({ item, locale, zoomed, onZoom }: {
         {zoomed ? <img className="svg-zoomed-art" src={href} width={width * 1.6} height={height * 1.6} alt={alt} draggable={false}/> :
           <button className="svg-fit-art" type="button" aria-label={zoom + ' — ' + title} onClick={enterZoom}
             style={{aspectRatio:width + '/' + height, '--figure-ratio': width / height} as React.CSSProperties}>
-            <img src={'/svg-examples/' + preview} width={width} height={height} alt={alt} loading="lazy" decoding="async"/>
+            <img src={preview ?? href} width={width} height={height} alt={alt} loading="lazy" decoding="async"/>
           </button>}
       </div>
       {zoomed && <span className="svg-pan-tip">{zh?'拖动查看其他位置':'Drag to explore'}</span>}
@@ -139,23 +137,36 @@ function ExampleFigure({ item, locale, zoomed, onZoom }: {
 
 export function SvgOriginal({id,locale}:{id:string;locale:Locale}) {
   const zh = locale === 'zh';
+  const items = examples.map(({ id, width, height, focus, preview, ...copy }) => ({
+    id, width, height, focus, ...copy[locale], href: '/svg-examples/' + id + '.svg', preview: '/svg-examples/' + preview,
+  }));
+  const index = items.findIndex(item => item.id === id);
+  const title = items[index]?.title ?? (zh ? '分束器光路图' : 'Beam splitter optics');
+  return <FigureReader items={items} locale={locale}>{show =>
+    <div className="svg-view-actions">
+      <FigureFileLinks id={id} title={title} href={'/svg-examples/' + id + '.svg'} locale={locale}/>
+      {index >= 0 && <button type="button" aria-haspopup="dialog" onClick={() => show(index)}>
+        <Maximize2 size={15}/>{zh?'全屏查看':'Full screen'}
+      </button>}
+    </div>}
+  </FigureReader>;
+}
+
+function FigureReader({items, locale, children}: {
+  items: readonly Example[]; locale: Locale; children: (show: (index: number) => void) => React.ReactNode;
+}) {
+  const zh = locale === 'zh';
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
   const [zoomed, setZoomed] = useState(false);
-  const current = index === null ? null : examples[index];
+  const current = index === null ? null : items[index];
   function step(delta: number) {
     setZoomed(false);
-    setIndex(i => ((i ?? 0) + delta + examples.length) % examples.length);
+    setIndex(i => ((i ?? 0) + delta + items.length) % items.length);
   }
 
   return <>
-    <div className="svg-view-actions">
-      <FigureFileLinks id={id} locale={locale}/>
-      {examples.some(e=>e.id===id)&&<button type="button" aria-haspopup="dialog"
-        onClick={()=>{setIndex(examples.findIndex(e=>e.id===id));dialog.current?.showModal();}}>
-        <Maximize2 size={15}/>{zh?'全屏查看':'Full screen'}
-      </button>}
-    </div>
+    {children(i => { setIndex(i); dialog.current?.showModal(); })}
     <dialog className="svg-figure-reader" ref={dialog} aria-labelledby="svg-reader-title"
       onCancel={e => { if (zoomed) { e.preventDefault(); setZoomed(false); } }}
       onClose={() => { setIndex(null); setZoomed(false); }}
@@ -167,7 +178,7 @@ export function SvgOriginal({id,locale}:{id:string;locale:Locale}) {
       }}>
       <div className="svg-reader-nav">
         <button type="button" aria-label={zh?'上一幅':'Previous figure'} onClick={() => step(-1)}><ChevronLeft size={18}/></button>
-        <span>{(index ?? 0) + 1} / {examples.length}</span>
+        <span>{(index ?? 0) + 1} / {items.length}</span>
         <button type="button" aria-label={zh?'下一幅':'Next figure'} onClick={() => step(1)}><ChevronRight size={18}/></button>
         <button type="button" className="svg-reader-close" aria-label={zh ? '关闭大图' : 'Close figure'} onClick={() => dialog.current?.close()}><X size={19}/></button>
       </div>

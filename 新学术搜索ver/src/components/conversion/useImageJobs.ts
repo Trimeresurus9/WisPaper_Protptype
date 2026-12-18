@@ -4,14 +4,15 @@ import { pipelineSample, pipelineImage } from '../image-share/pipeline';
 import { opticsImage } from '../image-to-svg/useSvgWorkspace';
 import { strings } from '../image-share/api';
 import type { Format, Locale } from '../image-share/types';
+import type { Brand } from '../feature-seo/content';
 import { slideTasks, type SlideTask } from '../image-to-pptx/jobHistory';
-import { loadSvgTask, svgTasks, taskIdFromHash, type SvgTask } from '../image-to-svg/tasks';
+import { loadSvgTask, svgStore, taskIdFromHash, type SvgTask } from '../image-to-svg/tasks';
 import { checkInput, ImageError, traceImage } from '../image-to-svg/vectorize';
 import { problems } from '../image-to-svg/SvgWorkspace';
 import { useLocalTasks, type TaskRow } from './localTasks';
 
 export type Job = SlideTask & SvgTask;
-export type ImageProps = { format: Format; locale: Locale; pre: boolean };
+export type ImageProps = { format: Format; locale: Locale; pre: boolean; brand?: Brand };
 export type Phase = 'draft' | 'uploading' | 'queued' | 'converting' | 'ready' | 'failed';
 const uploadMs = 650;
 const queueMs = 1900;
@@ -56,9 +57,9 @@ async function convert(job: Job, format: Format, locale: Locale): Promise<Partia
   return { presentation: await createImagePptx(job.file) };
 }
 
-export function useImageJobs({ locale, format, pre }: ImageProps) {
+export function useImageJobs({ locale, format, pre, brand = 'wispaper' }: ImageProps) {
   const t = strings(locale);
-  const store = format === 'pptx' ? slideTasks : svgTasks;
+  const store = format === 'pptx' ? slideTasks : svgStore(brand);
   const local = useLocalTasks<Job>(store);
   const { task, rows } = local;
   const [problem, setProblem] = useState('');
@@ -153,7 +154,7 @@ export function useImageJobs({ locale, format, pre }: ImageProps) {
           if (!source) throw Error();
           if (request === serial.current) await accept([source.file], id);
         } else {
-          const job = await loadSvgTask(incoming);
+          const job = await store.get(incoming);
           if (request === serial.current && job?.status === 'draft') submit(job);
         }
       };

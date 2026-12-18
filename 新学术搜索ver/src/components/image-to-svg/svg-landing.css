@@ -42,8 +42,34 @@
 }
 /* Keep the wordmark clear of the longer Chinese tools menu on narrow screens. */
 @container fs-header (max-width:410px) {
- :is(.fs-image-to-svg,.fs-image-to-pptx,.fs-examples):lang(zh-CN) .fs-language svg {display:none}
+ :is(.fs-image-to-svg,.fs-image-to-pptx,.fs-examples)[data-brand=wispaper]:lang(zh-CN) .fs-language svg {display:none}
 }
 @container fs-header (max-width:360px) {
- :is(.fs-image-to-svg,.fs-image-to-pptx,.fs-examples):lang(zh-CN) .fs-brand img {display:none}
+ :is(.fs-image-to-svg,.fs-image-to-pptx,.fs-examples)[data-brand=wispaper]:lang(zh-CN) .fs-brand img {display:none}
+}
+
+.fs-image-to-svg[data-brand=qiewen] {
+  --svg-width:min(var(--content),calc(100% - 2 * var(--gutter)));
+  --svg-h2:clamp(22px,2vw,28px);
+}
+.fs-image-to-svg[data-brand=qiewen] :is(.fs-header-inner,.fs-footer > div) {width:var(--svg-width)}
+.fs-image-to-svg[data-brand=qiewen] .svg-intro h1 {font-size:clamp(32px,3.3vw,48px);letter-spacing:-.025em}
+.fs-image-to-svg[data-brand=qiewen] .svg-intro p {font-size:17px;line-height:1.8;margin-top:16px;max-width:20.5em;text-wrap:pretty}
+.fs-image-to-svg[data-brand=qiewen] .svg-intake-icon {background:var(--tint);border:0;box-shadow:none}
+.fs-image-to-svg[data-brand=qiewen] .svg-primary {background:#1075e0;border-radius:25px;box-shadow:0 4px 12px #1976d82b}
+.fs-image-to-svg[data-brand=qiewen] .svg-primary:hover {background:#0964c6}
+.fs-image-to-svg[data-brand=qiewen] .svg-guide-faq .fs-guide-faq {max-width:none}
+.fs-image-to-svg[data-brand=qiewen] .svg-guide-body {margin-bottom:0}
+.fs-image-to-svg[data-brand=qiewen] .fs-footer-features [aria-current=page] {color:var(--wp-blue-strong)}
+@media(min-width:900px) {
+  .fs-image-to-svg[data-brand=qiewen] .svg-hero-layout {grid-template-columns:42% 1fr;gap:4%}
+}
+@media(max-width:820px) {
+  .fs-image-to-svg[data-brand=qiewen] {--gutter:16px}
+  .fs-image-to-svg[data-brand=qiewen] .svg-hero-layout {gap:22px}
+  .fs-image-to-svg[data-brand=qiewen] .svg-intro h1 {font-size:clamp(27px,8.1vw,36px)}
+  .fs-image-to-svg[data-brand=qiewen] .svg-intro p {font-size:15px;line-height:1.65;margin-top:10px}
+}
+@media(max-width:336px) {
+  .fs-image-to-svg[data-brand=qiewen] .svg-intro p {font-size:14px}
 }

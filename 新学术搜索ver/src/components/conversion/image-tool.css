@@ -2,6 +2,15 @@
 .im-tool{--im-gray:#687485;--im-line:#e4e8ee;--im-ink:#20242b;--im-blue:#176ac3;margin:12px;flex:1;min-width:0;background:#fff;border-radius:18px;color:var(--im-ink);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
 .im-tool button{cursor:pointer}
 .im-tool button:disabled{cursor:default;opacity:.48}
+.im-tool[data-brand=qiewen] .im-intake{grid-template-columns:1fr;min-height:300px}
+.im-tool[data-brand=qiewen]>header strong{font-size:16px}
+.im-tool[data-brand=qiewen]>header h1{padding-left:12px;margin-left:4px;border-left:1px solid var(--im-line)}
+.im-tool[data-brand=qiewen] .im-toolbar{padding:8px 16px}
+.im-tool[data-brand=qiewen] .im-vector-stage img{width:100%;max-height:min(56dvh,580px);object-fit:contain}
+.im-tool[data-brand=qiewen] .im-aside [role=status]{color:var(--im-blue);margin-top:12px}
+.im-compare{display:flex;gap:5px}
+.im-compare button{padding:8px 16px;border-radius:8px}
+.im-compare button[aria-pressed=true]{background:#eaf4ff;color:#1069c7}
 .im-tool button:focus-visible,.im-tool a:focus-visible{outline:2px solid #2583da;outline-offset:3px}
 .im-tool>header{display:flex;align-items:center;gap:8px;padding:12px 20px;min-height:60px}
 .im-tool>header .is-share{margin-left:auto}

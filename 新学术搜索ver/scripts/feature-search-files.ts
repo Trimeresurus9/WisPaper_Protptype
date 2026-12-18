@@ -24,10 +24,9 @@ export function crawlFileContent(brand: FeatureBrand, name: CrawlFile) {
         for (const locale of ['en', 'zh']) paths.push('/' + locale + '/' + section + '/sitemap.xml');
       }
     }
-    paths.push('/sitemap-features.xml');
-    if (isWisPaper) paths.push('/sitemap-examples.xml');
+    paths.push('/sitemap-features.xml', '/sitemap-examples.xml');
     return header + '<sitemapindex xmlns="' + namespace + '">' + paths.map(path =>
-      '\n  <sitemap><loc>' + (path === '/sitemap-examples.xml' ? imageFeatureOrigin : origin) + path + '</loc></sitemap>').join('') + '\n</sitemapindex>\n';
+      '\n  <sitemap><loc>' + (isWisPaper && path === '/sitemap-examples.xml' ? imageFeatureOrigin : origin) + path + '</loc></sitemap>').join('') + '\n</sitemapindex>\n';
   }
   const routes = featureRoutes.filter(route => route.brand === brand);
   return header + '<urlset xmlns="' + namespace + '">' + routes.map(route =>

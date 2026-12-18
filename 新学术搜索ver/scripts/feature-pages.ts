@@ -45,28 +45,40 @@ async function cssForDev(server: ViteDevServer) {
   return styles;
 }
 
-function communityFile(url: URL) {
-  return 'feature-pages/wispaper' + url.pathname + (url.searchParams.has('page') ? '.' + url.searchParams.get('page') : '') + '.html';
+function communityFile(url: URL, brand: FeatureBrand) {
+  const root = 'feature-pages/' + brand;
+  if (url.pathname === '/sitemap-examples.xml') return root + url.pathname;
+  return root + url.pathname + (url.searchParams.has('page') ? '.' + url.searchParams.get('page') : '') + '.html';
+}
+
+// Route the local brand prefix and the Chinese site to the same tool shell.
+function qiewenSvgTool(req: IncomingMessage) {
+  const path = new URL(req.url || '/', 'http://localhost').pathname;
+  return path === '/qiewen/app/tools/png-to-svg' ||
+    (path === '/app/tools/png-to-svg' && isQiewenHost(req.headers.host || ''));
 }
 
 function communityRequest(req: IncomingMessage, res: ServerResponse) {
   if (!req.url || !['GET','HEAD'].includes(req.method || '')) return;
   const url = new URL(req.url, 'http://localhost');
+  const prefix = url.pathname.startsWith('/qiewen/') ? '/qiewen' : '';
+  const brand: FeatureBrand = prefix || isQiewenHost(req.headers.host || '') ? 'qiewen' : 'wispaper';
+  url.pathname = url.pathname.slice(prefix.length);
   if (!/^\/(?:zh|en)\/(?:(?:image-to-(?:svg|pptx)\/)?examples(?:\/|$)|image-to-pptx\/?$)/.test(url.pathname)
     && url.pathname !== '/sitemap-examples.xml') return;
   res.setHeader('Cache-Control','no-store');
   const page = url.searchParams.get('page');
-  if (isQiewenHost(req.headers.host || '') || !/^\/(?:sitemap-examples\.xml|(?:zh|en)\/(?:examples|image-to-pptx|image-to-(?:svg|pptx)\/examples(?:\/[\w-]+)?)\/?)$/.test(url.pathname)
+  if (!/^\/(?:sitemap-examples\.xml|(?:zh|en)\/(?:examples|image-to-pptx|image-to-(?:svg|pptx)\/examples(?:\/[\w-]+)?)\/?)$/.test(url.pathname)
     || (page !== null && (!/^[1-9]\d{0,8}$/.test(page) || url.searchParams.getAll('page').length !== 1 || !/\/examples\/?$/.test(url.pathname)))) {
     res.writeHead(404).end();
     return;
   }
   if (url.pathname.endsWith('/') || page === '1') {
     if (page === '1') url.searchParams.delete('page');
-    res.writeHead(308,{Location:url.pathname.replace(/\/$/,'') + url.search}).end();
+    res.writeHead(308,{Location:prefix + url.pathname.replace(/\/$/,'') + url.search}).end();
     return;
   }
-  return url;
+  return { url, brand };
 }
 
 function resolveRequest(req: IncomingMessage, res: ServerResponse) {
@@ -104,6 +116,10 @@ export function featurePages(): Plugin[] {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         try {
+          if (qiewenSvgTool(req)) {
+            req.url = '/qiewen-svg.html';
+            return next();
+          }
           const url = new URL(req.url || '/', 'http://localhost');
           const tool = url.pathname.match(/^\/app\/tools\/png-to-(svg|pptx)$/);
           const intake = tool && url.searchParams.get('variant') !== 'pre';
@@ -125,11 +141,12 @@ export function featurePages(): Plugin[] {
           if (res.writableEnded) return;
           if (community) {
             const renderer = await server.ssrLoadModule(renderEntry);
-            if (community.pathname === '/sitemap-examples.xml') {
+            const { url, brand } = community;
+            if (url.pathname === '/sitemap-examples.xml') {
               res.setHeader('Content-Type','application/xml; charset=utf-8');
-              return res.end(req.method === 'HEAD' ? undefined : renderer.communitySitemap());
+              return res.end(req.method === 'HEAD' ? undefined : renderer.communitySitemap(brand));
             }
-            const model = renderer.communityModel(community.pathname + community.search);
+            const model = renderer.communityModel(url.pathname + url.search, brand);
             if (!model) return res.writeHead(404,{'X-Robots-Tag':'noindex'}).end();
             const html = renderer.renderCommunity(model,clientEntry,await cssForDev(server));
             const body = await server.transformIndexHtml(req.url!,html);
@@ -160,10 +177,14 @@ export function featurePages(): Plugin[] {
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
+        if (qiewenSvgTool(req)) {
+          req.url = '/qiewen-svg.html';
+          return next();
+        }
         const community = communityRequest(req, res);
         if (res.writableEnded) return;
         if (community) {
-          const file = community.pathname === '/sitemap-examples.xml' ? 'feature-pages/wispaper/sitemap-examples.xml' : communityFile(community);
+          const file = communityFile(community.url, community.brand);
           if (!existsSync(path.resolve(config.root, config.build.outDir, file))) return res.writeHead(404).end();
           req.url = '/' + file;
           return next();
@@ -187,12 +208,6 @@ export function featurePages(): Plugin[] {
       });
       try {
         const { renderFeature, renderCommunity, communityPaths, communityModel, communitySitemap } = await renderer.ssrLoadModule(renderEntry);
-        this.emitFile({type:'asset',fileName:'feature-pages/wispaper/sitemap-examples.xml',source:communitySitemap()});
-        for (const route of communityPaths(true)) {
-          const model = communityModel(route);
-          this.emitFile({type:'asset',fileName:communityFile(new URL(route,'http://localhost')),
-            source:renderCommunity(model, '/' + client.fileName, styles)});
-        }
         for (const route of featureRoutes) {
           this.emitFile({ type: 'asset', fileName: staticPath(route), source: renderFeature(route, '/' + client.fileName, styles) });
           // The archived third-round literature review page, for side-by-side comparison.
@@ -212,6 +227,12 @@ export function featurePages(): Plugin[] {
           this.emitFile({ type: 'asset', fileName: sourceStaticPath(source), source: renderSource(source, '/' + client.fileName) });
         }
         for (const brand of ['wispaper', 'qiewen'] as const) {
+          this.emitFile({type:'asset',fileName:'feature-pages/' + brand + '/sitemap-examples.xml',source:communitySitemap(brand)});
+          for (const route of communityPaths(true, brand)) {
+            const model = communityModel(route, brand);
+            this.emitFile({type:'asset',fileName:communityFile(new URL(route,'http://localhost'), brand),
+              source:renderCommunity(model, '/' + client.fileName, styles)});
+          }
           for (const name of crawlFiles) {
             this.emitFile({ type: 'asset', fileName: 'feature-pages/' + brand + '/' + name, source: crawlFileContent(brand, name) });
           }

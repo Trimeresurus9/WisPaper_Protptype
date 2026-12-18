@@ -41,15 +41,36 @@ const editions = [
   { host: 'qiewenpaper.com', locale: 'zh', name: '切问学术' },
 ];
 
+const platformLink = /<a class="fs-platform" href="([^"]+)"[^>]*>.*?<\/a>/gs;
+const forbiddenQiewenSvg = /nano|banana|gemini|google|openai|gpt|claude|midjourney|dall-e|diffusion|vs-tracing|trademark|hrefLang="en"|社区|光路|beam-splitter|tool-figures/i;
+
+function checkQiewenContent(html) {
+  assert.doesNotMatch(html, forbiddenQiewenSvg);
+  // Vite can name a shared converter bundle imageToPptx. No PPTX copy or links belong on the SVG pages.
+  assert.doesNotMatch(html.replace(/(?:href|src)="\/assets\/[^"]+\.(?:js|css)"/g, ''), /pptx/i);
+}
+
+function checkQiewenSvg(html, path) {
+  checkQiewenContent(html);
+  assert.doesNotMatch(html.replace(platformLink, ''), /wispaper/i);
+  const links = [...html.matchAll(platformLink)];
+  assert.equal(links.length, 2);
+  for (const [link, href] of links) {
+    assert.equal(href, 'https://wispaper.ai' + path);
+    assert.match(link, /aria-label="切换平台：前往WisPaper"/);
+  }
+}
+
 test('desktop and mobile tool navigation match the brand and current page', async () => {
   for (const { host, locale } of editions) {
-    const tools = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
-    if (host === 'www.wispaper.ai') tools.push('image-to-svg');
+    const tools = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal', 'image-to-svg'];
     for (const feature of tools) {
       const { html } = await fetchPage('/' + locale + '/' + feature, host);
       const header = html.match(/<header\b[^>]*class="fs-header"[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
       const menus = [...header.matchAll(/<nav\b[^>]*>(.*?)<\/nav>/gs)];
       assert.equal(menus.length, 2);
+      const peer = (host === 'qiewenpaper.com' ? 'https://wispaper.ai' : 'https://qiewenpaper.com') + '/zh/' + feature;
+      assert.deepEqual([...header.matchAll(platformLink)].map(m => m[1]), [peer, peer]);
       for (const [, menu] of menus) {
         assert.deepEqual([...menu.matchAll(/href="\.\/([^"]+)"/g)].map(match => match[1]), tools);
         assert.deepEqual([...menu.matchAll(/href="\.\/([^"]+)" aria-current="page"/g)].map(match => match[1]), [feature]);
@@ -69,8 +90,21 @@ test('Vercel feature rewrites serve every built feature on each brand route', as
     const rule = config.rewrites.find(({ source }) => source.startsWith(prefix + ':feature('));
     assert.equal(rule?.destination, destination);
     const pattern = new RegExp('^(?:' + rule.source.slice((prefix + ':feature(').length, -1) + ')$');
-    for (const slug of features) assert.ok(pattern.test(slug), prefix + slug);
-    assert.equal(pattern.test('image-to-svg'), destination.includes('/wispaper/'));
+    for (const slug of [...features, 'image-to-svg']) assert.ok(pattern.test(slug), prefix + slug);
+  }
+  for (const prefix of ['', '/qiewen']) {
+    for (const [path, destination] of [
+      ['/zh/image-to-svg/examples', '/feature-pages/qiewen/zh/image-to-svg/examples.html'],
+      ['/zh/image-to-svg/examples/:id', '/feature-pages/qiewen/zh/image-to-svg/examples/:id.html'],
+      ['/app/tools/png-to-svg', '/qiewen-svg.html'],
+    ]) {
+      const rule = config.rewrites.find(({ source }) => source === prefix + path);
+      assert.equal(rule?.destination, destination);
+      if (!prefix) {
+        const host = new RegExp('^' + rule.has.find(h => h.type === 'host').value + '$');
+        assert.ok(host.test('qiewenpaper.com') && !host.test('wispaper.ai'));
+      }
+    }
   }
 });
 
@@ -92,10 +126,11 @@ for (const { host, locale, name } of editions) {
       assert.ok(html.includes(name + '</title>'));
       assert.equal(/hrefLang="en"/i.test(html), host === 'www.wispaper.ai');
       assert.doesNotMatch(html, /content="noindex/i);
+      assert.ok(html.slice(html.indexOf('<footer')).includes('href="./image-to-svg"'));
     }
     const sitemap = (await fetchPage('/sitemap-features.xml', host)).html;
     for (const feature of features) assert.ok(sitemap.includes('https://' + canonicalHost(feature) + '/' + locale + '/' + feature + '</loc>'));
-    assert.equal((sitemap.match(/<loc>/g) || []).length, host === 'www.wispaper.ai' ? 2 * (features.length + 1) : features.length);
+    assert.equal((sitemap.match(/<loc>/g) || []).length, (host === 'www.wispaper.ai' ? 2 : 1) * (features.length + 1));
   });
 }
 
@@ -156,7 +191,10 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     }
     const faq = graph.find(n=>n['@type']==='FAQPage');
     assert.equal(faq.mainEntity.length,5);
-    assert.ok(faq.mainEntity[0].name.startsWith(zh ? 'Nano Banana 能直接生成 SVG' : 'Can Nano Banana generate SVG'));
+    assert.equal(faq.mainEntity[0].name, zh ? 'Nano Banana 生成的 PNG 或 JPG，怎么转成 SVG？' : 'How do I convert a PNG or JPG from Nano Banana to SVG?');
+    assert.ok(html.includes(zh ? '如果能选中并调整需要修改的路径，就不用再转换。' : 'If you can select and edit the paths you need, there’s no need to convert it.'));
+    assert.ok(html.includes(zh ? '可以上传原始 PNG 或 JPG 进行矢量化。' : 'upload the original PNG or JPG to vectorize it.'));
+    assert.doesNotMatch(html, /Nano Banana 输出的是位图|不能直接输出矢量路径|Nano Banana produces bitmaps|does not output vector paths directly/i);
     // The browser shows a read-only preview. Editing happens after download.
     assert.ok(faq.mainEntity[1].name.includes(zh ? '期刊论文里的截图' : 'screenshot from a journal paper'));
     for (const term of zh ? ['组会汇报','预览仅供查看','常见扩散模型生图','期刊论文','注明出处'] : ['lab meeting','The preview is read-only','confirm payment','Typical diffusion image generation','journal paper','credit the source']) assert.ok(html.includes(term), term);
@@ -166,8 +204,8 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
       assert.ok(html.includes('id="'+id+'"'), id);
     }
     assert.ok(html.includes('href="#svg-upload"'));
-    const headings = zh ? ['如何把论文流程图转成 SVG','矢量重绘和扩散模型生成的位图有什么区别？','Nano Banana 能直接生成 SVG 吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
-      ['How to convert a flowchart from a paper to SVG','Vector redrawing vs. diffusion-generated bitmaps','Can Nano Banana generate SVG files directly?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
+    const headings = zh ? ['如何把论文流程图转成 SVG','矢量重绘和扩散模型生成的位图有什么区别？','已经有 SVG，还需要转换吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
+      ['How to convert a flowchart from a paper to SVG','Vector redrawing vs. diffusion-generated bitmaps','Do I need to convert an existing SVG?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
     for (const heading of headings) assert.ok(html.includes('>'+heading+'</h2>'), heading);
     const levels = [...html.matchAll(/<h([1-6])\b/g)].map(m => Number(m[1]));
     assert.deepEqual(levels, [1, 2,3,3,3, 2,3,3,3,3, 2,2,2,2,2,2,2]);
@@ -209,7 +247,126 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     assert.doesNotMatch(html, /class="svg-public-pair"|#image=|<meta name="robots" content="noindex"/);
     assert.ok((await fetchPage('/sitemap-features.xml','www.wispaper.ai')).html.includes('https://wispaper.ai'+path+'</loc>'));
   }
-  assert.doesNotMatch((await fetchPage('/sitemap-features.xml','qiewenpaper.com')).html,/image-to-svg/);
+});
+
+test('切问 SVG uses independent Chinese content, original figures and same-brand tool routes', async () => {
+  const host = 'qiewenpaper.com';
+  const path = '/zh/image-to-svg';
+  const canonical = 'https://' + host + path;
+  const { html, status } = await fetchPage(path, host);
+  assert.equal(status, 200);
+  assert.equal((await fetchPage('/qiewen' + path)).html, html);
+  assert.equal((await fetchPage('/en/image-to-svg', host)).status, 404);
+  assert.equal((await fetchPage('/qiewen/en/image-to-svg')).status, 404);
+  checkQiewenSvg(html, path);
+  const title = '图片转 SVG：PNG、JPG 科研插图在线转换｜切问学术';
+  const description = '把已有的 PNG、JPG 论文配图转成 SVG。下载前对照原图核对箭头、数字和标注，下载后用矢量编辑器调整路径，为组会汇报添加重点说明。';
+  assert.ok(html.includes('<title>' + title + '</title>'));
+  assert.ok(html.includes('name="description" content="' + description + '"'));
+  assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.ok(html.includes('<h1 id="fs-page-title">把科研插图转成 SVG</h1>'));
+  assert.ok(html.includes('上传 PNG 或 JPG，对照原图检查转换结果，确认后支付积分并下载 SVG。'));
+  assert.ok(html.includes('哪些科研插图适合转成 SVG？'));
+  assert.ok(html.includes('16 MB') && html.includes('1,200 万像素'));
+  const hero = html.slice(html.indexOf('id="compare"'), html.indexOf('id="examples"'));
+  assert.equal((hero.match(/type="file"/g) || []).length, 1);
+  assert.doesNotMatch(hero, /Agent|<video|<form|5,?000|本页指南/i);
+  assert.ok(html.slice(html.indexOf('<footer')).includes('href="./image-to-svg" aria-current="page"'));
+  for (const [tag, value] of [['title',title], ['description',description], ['url',canonical], ['site_name','切问学术']])
+    assert.ok(html.includes('property="og:' + tag + '" content="' + value + '"'), tag);
+  assert.ok(html.includes('property="og:image" content="https://qiewenpaper.com/feature-seo/qiewen-image-to-svg.png"'));
+  assert.equal((await fetchPage('/feature-seo/qiewen-image-to-svg.png', host)).status, 200);
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+  const node = type => graph.find(n => n['@type'] === type);
+  assert.equal(node('Organization').name, '切问学术');
+  assert.equal(node('BreadcrumbList').itemListElement[1].item, canonical);
+  const app = node('WebApplication');
+  assert.equal(app.url, canonical);
+  assert.equal(app.description, description);
+  const how = node('HowTo');
+  assert.deepEqual(app.featureList, ['准备图片','上传转换','预览核对并付费下载','下载后编辑调整']);
+  assert.deepEqual(how.step.map(s => s.name), app.featureList);
+  for (const step of how.step) {
+    const id = 'svg-step-' + step.position;
+    assert.equal(step.url, canonical + '#' + id);
+    assert.ok(html.includes('id="' + id + '"><h3>' + step.name + '</h3><p>' + step.text + '</p>'));
+  }
+  const faq = node('FAQPage').mainEntity;
+  assert.equal(faq.length, 5);
+  assert.deepEqual(faq.slice(0,3).map(q => q.name), ['论文里的流程图怎么转成 SVG？','组会汇报只想突出一条路线，需要重画整张图吗？','图片转成 SVG 后，为什么有些文字还是不能改？']);
+  for (const q of faq) {
+    assert.ok(html.includes('<summary>' + q.name));
+    assert.ok(html.includes('<p>' + q.acceptedAnswer.text + '</p>'));
+  }
+  const sitemap = (await fetchPage('/sitemap-features.xml', host)).html;
+  assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'));
+  assert.doesNotMatch(sitemap, /\/en\/|\/qiewen\/|wispaper/);
+  const tool = await fetchPage('/app/tools/png-to-svg?lang=zh', host);
+  assert.equal(tool.status, 200);
+  assert.match(tool.html, /<title>图片转 SVG｜切问学术<\/title>/);
+  checkQiewenContent(tool.html);
+  assert.doesNotMatch(tool.html, /wispaper/i);
+  assert.equal((await fetchPage('/qiewen/app/tools/png-to-svg?lang=zh')).html, tool.html);
+});
+
+test('切问 shares the three SVG cards, links only to its own collection and serves the same originals', async () => {
+  const host = 'qiewenpaper.com';
+  const origin = 'https://' + host;
+  const landing = '/zh/image-to-svg';
+  const group = landing + '/examples';
+  const ids = ['lora-gralora','dailyclue','robot-training'];
+  const paths = [group, ...ids.map(id => group + '/' + id)];
+  const cards = html => [...html.matchAll(/<figure class="ic-card" id="figure-([^"]+)"><a href="([^"]+)"[^>]*>.*?<img src="([^"]+)" alt="([^"]+)"[^>]*>.*?<h[23]>([^<]+)<\/h[23]>/gs)]
+    .map(([, id, href, poster, alt, title]) => ({ id, href, poster, alt, title }));
+  const shared = cards((await fetchPage(landing)).html);
+  assert.deepEqual(shared.map(c => c.id), ids);
+  for (const path of [landing, ...paths]) {
+    const { status, html } = await fetchPage(path, host);
+    assert.equal(status, 200);
+    checkQiewenSvg(html, path);
+    assert.equal((await fetchPage('/qiewen' + path)).html, html);
+    assert.ok(html.includes('rel="canonical" href="' + origin + path + '"'));
+    const preview = 'http://localhost/qiewen' + path;
+    const linked = cards(html).map(card => ({ ...card, href: new URL(card.href, origin + path).pathname }));
+    for (const card of cards(html)) assert.equal(new URL(card.href, preview).pathname, '/qiewen' + group + '/' + card.id);
+    if (path === landing) {
+      const all = html.match(/<a href="([^"]+)">查看全部/)[1];
+      assert.equal(new URL(all, preview).pathname, '/qiewen' + group);
+      assert.equal(new URL(all, origin + path).pathname, group);
+    }
+    const id = ids.find(id => path.endsWith('/' + id));
+    assert.deepEqual(linked, shared.filter(card => card.id !== id));
+    if (!id) continue;
+    const src = '/svg-examples/' + id + '.svg';
+    assert.ok(html.includes('href="' + src + '" download="' + id + '.svg"'));
+    const convert = html.match(/class="ic-convert" href="([^"]+)"/)[1];
+    assert.equal(new URL(convert, preview).pathname, '/qiewen/app/tools/png-to-svg');
+    assert.equal(new URL(convert, origin + path).pathname, '/app/tools/png-to-svg');
+    const original = await fetchPage(src, host);
+    assert.equal(original.status, 200);
+    assert.equal(original.html, await readFile(new URL('../public' + src, import.meta.url), 'utf8'));
+    const xml = original.html.replace(/data:image\/[^;]+;base64,[^"]+/g, '');
+    assert.match(xml, /<svg\b[^>]*>[\s\S]*<path\b/);
+    assert.doesNotMatch(xml, forbiddenQiewenSvg);
+    assert.doesNotMatch(xml, /pptx/i);
+  }
+  const sitemap = (await fetchPage('/sitemap-examples.xml', host)).html;
+  assert.ok((await fetchPage('/sitemap.xml', host)).html.includes(origin + '/sitemap-examples.xml'));
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), paths.map(path => origin + path));
+  for (const path of paths) {
+    const peer = origin + path;
+    for (const lang of ['zh','en']) {
+      const { html } = await fetchPage(path.replace('/zh/', '/' + lang + '/'));
+      assert.deepEqual([...html.matchAll(platformLink)].map(m => m[1]), [peer, peer]);
+    }
+  }
+  for (const path of ['/zh/examples', '/zh/image-to-pptx', '/zh/image-to-pptx/examples', group + '/optics', group + '?page=2']) {
+    assert.equal((await fetchPage(path, host)).status, 404);
+    assert.equal((await fetchPage('/qiewen' + path)).status, 404);
+    assert.doesNotMatch((await fetchPage(path)).html, /class="fs-platform"/);
+  }
+  assert.equal((await fetchPage('/qiewen/en/image-to-svg/examples')).status, 404);
 });
 
 function caseSection(html) {
@@ -367,10 +524,10 @@ test('local Qiewen preview uses the same canonical as the public host', async ()
   assert.equal((await fetchPage('/en/paper-review', 'qiewenpaper.com')).status, 404);
 });
 
-test('切问 pages do not mention WisPaper in crawlable copy or metadata', async () => {
+test('切问 pages mention WisPaper only in the platform switch', async () => {
   for (const feature of features) {
     const { html } = await fetchPage('/zh/' + feature, 'qiewenpaper.com');
-    const visible = html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/href="[^"]*"/g, '');
+    const visible = html.replace(platformLink, '').replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/href="[^"]*"/g, '');
     assert.doesNotMatch(visible, /WisPaper/i, feature);
   }
 });
@@ -401,7 +558,7 @@ test('preview home and source pages expose contextual links without JavaScript',
   for (const prefix of ['/en', '/zh', '/qiewen/zh']) {
     const home = (await fetchPage(prefix + '/home')).html;
     assert.equal(home.includes('href="' + prefix + '/examples"'), !prefix.startsWith('/qiewen/'));
-    for (const slug of features) assert.ok(home.includes('href="./' + slug + '"'));
+    for (const slug of [...features, 'image-to-svg']) assert.ok(home.includes('href="./' + slug + '"'));
     for (const [path, destination] of [
       ['scholar-search', './literature-review'],
       ['survey', './literature-review'],

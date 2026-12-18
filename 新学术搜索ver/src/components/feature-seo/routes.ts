@@ -4,7 +4,7 @@ export type { Brand as FeatureBrand, Feature as FeatureSlug, Locale as FeatureLo
 // `variant` keeps an earlier design reachable for comparison (?v=3); it is never indexed.
 export type FeatureRoute = { brand: Brand; feature: Feature; locale: Locale; variant?: 'v3' };
 
-export type SvgRoute = { brand:'wispaper'; locale:Locale; feature:'image-to-svg'; variant?:undefined };
+export type SvgRoute = { brand:Brand; locale:Locale; feature:'image-to-svg'; variant?:undefined };
 export type PublicFeatureRoute = FeatureRoute | SvgRoute;
 
 export function featureVariant(search: string, route: PublicFeatureRoute | null): FeatureRoute['variant'] {
@@ -22,6 +22,7 @@ const researchRoutes = featureSlugs.flatMap((feature): FeatureRoute[] => [
 export const featureRoutes: PublicFeatureRoute[] = [...researchRoutes,
   {brand:'wispaper',locale:'zh',feature:'image-to-svg'},
   {brand:'wispaper',locale:'en',feature:'image-to-svg'},
+  {brand:'qiewen',locale:'zh',feature:'image-to-svg'},
 ];
 
 export function isQiewenHost(hostname: string) {
@@ -39,7 +40,9 @@ export function featurePath({ brand, feature, locale }: PublicFeatureRoute, prev
   return (previewQiewen && brand === 'qiewen' ? '/qiewen' : '') + '/' + locale + '/' + feature;
 }
 
-export type CommunityRoute = { brand: 'wispaper'; locale: Locale; feature: 'image-to-pptx' | 'examples' };
+export type CommunityRoute =
+  | { brand: 'wispaper'; locale: Locale; feature: 'image-to-pptx' }
+  | { brand: Brand; locale: Locale; feature: 'examples'; detail: boolean; peerPath?: string };
 export const imageFeatureOrigin = 'https://wispaper.ai';
 export function canonicalFeatureOrigin(route: PublicFeatureRoute | CommunityRoute) {
   return route.brand === 'wispaper' && ['image-to-svg', 'image-to-pptx', 'examples', 'literature-review'].includes(route.feature)
@@ -51,7 +54,7 @@ export function canonicalFeatureUrl(route: PublicFeatureRoute) {
 }
 
 // Marketing pages also run on the prototype's single local preview domain.
-export function marketingFeatureHref(feature: Feature, locale: Locale) {
+export function marketingFeatureHref(feature: PublicFeatureRoute['feature'], locale: Locale) {
   const preview = typeof window !== 'undefined' && window.location.pathname.startsWith('/qiewen/');
   const brand = preview || (typeof window !== 'undefined' && isQiewenHost(window.location.hostname)) ? 'qiewen' : 'wispaper';
   return featurePath({ brand, locale: brand === 'qiewen' ? 'zh' : locale, feature }, preview);
@@ -69,7 +72,7 @@ export function marketingFeatureLinks(locale: Locale) {
   const links = featureSlugs.map(feature => ({ label: featureLabels[feature][locale], href: marketingFeatureHref(feature, locale) }));
   if (typeof window === 'undefined' || (!isQiewenHost(window.location.hostname) && !window.location.pathname.startsWith('/qiewen/'))) {
     links.push({ label: locale === 'zh' ? '图片转 PPTX' : 'Image to PPTX', href: '/' + locale + '/image-to-pptx' });
-    links.push({ label: featureLabels['image-to-svg'][locale], href: featurePath({ brand:'wispaper', feature:'image-to-svg', locale }) });
   }
+  links.push({ label: featureLabels['image-to-svg'][locale], href: marketingFeatureHref('image-to-svg', locale) });
   return links;
 }

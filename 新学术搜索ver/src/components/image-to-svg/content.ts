@@ -1,4 +1,9 @@
-import type { Locale } from '../feature-seo/content';
+import type { Brand, Locale } from '../feature-seo/content';
+import { qiewenSvg } from './qiewen';
+
+export function getSvgCopy({ brand, locale }: { brand: Brand; locale: Locale }) {
+  return brand === 'qiewen' ? qiewenSvg : svgCopy[locale];
+}
 
 export const modelName = 'Nano Banana 3';
 // Charged once per result, at the first download.
@@ -34,10 +39,10 @@ export const svgCopy = {
       ],
     },
     answer: {
-      title: 'Nano Banana 能直接生成 SVG 吗？',
+      title: '已经有 SVG，还需要转换吗？',
       paragraphs: [
-        'Nano Banana 输出的是位图。即使画面看起来像线稿，箭头和文字也是像素，不会因为把文件扩展名改成 .svg 就变成矢量对象。',
-        '要继续编辑，可以把 ' + m + ' 生成的图片或论文截图交给 WisPaper 矢量重绘。下载前请核对预览中的标注和连线。截图里的字不一定会变成可逐字编辑的文本。',
+        '先用矢量编辑器打开 SVG。如果能选中并调整需要修改的路径，就不用再转换。',
+        '如果要编辑的部分仍是位图，可以上传原始 PNG 或 JPG 进行矢量化。',
       ],
     },
     versus: {
@@ -75,7 +80,7 @@ export const svgCopy = {
       upload: '上传图片', pptx: '打开图片转 PPTX',
     },
     faq: [
-      { question: 'Nano Banana 能直接生成 SVG 吗？', answer: '不能直接输出矢量路径。可以把 ' + m + ' 生成的 PNG 或 JPG 上传到 WisPaper，重绘为 SVG，再检查路径和配色。' },
+      { question: 'Nano Banana 生成的 PNG 或 JPG，怎么转成 SVG？', answer: '把图片上传到 WisPaper，对照原图检查预览中的文字和连线，确认后下载 SVG。下载后可在矢量编辑器中调整路径。只有保留为文本对象的文字才能逐字修改。' },
       { question: '可以直接用期刊论文里的截图吗？', answer: '可以，这是最常见的用法。截图前把 PDF 放大到 200% 左右，小字会更准确。在自己的论文或报告里使用转换后的图时，请遵守原刊的版权要求并注明出处。' },
       { question: '可以在预览里直接修改文字吗？', answer: '预览仅供查看，不能逐字修改截图里的文字。下载后，可在矢量编辑器中修改文本对象；若某个标注已转成路径，就需要重新排字。' },
       { question: '支持哪些图片？上传有大小限制吗？', answer: '支持 JPG 和 PNG，每张最大 16 MB、不超过 1,200 万像素。论文截图、Nano Banana 或其他工具生成的图片都可以上传。' },
@@ -106,10 +111,10 @@ export const svgCopy = {
       ],
     },
     answer: {
-      title: 'Can Nano Banana generate SVG files directly?',
+      title: 'Do I need to convert an existing SVG?',
       paragraphs: [
-        'Nano Banana produces bitmaps. Even when the image looks like line art, its arrows and lettering are pixels. Renaming the file with an .svg extension does not turn them into vector objects.',
-        'For a vector version, upload an image made with ' + m + ' or a screenshot from a paper to WisPaper. Check the labels and connectors before downloading. Lettering in a screenshot may not become editable text.',
+        'Open the SVG in a vector editor. If you can select and edit the paths you need, there’s no need to convert it.',
+        'If the part you want to edit is still a bitmap, upload the original PNG or JPG to vectorize it.',
       ],
     },
     versus: {
@@ -147,7 +152,7 @@ export const svgCopy = {
       upload: 'Upload image', pptx: 'Open Image to PPTX',
     },
     faq: [
-      { question: 'Can Nano Banana generate SVG files directly?', answer: 'It does not output vector paths directly. Upload a PNG or JPG made with ' + m + ' to WisPaper to redraw it as an SVG, then check its paths and colors.' },
+      { question: 'How do I convert a PNG or JPG from Nano Banana to SVG?', answer: 'Upload the image to WisPaper. Check the text and connecting lines in the preview against the original, then download the SVG. You can adjust the paths in a vector editor. Individual characters are editable only if the text is preserved as a text object.' },
       { question: 'Can I use a screenshot from a journal paper?', answer: 'Yes, that’s the most common use. Zoom the PDF to about 200% before taking the screenshot so small text comes out more accurately. If you use the converted figure in your own paper or report, follow the publisher’s copyright rules and credit the source.' },
       { question: 'Can I edit the lettering in the preview?', answer: 'No. The preview is read-only. After download, you can edit text objects in a vector editor. If a label has become a path, you’ll need to retype it.' },
       { question: 'Which files can I upload, and what are the size limits?', answer: 'JPG and PNG, up to 16 MB and 12 megapixels each. Paper screenshots and images from Nano Banana or any other tool are all fine.' },
