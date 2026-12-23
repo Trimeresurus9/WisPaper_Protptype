@@ -26,10 +26,8 @@
 .ic-card:hover .ic-art,.ic-card:focus-within .ic-art {border-color:#91b9ea;box-shadow:0 6px 18px -9px #224c7a45}
 .ic-caption {margin:12px 0 auto;flex-wrap:wrap;color:#243548;line-height:1.5}
 .ic-caption :is(h2,h3) {font-size:clamp(16px,1.45cqw,17px);line-height:1.45;font-weight:620;letter-spacing:-.012em;overflow-wrap:anywhere;margin:0}
-.ic-credit {font-size:13px;color:#60748a;line-height:1.6;overflow-wrap:anywhere;margin:3px 0 0}
-.ic-credit [data-format] {font-size:12px;font-weight:630;color:#126d82;letter-spacing:.03em}
-.ic-credit [data-format=pptx] {color:#ae4c29}
-.ic-credit span[aria-hidden] {margin-inline:2px;color:#8695a7}
+.ic-format {margin-top:3px;font-size:12px;line-height:1.7;font-weight:630;color:#126d82;letter-spacing:.03em}
+.ic-format[data-format=pptx] {color:#ae4c29}
 .ic-card a {color:inherit;text-decoration:none;border-radius:12px}
 .im-tool .ic-gallery {padding-block:30px}
 .im-tool .ic-heading h2 {font-size:18px}

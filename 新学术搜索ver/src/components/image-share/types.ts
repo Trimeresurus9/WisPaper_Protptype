@@ -25,12 +25,11 @@ export type Card = {
   format: Format;
   id: string;
   title: string;
-  byline: string;
   poster: string;
   locale?: Locale;
   caption?: string;
   alt?: string;
 };
-export type Shared = Omit<Card, 'poster'> & { preview: Preview; revision: number };
+export type Shared = Omit<Card, 'poster'> & { preview: Preview; revision: number; byline?: string };
 export type ShareLink = Pick<Shared, 'id' | 'format' | 'revision'>;
 export type ShareStatus = { link: true; item: ShareLink } | { link: false };

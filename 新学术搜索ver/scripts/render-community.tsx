@@ -1,7 +1,6 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { featureOrigins, imageFeatureOrigin, type FeatureBrand } from '../src/components/feature-seo/routes';
-import { relatedIds } from '../src/components/image-share/figurePrompts';
 import { catalog, featuredExamples, featuredIds, publishedSamples } from '../src/components/image-share/catalog';
 import { collection, detail, home, nameOf, strings } from '../src/components/image-share/api';
 import { Community, type CommunityModel } from '../src/components/image-share/Community';
@@ -53,7 +52,7 @@ export function communityModel(path: string, brand: FeatureBrand = 'wispaper'): 
   const locale = url.pathname.split('/')[1] as Locale;
   if (brand === 'qiewen' && !communityPaths(false, brand).includes(url.pathname)) return;
   if (brand === 'wispaper' && url.pathname === home('pptx', locale)) return {kind:'pptx', brand, locale};
-  const cards = brand === 'qiewen' ? featuredExamples('svg', locale, brand) : inventory(locale);
+  const cards = brand === 'qiewen' ? featuredExamples('svg', locale) : inventory(locale);
   const formats = kinds.filter(f => cards.some(c => c.format === f));
   const format = formats.find(f => url.pathname.startsWith(collection(locale,f)));
   const group = cards.filter(c => !format || c.format === format);
@@ -65,11 +64,7 @@ export function communityModel(path: string, brand: FeatureBrand = 'wispaper'): 
   } else if (format && !url.searchParams.has('page')) {
     const item = group.find(c => detail(format, locale, c.id) === url.pathname)
       ?? (brand === 'wispaper' && catalog(format,locale).find(c => detail(format,locale,c.id) === url.pathname));
-    if (item) {
-      const related = brand === 'qiewen' ? cards.filter(card => card.id !== item.id)
-        : relatedIds(item.id).map(id => cards.find(card => card.id === id)!);
-      return {kind:'detail', brand, locale, item, related};
-    }
+    if (item) return {kind:'detail', brand, locale, item};
   }
 }
 

@@ -6,6 +6,7 @@ import { useImageUrl } from '../image-to-svg/SvgWorkspace';
 import { Prompt, Recent } from './Conversion';
 import { Gallery } from '../image-share/Gallery';
 import { ImageResult } from './ImageResult';
+import { ImageSteps } from './ImageSteps';
 import {
   canDelete,
   jobName,
@@ -319,11 +320,6 @@ export function ImageTool({ locale, format, pre, brand, onBack }: ImageProps & {
   const url = useImageUrl(!qiewen && format === 'svg' && phase === 'ready' ? undefined : task?.file);
   const confirming = phase === 'draft' || (!pre && phase === 'failed');
   const step = !task || confirming || phase === 'uploading' ? 0 : phase === 'ready' ? 2 : 1;
-  const steps = [
-    t('上传图片', 'Upload image'),
-    format === 'pptx' ? t('生成 PPTX', 'Generate PPTX') : t('转换进度', 'Conversion progress'),
-    t('结果预览', 'Preview result'),
-  ];
   const props = { format, locale, state, pre, brand };
   return (
     <main className="im-tool" lang={locale} data-brand={brand} data-kind={format} data-optimized={!pre}>
@@ -335,23 +331,12 @@ export function ImageTool({ locale, format, pre, brand, onBack }: ImageProps & {
         <h1>{nameOf(format, locale)}</h1>
       </header>
       <div className="im-layout">
-        <ol className="im-steps" aria-label={t('转换步骤', 'Conversion steps')}>
-          {steps.map((label, i) => (
-            <li key={label} aria-current={step === i ? 'step' : undefined} className={i < step ? 'im-complete' : ''}>
-              {i === 0 && task ? (
-                <button onClick={() => state.open()}>
-                  <b>{step > 0 ? <Check size={14} /> : 1}</b>
-                  {label}
-                </button>
-              ) : (
-                <>
-                  <b>{i < step ? <Check size={14} /> : i + 1}</b>
-                  {label}
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
+        <ImageSteps
+          locale={locale}
+          step={step}
+          middle={format === 'pptx' ? t('生成 PPTX', 'Generate PPTX') : t('转换进度', 'Conversion progress')}
+          onUpload={task ? () => state.open() : undefined}
+        />
         <input
           hidden
           ref={ref}

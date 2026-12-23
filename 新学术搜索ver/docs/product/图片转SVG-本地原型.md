@@ -9,7 +9,7 @@
 H1 中的模型名用不换行的 `span` 包住，「Nano Banana 3」始终在同一行。
 
 - **上传**：点「上传图片」或拖入 JPG、PNG。落地页先检查格式、16 MB 和 1,200 万像素的上限，再把文件暂存在本浏览器，带着 `#image=…` 打开 `/app/tools/png-to-svg`。正式接入时，未登录用户在这一步先登录，登录后用同一份暂存文件继续，不需要重新选图。
-- **科研绘图案例**：首屏上传区下方展示三张平台选取的 SVG 成品。点击案例可放大查看并复制示例提示词，点击「查看全部」可进入[SVG 案例集合页](http://127.0.0.1:5194/zh/image-to-svg/examples)。`#compare` 仍指向首屏上传区。
+- **科研绘图案例**：首屏上传区下方展示三张平台选取的 SVG 成品。点击案例可放大查看图稿，点击「查看全部」可进入[SVG 案例集合页](http://127.0.0.1:5194/zh/image-to-svg/examples)。`#compare` 仍指向首屏上传区。
 - **结构化数据**：`WebApplication`、`BreadcrumbList`、`HowTo`（截图、上传、预览下载、下载后编辑）、`FAQPage`（5 问）。分享图为 `public/feature-seo/image-to-svg.webp`（1200 × 630）。
 - **商标说明**：FAQ 下方写明 Nano Banana 属于 Google，WisPaper 与 Google 无隶属关系。
 
@@ -24,7 +24,7 @@ H1 中的模型名用不换行的 `span` 包住，「Nano Banana 3」始终在�
 
 ## 工具页（原型）
 
-在 `新学术搜索ver` 目录安装项目依赖后运行 `npm run dev -- --host 127.0.0.1 --port 5194`。以下链接使用这个端口。分享链接由本地开发服务模拟，只能在本机访问。静态站点可浏览和复制内置案例的示例提示词。
+在 `新学术搜索ver` 目录安装项目依赖后运行 `npm run dev -- --host 127.0.0.1 --port 5194`。以下链接使用这个端口。分享链接由本地开发服务模拟，只能在本机访问。静态站点可预览内置案例。
 
 [图片转 SVG](http://127.0.0.1:5194/app/tools/png-to-svg) 在浏览器内模拟矢量描摹。上传或选择「体验示例」后，可选填提示词，再点「开始转换」。结果页仅预览成品。要修改矢量路径或标注，请下载后用矢量编辑器打开。旧路径 `/app/tools/image-to-svg`、`/app/tools/image-to-pptx` 仍可使用。
 
@@ -38,11 +38,13 @@ H1 中的模型名用不换行的 `span` 包住，「Nano Banana 3」始终在�
 
 ## 维护科研绘图案例
 
-从官网「资源 → [科研绘图案例](http://127.0.0.1:5194/zh/examples)」进入。打开[光路图](http://127.0.0.1:5194/zh/image-to-svg/examples/optics)或[时序信号分类流程](http://127.0.0.1:5194/en/image-to-pptx/examples/pipeline)可查看成品、复制示例提示词，再浏览三个相关案例。示例提示词由平台编写，不是用户的转换记录。
+案例卡片只展示图稿、标题和文件格式。点击整张卡片进入预览。
+
+从官网「资源 → [科研绘图案例](http://127.0.0.1:5194/zh/examples)」进入。打开[光路图](http://127.0.0.1:5194/zh/image-to-svg/examples/optics)或[时序信号分类流程](http://127.0.0.1:5194/en/image-to-pptx/examples/pipeline)可查看成品。SVG 支持放大和拖动，PPTX 可试改文字、还原和放映。点击「转换我的图片」进入对应工具的新上传页。
 
 - 在 `src/components/image-share/catalog.ts` 维护案例和图注，`featuredIds` 单独控制两个工具首页的三张图及顺序。
-- 在 `src/components/image-share/figurePrompts.ts` 按案例 ID 配置中英文示例提示词和三个相关案例 ID。`scripts/render-community.tsx` 的 `lead` 控制集合页顺序。
-- 后续可按日从新论文中选图，核实来源与使用授权，制作示例并校对提示词，再选出首页展示项。原型使用内置素材，不自动抓取论文。
+- `scripts/render-community.tsx` 的 `lead` 控制集合页顺序。
+- 后续可按日从新论文中选图，核实来源与使用授权，制作并校对示例，再选出首页展示项。原型使用内置素材，不自动抓取论文。
 
 ## 入口和任务交接
 

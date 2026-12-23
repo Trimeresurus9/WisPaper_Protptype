@@ -54,7 +54,7 @@ function checkQiewenSvg(html, path) {
   checkQiewenContent(html);
   assert.doesNotMatch(html.replace(platformLink, ''), /wispaper/i);
   const links = [...html.matchAll(platformLink)];
-  assert.equal(links.length, 2);
+  assert.equal(links.length, path.includes('/examples/') ? 1 : 2);
   for (const [link, href] of links) {
     assert.equal(href, 'https://wispaper.ai' + path);
     assert.match(link, /aria-label="切换平台：前往WisPaper"/);
@@ -310,6 +310,37 @@ test('切问 SVG uses independent Chinese content, original figures and same-bra
   assert.equal((await fetchPage('/qiewen/app/tools/png-to-svg?lang=zh')).html, tool.html);
 });
 
+function checkFigureCards(html) {
+  const cards = [...html.matchAll(/<figure class="ic-card"[^>]*>(.*?)<\/figure>/gs)];
+  assert.ok(cards.length > 0);
+  for (const [, card] of cards) {
+    const format = card.match(/class="ic-art" data-format="(svg|pptx)"/)?.[1];
+    assert.ok(format);
+    assert.equal((card.match(/<a\b/g) ?? []).length, 1);
+    const footer = card.split(/<\/h[23]>/).at(-1).replace(/<[^>]+>/g, '').trim();
+    assert.equal(footer, format.toUpperCase());
+    assert.doesNotMatch(card, /<button\b|\bdownload\b|免费下载|WisPaper 示例|切问学术示例|WisPaper example| · /i);
+  }
+}
+
+function checkExampleWorkbench(html, path) {
+  const format = path.includes('image-to-svg') ? 'svg' : 'pptx';
+  const zh = path.startsWith('/zh/');
+  assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
+  assert.match(html, /class="im-back" href="[^"]+"/);
+  assert.equal((html.match(/class="im-complete"/g) ?? []).length, 2, path);
+  assert.ok(html.includes('aria-current="step"') && html.includes((zh ? '生成 ' : 'Generate ') + format.toUpperCase()), path);
+  assert.ok(html.includes(format.toUpperCase() + (zh ? ' 已生成' : ' is ready')), path);
+  assert.match(html, /class="ic-canvas"[^>]*><div class="ic-sheet"><img src="[^"]+" alt="[^"]+"/);
+  assert.match(html, /class="im-thumb"[^>]*><div class="ic-sheet"><img src="[^"]+"/);
+  assert.ok(html.includes(format === 'svg' ? (zh ? '放大' : 'Zoom in') : (zh ? '开始放映' : 'Start slideshow')), path);
+  const [link, ...others] = html.matchAll(/<a class="ic-convert[^"]*" href="([^"]+)".*?<\/a>/gs);
+  assert.ok(link && link[0].includes(zh ? '转换我的图片' : 'Convert my image'), path);
+  assert.equal(others.length, 0);
+  assert.doesNotMatch(html, /ic-(?:prompt|related|credit|card)|<figcaption|is-(?:trial|controls|tools)|示例提示词|复制提示词|WisPaper 示例|切问学术示例|WisPaper example|下载|download|积分|credits|fs-start/i);
+  return link[1];
+}
+
 test('切问 shares the three SVG cards, links only to its own collection and serves the same originals', async () => {
   const host = 'qiewenpaper.com';
   const origin = 'https://' + host;
@@ -336,11 +367,14 @@ test('切问 shares the three SVG cards, links only to its own collection and se
       assert.equal(new URL(all, origin + path).pathname, group);
     }
     const id = ids.find(id => path.endsWith('/' + id));
-    assert.deepEqual(linked, shared.filter(card => card.id !== id));
-    if (!id) continue;
+    assert.deepEqual(linked, id ? [] : shared);
+    if (!id) {
+      checkFigureCards(html);
+      continue;
+    }
     const src = '/svg-examples/' + id + '.svg';
-    assert.ok(html.includes('href="' + src + '" download="' + id + '.svg"'));
-    const convert = html.match(/class="ic-convert" href="([^"]+)"/)[1];
+    assert.ok(html.includes('src="' + shared.find(card => card.id === id).poster + '"'));
+    const convert = checkExampleWorkbench(html, path);
     assert.equal(new URL(convert, preview).pathname, '/qiewen/app/tools/png-to-svg');
     assert.equal(new URL(convert, origin + path).pathname, '/app/tools/png-to-svg');
     const original = await fetchPage(src, host);
@@ -358,7 +392,7 @@ test('切问 shares the three SVG cards, links only to its own collection and se
     const peer = origin + path;
     for (const lang of ['zh','en']) {
       const { html } = await fetchPage(path.replace('/zh/', '/' + lang + '/'));
-      assert.deepEqual([...html.matchAll(platformLink)].map(m => m[1]), [peer, peer]);
+      assert.deepEqual([...html.matchAll(platformLink)].map(m => m[1]), path === group ? [peer, peer] : [peer]);
     }
   }
   for (const path of ['/zh/examples', '/zh/image-to-pptx', '/zh/image-to-pptx/examples', group + '/optics', group + '?page=2']) {
@@ -912,7 +946,7 @@ test('the component gallery has its own built entry and is linked from the proto
   }
 });
 
-test('research figures have copyable prompts, curated related examples and complete crawl paths', async () => {
+test('research figure details prerender one result workbench, with locale-specific uploads and crawl paths', async () => {
   const origin = 'https://wispaper.ai';
   const sitemap = (await fetchPage('/sitemap-examples.xml')).html;
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
@@ -930,13 +964,15 @@ test('research figures have copyable prompts, curated related examples and compl
       assert.ok(html.includes('<link rel="canonical" href="' + origin + path + '"'), path);
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
       assert.ok(urls.includes(origin + path), path);
-      const header = html.match(/<header\b[^>]*class="fs-header"[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
-      const selected = [...header.matchAll(/<a href="([^"]+)" aria-current="page"/g)];
-      assert.deepEqual(selected.map(match => match[1]), [all, all], path);
-      const resources = header.match(/<details class="fs-resources">([\s\S]*?)<\/details>/)?.[1] ?? '';
-      assert.ok(resources.includes(lang === 'zh' ? '<summary>资源' : '<summary>Resources'), path);
-      assert.ok(resources.includes('href="' + all + '"'), path);
-      assert.ok(resources.includes(lang === 'zh' ? '科研绘图案例' : 'Research Figure Examples'), path);
+      if (!path.includes('/examples/')) {
+        const header = html.match(/<header\b[^>]*class="fs-header"[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+        const selected = [...header.matchAll(/<a href="([^"]+)" aria-current="page"/g)];
+        assert.deepEqual(selected.map(match => match[1]), [all, all], path);
+        const resources = header.match(/<details class="fs-resources">([\s\S]*?)<\/details>/)?.[1] ?? '';
+        assert.ok(resources.includes(lang === 'zh' ? '<summary>资源' : '<summary>Resources'), path);
+        assert.ok(resources.includes('href="' + all + '"'), path);
+        assert.ok(resources.includes(lang === 'zh' ? '科研绘图案例' : 'Research Figure Examples'), path);
+      }
       assert.doesNotMatch(html, /社区案例|Community examples|同意公开|shared with permission/i);
       for (const locale of ['en', 'zh']) {
         assert.ok(html.includes('rel="alternate" hrefLang="' + (locale === 'en' ? 'en' : 'zh-CN') +
@@ -949,6 +985,7 @@ test('research figures have copyable prompts, curated related examples and compl
       const ids = [];
       for (const [i,count] of counts.entries()) {
         const html = await page(path + (i ? '?page=' + (i+1) : ''));
+        checkFigureCards(html);
         assert.equal(links(html).length, count);
         assert.equal(html.includes('class="ic-pager"'), counts.length > 1);
         assert.equal((html.match(/<img src="[^"]+" alt="[^"]+" loading=/g) ?? []).length, count);
@@ -960,26 +997,23 @@ test('research figures have copyable prompts, curated related examples and compl
     };
     const cards = await pages(all, [12,5]);
     assert.deepEqual(new Set(cards),new Set([...await pages(svg,[12,1]),...await pages(pptx,[4])]));
-    const prompts = new Set();
     for (const path of cards) {
       const html = await page(path);
-      assert.match(html, /<figure><div class="is-ui"><div class="ic-still"><img src="[^"]+" alt="[^"]+"/);
-      assert.match(html, /<figcaption>[^<]+<\/figcaption>/);
       const format = path.includes('image-to-svg') ? 'svg' : 'pptx';
-      assert.ok(html.includes('href="/app/tools/png-to-' + format + '?lang=' + lang + '"'));
-      assert.equal(links(html).length, 3);
-      assert.equal(new Set(links(html)).size, 3);
-      assert.ok(links(html).every(h => h !== path && cards.includes(h)), path);
-      const section = html.match(/<section class="ic-prompt">([\s\S]*?)<\/section>/)?.[1] ?? '';
-      assert.ok(section.includes(lang === 'zh' ? '示例提示词' : 'Example prompt'), path);
-      assert.ok(section.includes(lang === 'zh' ? '复制提示词' : 'Copy prompt'), path);
-      const text = section.match(/<p>([^<]+)<\/p>/)?.[1];
-      assert.ok(text && !prompts.has(text), path);
-      prompts.add(text);
+      assert.equal(checkExampleWorkbench(html, path), '/app/tools/png-to-' + format + '?lang=' + lang);
+      assert.ok(html.includes('class="im-back" href="' + (format === 'svg' ? svg : pptx) + '"'));
+    }
+    for (const id of ['fusion','cells','benchmark','lora','corpus','signaling','network','matrix','optics']) {
+      const path = pptx + '/' + id;
+      const { status, html } = await fetchPage(path);
+      assert.equal(status, 200);
+      assert.match(html, /name="robots" content="noindex"/);
+      assert.equal(checkExampleWorkbench(html, path), '/app/tools/png-to-pptx?lang=' + lang);
     }
     for (const path of [svg, pptx]) {
       const landing = (await fetchPage(path.slice(0,-9))).html;
       const picks = path === svg ? ['lora-gralora','dailyclue','robot-training'] : ['pipeline','expression','curves'];
+      checkFigureCards(landing);
       assert.deepEqual(links(landing), picks.map(id => path + '/' + id));
       assert.ok(landing.includes('id="examples"') && landing.includes('href="' + path + '"'));
     }
