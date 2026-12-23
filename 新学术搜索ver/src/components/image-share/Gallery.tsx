@@ -6,16 +6,6 @@ import { collection, detail, strings } from './api';
 import { featuredExamples, type Case } from './catalog';
 import './gallery.css';
 
-export function Credit({ card }: { card: Case }) {
-  return (
-    <p className="ic-credit">
-      <span data-format={card.format}>{card.format.toUpperCase()}</span>
-      <span aria-hidden="true"> · </span>
-      {card.byline}
-    </p>
-  );
-}
-
 export function CaseGrid({ cards, locale, external, lazy, wall, directory }: {
   cards: Case[]; locale: Locale; external?: boolean; lazy?: boolean; wall?: boolean; directory?: string;
 }) {
@@ -34,7 +24,7 @@ export function CaseGrid({ cards, locale, external, lazy, wall, directory }: {
               </span>}
             </div>
             <div className="ic-caption"><Heading>{card.title}</Heading></div>
-            <Credit card={card} />
+            <span className="ic-format" data-format={card.format}>{card.format.toUpperCase()}</span>
           </a>
         </figure>
       ))}
@@ -46,7 +36,7 @@ export function Gallery({ format, locale, external, brand = 'wispaper' }: {
   format: Format; locale: Locale; external?: boolean; brand?: FeatureBrand;
 }) {
   const t = strings(locale);
-  const cards = featuredExamples(format, locale, brand);
+  const cards = featuredExamples(format, locale);
   // Relative paths retain the local /qiewen prefix and work on the standalone domain.
   const all = brand === 'qiewen' ? './image-to-svg/examples' : collection(locale, format);
   return (

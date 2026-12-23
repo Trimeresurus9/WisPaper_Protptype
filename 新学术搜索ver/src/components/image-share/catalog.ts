@@ -1,5 +1,4 @@
 import { examples } from '../image-to-svg/SvgExamples';
-import type { FeatureBrand } from '../feature-seo/routes';
 import { strings } from './api';
 import type { Card, Format, Locale } from './types';
 
@@ -24,7 +23,6 @@ const order: Record<Format, Figure[]> = {
 
 function samples(format: Format, locale: Locale): Card[] {
   const t = strings(locale);
-  const byline = t('WisPaper 示例', 'WisPaper example');
   if (format === 'svg')
     return [
       ...examples.map((e) => ({
@@ -32,14 +30,12 @@ function samples(format: Format, locale: Locale): Card[] {
         id: e.id,
         title: e[locale].name,
         alt: e[locale].alt,
-        byline,
         poster: '/svg-examples/' + e.preview,
       })),
       {
         format,
         id: 'beam-splitter',
         title: t('分束器光路图', 'Beam splitter optics'),
-        byline,
         poster: '/svg-examples/beam-splitter.svg',
       },
     ];
@@ -52,7 +48,6 @@ function samples(format: Format, locale: Locale): Card[] {
     format,
     id,
     title,
-    byline,
     poster: '/slide-examples/' + id + '-' + locale + '-poster.webp',
   }));
 }
@@ -66,7 +61,6 @@ export function catalog(format: Format, locale: Locale): Case[] {
       source: 'illustration' as const,
       poster: '/tool-figures/' + id + '.svg',
       title: illustrations[id][locale === 'zh' ? 0 : 1],
-      byline: strings(locale)('WisPaper 示例', 'WisPaper example'),
     })),
   ];
 }
@@ -85,12 +79,9 @@ export const featuredIds: Record<Format, string[]> = {
   pptx: ['pipeline', 'expression', 'curves'],
 };
 
-export function featuredExamples(format: Format, locale: Locale, brand: FeatureBrand = 'wispaper') {
+export function featuredExamples(format: Format, locale: Locale) {
   const cards = publishedSamples(format, locale);
-  return featuredIds[format].map(id => {
-    const card = cards.find(c => c.id === id)!;
-    return brand === 'qiewen' ? { ...card, byline: '切问学术示例' } : card;
-  });
+  return featuredIds[format].map(id => cards.find(card => card.id === id)!);
 }
 
 const captions: Record<string, [string, string]> = {

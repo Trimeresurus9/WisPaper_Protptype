@@ -37,7 +37,7 @@ function sharedSection() {
   return sharedSections.has(id) || section.matches('#examples .ic-card, #how-it-works [id^="svg-step-"]') ? location.hash : '';
 }
 
-function usePlatformLink(page: FramePage) {
+export function usePlatformLink(page: FramePage) {
   const { brand, locale, feature } = page;
   const target = brand === 'qiewen' ? 'wispaper' : 'qiewen';
   const targetOrigin = target === 'wispaper' ? imageFeatureOrigin : featureOrigins.qiewen;
