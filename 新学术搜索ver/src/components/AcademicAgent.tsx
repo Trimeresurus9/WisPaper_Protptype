@@ -1149,11 +1149,12 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
       openWorkspace: params.has("workspace"),
     };
   });
+  const [demoRun, setDemoRun] = useState(() => new URLSearchParams(location.search).get("contextDemo") === "1" ? 1 : 0);
   const startingPrompt = initialPrompt.trim() || launchContext.prompt.trim();
   const [prompt, setPrompt] = useState(startingPrompt || initialDraft);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(launchContext.skill);
   const [taskSkill, setTaskSkill] = useState<string | null>(launchContext.skill);
-  const [started, setStarted] = useState(() => launchContext.openWorkspace && Boolean(startingPrompt));
+  const [started, setStarted] = useState(() => demoRun > 0 || (launchContext.openWorkspace && Boolean(startingPrompt)));
   useEffect(() => { onTaskActiveChange?.(started); return () => onTaskActiveChange?.(false); }, [started, onTaskActiveChange]);
   const [running, setRunning] = useState(false);
   const [planReady, setPlanReady] = useState(false);
@@ -1417,5 +1418,12 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
     );
   }
 
+  if (demoRun) return <BrowserResearch key={demoRun} initialSkill="文献综述"
+    onResetContextDemo={() => setDemoRun(value => value + 1)}
+    onNavigate={onNavigate} onBack={() => {
+      window.history.replaceState({}, "", "/app/agent");
+      setDemoRun(0);
+      setStarted(false);
+    }}/>;
   return <BrowserResearch initialTask={messages.find(message => message.role === "user")?.text || startingPrompt} initialSkill={taskSkill || undefined} projectContext={projectContext} userCredits={userCredits} creditState={creditState} onRecharge={onRecharge} onUpgrade={onUpgrade} onNavigate={onNavigate} onBack={() => {window.history.replaceState({}, "", projectContext ? `/app/agent?${new URLSearchParams({projectId:projectContext.id,projectTitle:projectContext.title})}` : "/app/agent");setStarted(false); setMessages([]); setPrompt("");}} />;
 }
