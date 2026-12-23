@@ -5,6 +5,7 @@ export type Environment = {
   createdAt: number;
   endedAt: number | null;
   idleSince: number;
+  sleepDelayMs?: number;
   sleepAt: number | null;
   retention: Retention;
   runMs: number;
@@ -18,8 +19,9 @@ export const recycleAt = (env: Environment) => env.sleepAt !== null && env.reten
 export const runtime = (env: Environment, now: number) => env.runMs + (env.executingSince === null ? 0 : Math.max(0, now - env.executingSince));
 export function advanceEnvironment(env: Environment, now: number): Environment {
   let next = env;
-  if (next.status === 'running' && next.executingSince === null && now >= next.idleSince + 60000) {
-    next = {...next, status: 'sleeping', sleepAt: next.idleSince + 60000};
+  const sleepAt = next.idleSince + (next.sleepDelayMs ?? 60000);
+  if (next.status === 'running' && next.executingSince === null && now >= sleepAt) {
+    next = {...next, status: 'sleeping', sleepAt};
   }
   const deadline = recycleAt(next);
   if (next.status === 'sleeping' && deadline !== null && now >= deadline) {

@@ -242,6 +242,7 @@ export default function App() {
     const query = new URLSearchParams(window.location.search);
     if (!svgAgent && query.get('tool') === 'image-to-svg') query.delete('tool');
     if (!featureTaskId) query.delete('featureTask');
+    if (viewMode !== 'academic-agent') query.delete('contextDemo');
     if (paperRoute && selectedPaper) query.set('paper', selectedPaper.id);
     else query.delete('paper');
     const nextUrl = nextPath + (query.size ? `?${query}` : '');

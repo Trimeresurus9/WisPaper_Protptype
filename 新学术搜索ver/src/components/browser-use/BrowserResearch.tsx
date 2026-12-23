@@ -12,7 +12,7 @@ import { AgentSvgWorkbench } from "../image-to-svg/SvgToolPanel";
 import { svgAgentPath, pptxPath, taskLink, taskIdFromHash } from "../image-to-svg/tasks";
 import type { Locale } from "../feature-seo/content";
 import { markFeatureTaskStarted, type LocalFeatureTask } from "../feature-seo/featureTaskState";
-import { AgentResponse, type ResponseStatus } from "./AgentResponse";
+import { AgentResponse, conclusionSteps, toolCalls, type ResponseStatus } from "./AgentResponse";
 import "./agent-workspace.css";
 import { AgentTaskNavigation, CommonFunctions, AuxiliaryWorkbench, workbenchTools, WorkbenchView, type WorkbenchDocument } from "./AgentWorkbench";
 import { ownCaseTaskCopy } from "../AgentCasePreview";
@@ -20,7 +20,11 @@ import { agentCaseMarkdown, caseStepTitles, type AgentCase } from "../home-agent
 
 import { TaskCreditsPopover } from "../sandbox/TaskCreditsPopover";
 import { EnvironmentPopover } from "../sandbox/EnvironmentPopover";
-import { useSandboxEnvironment } from "../sandbox/useSandboxEnvironment";
+import { HostLanguageSwitch, useHostText } from "../sandbox/HostLanguage";
+import { useTaskContext, type ResumeChoice } from "./useTaskContext";
+import { ContextPreview, ContextTools, ResumeDialog, ThinkingTip } from "./ContextControls";
+import { exampleConversation, exampleReply, type ExampleAnswer } from "./contextExample";
+import { historyLabel, recall, type ContextTurn, type History } from "./context";
 
 type Phase = "ready" | "running" | "paused" | "takeover" | "login" | "error" | "done" | "stopped";
 type PageId = "paper" | "code" | "review";
@@ -34,18 +38,50 @@ const phaseLabels: Record<Phase, string> = {ready:"等待开始", running:"正�
 const defaultPrompt = "读取这篇论文，整理论文信息、PDF 和官方代码，保存前让我确认。";
 const storageKey = "wispaper-browser-research-demo-materials";
 
-type ChatMessage = {role: "user" | "agent"; text: string; status?: ResponseStatus; file?: HtmlArtifact; attachment?: File};
+type ChatMessage = {
+  role: "user" | "agent"; text: string; status?: ResponseStatus; file?: HtmlArtifact; attachment?: File; files?: File[];
+  answer?: string; example?: ExampleAnswer; historySource?: string;
+};
 
-function agentReply(task: string, skill?: string): ChatMessage {
+function defaultAnswer(task: string) {
+  return `围绕「${task}」，建议先明确研究范围，再建立证据对照，最后形成可验证的研究方案。`;
+}
+
+function completedTurns(messages: ChatMessage[]): ContextTurn[] {
+  const turns: ContextTurn[] = [];
+  for (const [index, reply] of messages.entries()) {
+    const user = messages[index - 1];
+    if (reply.role !== "agent" || user?.role !== "user" || (reply.status && reply.status !== "done")) continue;
+    // Agent.md replies are immediate text, not the simulated research tool sequence.
+    const direct = reply.example?.answer ?? reply.file?.html ?? (!reply.status ? reply.text : undefined);
+    turns.push({
+      id: turns.length + 1, question: user.text,
+      answer: direct ?? [reply.answer ?? defaultAnswer(reply.text), ...conclusionSteps.map(step => step.join("："))].join("\n"),
+      tools: reply.example?.tools ?? (direct ? [] : toolCalls.map(({ name, result, tokens }) => ({ name, result, tokens }))),
+    });
+  }
+  return turns;
+}
+
+function agentReply(task: string, skill?: string, history?: History, demo = false, english = false): ChatMessage {
   const file = makeHtmlArtifact(task, skill);
-  return { role: "agent", text: task, status: file ? "done" : "running", file };
+  if (!file && demo && history) return { role: "agent", text: task, status: "running", example: exampleReply(task, history, english) };
+  return {
+    role: "agent", text: task, status: file ? "done" : "running", file,
+    answer: history && recall(task, history, english), historySource: history && historyLabel(history, english),
+  };
 }
 
 type CreditState = "ok" | "low" | "empty";
 type CaseExperience = { item: AgentCase; step: number; view: 'result' | 'process'; onView: (view: 'result' | 'process') => void; onStep: (step: number) => void; onStartOwn: () => void };
 
-export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵感发现", projectContext, userCredits = 50000, creditState = "ok", onRecharge, onUpgrade, onNavigate, caseExperience, guestLogin, featureTask, imageToolLocale}: {imageToolLocale?: Locale; onBack: () => void; initialTask?: string; initialSkill?: string; projectContext?: {id: string; title: string}; userCredits?: number; creditState?: CreditState; onRecharge?: () => void; onUpgrade?: () => void; onNavigate?: (view: string) => void; caseExperience?: CaseExperience; guestLogin?: { onComplete: () => void; onEdit: () => void }; featureTask?: LocalFeatureTask}) {
+export function BrowserResearch({onBack, onResetContextDemo, initialTask = "", initialSkill = "灵感发现", projectContext, userCredits = 50000, creditState = "ok", onRecharge, onUpgrade, onNavigate, caseExperience, guestLogin, featureTask, imageToolLocale}: {onResetContextDemo?: () => void; imageToolLocale?: Locale; onBack: () => void; initialTask?: string; initialSkill?: string; projectContext?: {id: string; title: string}; userCredits?: number; creditState?: CreditState; onRecharge?: () => void; onUpgrade?: () => void; onNavigate?: (view: string) => void; caseExperience?: CaseExperience; guestLogin?: { onComplete: () => void; onEdit: () => void }; featureTask?: LocalFeatureTask}) {
   const guestMode = !!guestLogin;
+  const contextDemo = !!onResetContextDemo;
+  const hostText = useHostText();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [demoFiles, setDemoFiles] = useState<File[]>([]);
   // The task and preview share one simulated browser session. Inspecting a tab
   // does not redirect that session unless the user has taken control.
   const { t, language, setLanguage } = useLanguage();
@@ -58,9 +94,10 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   const [pageRevision, setPageRevision] = useState(0);
   const returnPhase = useRef<Phase>("ready");
   const pageScrollRef = useRef<HTMLDivElement>(null);
-  const browserDemo = new URLSearchParams(window.location.search).get("browser") === "demo";
+  const browserDemo = !contextDemo && new URLSearchParams(window.location.search).get("browser") === "demo";
   const [tabsCreated, setTabsCreated] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
+    if (contextDemo) return exampleConversation(language === "en");
     if (!initialTask || imageToolLocale) return [];
     const user: ChatMessage = { role: "user", text: initialTask, attachment: featureTask?.file ?? undefined };
     if (guestMode || creditState === "empty") return [user];
@@ -78,7 +115,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     if (featureTask && hasAgentReply) void markFeatureTaskStarted(featureTask).catch(() => {});
   }, [featureTask, hasAgentReply]);
   const brand = featureTask?.brand === "qiewen" ? "切问" : "WisPaper";
-  const taskText = (zh: string, en: string) => (imageToolLocale || featureTask?.locale) === "en" ? en : zh;
+  const taskText = (zh: string, en: string) => (imageToolLocale || featureTask?.locale || language) === "en" ? en : zh;
   const [workbench, setWorkbench] = useState<WorkbenchView>(chatMessages[1]?.file ? "files" : "common");
   const [activeDocument, setActiveDocument] = useState<string | undefined>(chatMessages[1]?.file ? "html-1" : undefined);
   const htmlFiles = chatMessages.flatMap((message, i) => message.file ? [{ id: `html-${i}`, file: message.file }] : []);
@@ -89,7 +126,10 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   };
   const chatScroll = useRef<HTMLDivElement>(null);
   const guideTitle = useRef<HTMLSpanElement>(null);
-  const [panelOpen, setPanelOpen] = useState(!guestMode && !imageToolLocale);
+  const [panelOpen, setPanelOpen] = useState(() => !guestMode && !imageToolLocale && !(contextDemo && window.matchMedia('(max-width: 800px)').matches));
+  useEffect(() => {
+    if (chatMessages.length > 2 && chatScroll.current) chatScroll.current.scrollTop = chatScroll.current.scrollHeight;
+  }, [chatMessages.length]);
   const [attached, setAttached] = useState(false);
   const [composerMenu, setComposerMenu] = useState(false);
   const [activeSkill, setActiveSkill] = useState(chatMessages[1]?.file ? "HTML 交互报告" : initialSkill);
@@ -104,7 +144,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     if (status === "running" && !(await sandbox.ensureReady())) return;
     setChatMessages(items => items.map((message, i) => i === index ? {...message, status} : message));
   };
-  const title = initialTask || '从“NLP与多模态学习探索”生成可执行的研究计划';
+  const title = contextDemo ? hostText("文献问答中的引用错误分析", "Citation errors in literature Q&A") : initialTask || '从“NLP与多模态学习探索”生成可执行的研究计划';
   const selectSkill = (skill: string) => {if (guestMode) return; if(caseExperience) {setNotice('当前为已完成案例，可以查看成果，或开始自己的研究任务。');return;}setActiveSkill(skill);if (skill === "HTML 交互报告") setAttached(false);
     setPrompt(skill === "HTML 交互报告" ? htmlExamplePrompt : `请帮我进行${skill}，结合当前研究目标与已有材料。`);};
   const selectBrowserUse = () => { if (guestMode) return; if (caseExperience) {setNotice('案例中的工具记录已保存，无需执行新任务。');return;} if (busy) return; setActiveSkill("网页执行"); setAttached(false); setComposerMenu(false); openBrowser(); };
@@ -117,7 +157,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   const [activePage, setActivePage] = useState<PageId>("paper");
   const [picker, setPicker] = useState(false);
   const [pickerSearch, setPickerSearch] = useState("");
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(() => contextDemo ? hostText("最初约定的项目代号是什么？", "What was our original project codename?") : "");
   const [submitted, setSubmitted] = useState("");
   const [permission, setPermission] = useState<"read" | "interact">("interact");
   const [scenario, setScenario] = useState<"normal" | "login" | "error">("normal");
@@ -128,6 +168,12 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   const [project, setProject] = useState(projectContext?.title || "Transformer 文献调研");
   const [savedProject, setSavedProject] = useState("");
   const [notice, setNotice] = useState("");
+  const [contextNotice, setContextNotice] = useState("");
+  useEffect(() => {
+    if (!contextNotice) return;
+    const timer = window.setTimeout(() => setContextNotice(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [contextNotice]);
   const [search, setSearch] = useState("");
   const [articleTab, setArticleTab] = useState("摘要");
   const [showSources, setShowSources] = useState(false);
@@ -135,9 +181,13 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
   const pickerRef = useRef<HTMLDivElement>(null);
   const saveRef = useRef<HTMLDivElement>(null);
   const browserBusy = ["running", "paused", "takeover", "login", "error"].includes(phase);
-  const sandbox = useSandboxEnvironment(responseRunning || phase === "running", !caseExperience && !guestMode);
+  const editable = !caseExperience && !guestMode;
+  const turns = React.useMemo(() => completedTurns(chatMessages), [chatMessages]);
+  const context = useTaskContext(turns, responseRunning || phase === "running", browserBusy || responsePending,
+    editable, contextDemo, setContextNotice);
+  const { sandbox } = context;
   const [sandboxDemo] = useState(() => new URLSearchParams(window.location.search).get("sandboxDemo") === "1");
-  const busy = browserBusy || responsePending || sandbox.preparing;
+  const busy = context.busy;
   const environmentInactive = sandbox.environment.status === "sleeping" || sandbox.environment.status === "recycled";
   const composerBusy = guestMode || !!caseExperience || sandbox.preparing || (!environmentInactive && busy);
   const submissionRef = useRef(false);
@@ -178,22 +228,23 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
 
   const canOperate = phase === "takeover";
   const currentAction = submitted ? phase === "done" ? "研究材料已整理" : stepTitles[step] : "浏览器页面预览";
-  const taskMemory = useTaskMemory(title, submitted ? phaseLabels[phase] : "研究目标已记录，等待下一步", [...chatMessages].reverse().find(m => m.role === "user")?.text || "", projectContext?.id, !caseExperience && !guestMode);
+  const memoryEnabled = editable && !contextDemo;
+  const taskMemory = useTaskMemory(title, submitted ? phaseLabels[phase] : "研究目标已记录，等待下一步", [...chatMessages].reverse().find(m => m.role === "user")?.text || "", projectContext?.id, memoryEnabled);
   const initialMemoryRequest = useRef(false);
   useEffect(() => {
-    if (caseExperience || guestMode || initialMemoryRequest.current) return;
+    if (!memoryEnabled || initialMemoryRequest.current) return;
     initialMemoryRequest.current = true;
     const reply = handleMemoryRequest(initialTask, projectContext?.id, taskMemory.id);
     if (reply) setChatMessages([{role:"user",text:initialTask},{role:"agent",text:reply}]);
-  }, [initialTask, projectContext?.id, taskMemory.id, !!caseExperience, guestMode]);
+  }, [initialTask, projectContext?.id, taskMemory.id, memoryEnabled]);
   useEffect(() => {
-    if (phase !== "done") return;
+    if (!memoryEnabled || phase !== "done") return;
     const summary = `已核对《Attention Is All You Need》（arXiv:1706.03762）的论文信息与全文入口${selected.includes("code") ? "，并定位 tensor2tensor 官方代码" : ""}。材料保存到项目需用户确认。`;
     try {
       appendDocument(taskScope(taskMemory.id), summary, 'Agent');
       if (projectContext?.id) appendDocument(projectScope(projectContext.id), summary, 'Agent');
     } catch { setNotice("Agent.md 更新失败，请检查浏览器存储空间。"); }
-  }, [phase, projectContext?.id, taskMemory.id, selected]);
+  }, [phase, projectContext?.id, taskMemory.id, selected, memoryEnabled]);
   const currentUrl = (page.id === "paper" && articleTab === "全文") ? "https://arxiv.org/pdf/1706.03762" : page.url;
   const stop = () => {setPhase("stopped");setActivity(items => [...items, "任务已停止，保留当前浏览器页面"]);};
   const inspectPage = (id: PageId) => {
@@ -246,16 +297,10 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     return () => { document.removeEventListener("keydown", handleKey); previous?.focus(); };
   }, [picker, saveDialog]);
 
-  const start = async () => {
-    if (caseExperience || guestMode) return;
-    const query = prompt.trim() || (phase === "stopped" ? submitted : "");
-    if (!query || !selected.length || composerBusy || submissionRef.current || creditState === "empty") return;
-    submissionRef.current = true;
-    try {
-      if (!(await sandbox.ensureReady())) return;
-      setSubmitted(query); setPhase("running"); setStep(0); setSaved(false); setSavedProject("");
-      setActivePage(selected[0]); setArticleTab("摘要"); setFollowPage(true); setClientTab(false); openBrowser(); setRecovered(false); setLoggedIn(false); setActivity([]); setPrompt("");
-    } finally { submissionRef.current = false; }
+  const startBrowser = (query: string) => {
+    setTabsCreated(true); setAttached(true);
+    setSubmitted(query); setPhase("running"); setStep(0); setSaved(false); setSavedProject("");
+    setActivePage(selected[0]); setArticleTab("摘要"); setFollowPage(true); setClientTab(false); openBrowser(); setRecovered(false); setLoggedIn(false); setActivity([]); setPrompt("");
   };
   const reset = (nextPage: PageId = selected[0] ?? "paper") => { setPhase("ready"); setStep(0); setSubmitted(""); setSaved(false); setShowSources(false); setActivity([]); setActivePage(nextPage); setInspectedPage(nextPage); setFollowPage(true); setClientTab(false); setArticleTab("摘要"); setSearch(""); };
   const takeOver = () => {
@@ -287,28 +332,32 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
       setSaved(true); setSavedProject(project); setSaveDialog(false); setNotice("已保存到此原型的项目材料记录");
     } catch { setNotice("浏览器存储不可用，尚未保存，请重试。"); }
   };
-  const send = async () => {
-    if (caseExperience || guestMode) return;
-    const query = prompt.trim();
+  const retryBrowser = useRef(false);
+  const send = async (choice?: ResumeChoice, retry = false) => {
+    if (!editable) return;
+    if (!choice) retryBrowser.current = retry;
+    const retrying = retryBrowser.current;
+    const query = prompt.trim() || (retrying ? submitted : "");
     if (composerBusy || !query || submissionRef.current || creditState === "empty") return;
+    const web = retrying || activeSkill === "网页执行" || attached;
+    if (web && !selected.length) return;
+    const history = context.beforeSend(choice);
+    if (!history) return;
     submissionRef.current = true;
     try {
       if (!(await sandbox.ensureReady())) return;
-      const memoryReply = handleMemoryRequest(query, projectContext?.id, taskMemory.id);
+      const memoryReply = memoryEnabled && !retrying && handleMemoryRequest(query, projectContext?.id, taskMemory.id);
       if (memoryReply) {
         if (browserBusy) stop();
         setChatMessages(items => [...items, {role:"user",text:query}, {role:"agent",text:memoryReply}]);
         setPrompt(""); return;
       }
-      if (activeSkill === "网页执行" || attached) {
-        setTabsCreated(true); setAttached(true); openBrowser();
-        submissionRef.current = false;
-        await start(); return;
-      }
+      if (web) return startBrowser(query);
       if (browserBusy) stop();
-      const reply = agentReply(query, activeSkill);
+      const reply = agentReply(query, activeSkill, history, contextDemo, language === "en");
       if (reply.file) openHtml(`html-${chatMessages.length + 1}`);
-      setChatMessages(items => [...items, { role: "user", text: query, attachment: svgFile }, reply]);
+      setChatMessages(items => [...items, { role: "user", text: query, attachment: svgFile, files: demoFiles }, reply]);
+      if (demoFiles.length) setDemoFiles([]);
       setPrompt("");
     } finally { submissionRef.current = false; }
   };
@@ -317,7 +366,7 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
     <AgentTaskNavigation onBack={onBack} onNavigate={onNavigate} guest={!!caseItem || guestMode}/><div className={`br-workspace aw-workspace ${workbench === "browser" ? "aw-tracking-browser" : ""} ${panelOpen ? "" : "aw-panel-closed"}`}>
 
     <div className="br-columns">
-      <header className="aw-chat-header"><h1 title={title}>{title}</h1><div className="aw-header-actions"><span className={`br-status br-status-${phase}`} role="status"><i/>{guestMode ? "等待登录" : askStatus}</span><TaskCreditsPopover note={guestMode ? "登录前不会执行任务或消耗 Credits。" : caseItem ? "本案例仅展示已完成记录，不产生任务执行或云主机保留消耗。" : undefined} executionCredits={caseItem || guestMode || (imageToolLocale && !hasAgentReply) ? 0 : 1250} retentionCredits={caseItem || guestMode || (imageToolLocale && !hasAgentReply) ? 0 : retentionCredits} onPreviewRetention={!caseItem && !guestMode && sandboxDemo ? setRetentionCredits : undefined}/><i className="aw-divider"/><button aria-label="复制任务链接" onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setNotice("原型页面链接已复制"),()=>setNotice("请复制地址栏中的原型链接"));}}><Share2 size={18}/></button>{!caseItem && !guestMode && <EnvironmentPopover environment={sandbox.environment} onRetention={sandbox.setRetention} demoEnabled={sandboxDemo} onDemo={changeDemo}/>}<button aria-label="新建研究任务" onClick={onBack}><MoreHorizontal size={19}/></button>{!panelOpen && <button aria-label="展开工作台" onClick={()=>setPanelOpen(true)}><PanelRight size={18}/></button>}</div></header>
+      <header className="aw-chat-header"><h1 title={title}>{title}</h1><div className="aw-header-actions"><span className={`br-status br-status-${phase}`} role="status"><i/>{guestMode ? "等待登录" : askStatus}</span>{editable && <HostLanguageSwitch/>}<TaskCreditsPopover note={contextDemo ? hostText("长对话演示，不扣积分。", "Conversation demo. No Credits used.") : guestMode ? "登录前不会执行任务或消耗 Credits。" : caseItem ? "本案例仅展示已完成记录，不产生任务执行或云主机保留消耗。" : undefined} executionCredits={contextDemo || caseItem || guestMode || (imageToolLocale && !hasAgentReply) ? 0 : 1250} retentionCredits={contextDemo || caseItem || guestMode || (imageToolLocale && !hasAgentReply) ? 0 : retentionCredits} onPreviewRetention={!caseItem && !guestMode && sandboxDemo ? setRetentionCredits : undefined}/><i className="aw-divider"/><button aria-label="复制任务链接" onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setNotice("原型页面链接已复制"),()=>setNotice("请复制地址栏中的原型链接"));}}><Share2 size={18}/></button>{!caseItem && !guestMode && <EnvironmentPopover environment={sandbox.environment} onRetention={sandbox.setRetention} demoEnabled={sandboxDemo || contextDemo} previewAt={context.previewAt} onDemo={changeDemo}/>}<button aria-label="新建研究任务" onClick={onBack}><MoreHorizontal size={19}/></button>{!panelOpen && <button aria-label="展开工作台" onClick={()=>setPanelOpen(true)}><PanelRight size={18}/></button>}</div></header>
       {panelOpen && <header className={`aw-workbench-header ${workbench === "browser" ? "aw-browser-control-header" : ""}`}>
         {workbench === "browser" ? <>
           <div className="aw-tracking-heading"><strong>{currentAction}</strong><span role="status"><i className={phase === "running" ? "is-live" : ""}/>{phaseLabels[phase]} · {taskPage.domain}</span></div>
@@ -336,11 +385,14 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
           {!guestMode && creditState === "low" && !lowCreditDismissed && <div className="aw-credit-notice" role="status"><strong>{taskText("当前余额较低", "Low credit balance")}</strong><p>{taskText(`剩余 ${userCredits.toLocaleString()} Credits，本次任务仍可继续。建议提前补充积分，避免后续步骤中断。`, `You have ${userCredits.toLocaleString()} credits left. This task can continue.`)}</p><div><button onClick={onRecharge}>{taskText("补充积分", "Add credits")}</button><button className="secondary" onClick={()=>setLowCreditDismissed(true)}>{taskText("知道了", "Dismiss")}</button></div></div>}
           {chatMessages.map((message, index) => message.role === "user"
             ? <div key={index} className="br-user-message"><p style={featureTask ? { whiteSpace: "pre-wrap" } : undefined}>{message.text}</p>
-                {message.attachment && <AgentAttachment file={message.attachment}/>}</div>
+                {message.attachment && <AgentAttachment file={message.attachment}/>}
+                {message.files?.map((file, i) => <AgentAttachment key={i} file={file}/>)}</div>
             : <div key={index} className="aw-chat-answer">
                 <div className="br-assistant-label"><span className="br-agent-icon"><Bot size={16}/></span><strong>{brand}</strong></div>
                 {message.file ? <HtmlResult file={message.file} onOpen={() => openHtml(`html-${index}`)}/>
-                  : message.status ? <AgentResponse task={message.text} status={message.status}
+                  : message.status ? <AgentResponse answer={message.answer || defaultAnswer(message.text)} status={message.status}
+                      tip={editable && index === chatMessages.length - 1 && !submitted && (contextDemo || responseRunning) ? <ThinkingTip context={context}/> : undefined}
+                      example={message.example} historySource={message.historySource}
                       onStatusChange={status => updateResponseStatus(index, status)}
                       canReplay={!caseItem && index === chatMessages.length - 1 && !submitted && !sandbox.preparing}
                       casePreview={caseExperience ? {item:caseExperience.item,step:caseExperience.step,view:caseExperience.view,onOpenResult:openCaseResult} : undefined}/>
@@ -369,18 +421,38 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
             {phase === "takeover" && <div className="br-callout">Agent 已暂停，你可以直接在右侧操作当前页面。点击“交还 Agent”后，任务会基于当前页面继续。</div>}
             {phase === "login" && <div className="br-callout amber"><LockKeyhole size={18}/><strong>需要你完成机构登录</strong><p>Agent 已暂停。请控制右侧演示页面完成登录，再继续研究。</p><button onClick={takeOver}>控制浏览器并登录</button><small>演示环境不收集账号或密码。</small></div>}
             {phase === "error" && <div className="br-callout amber"><strong>页面暂时无法加载</strong><p>已保留前一步结果，可以重试或停止任务。</p><button onClick={async () => {if (!(await sandbox.ensureReady())) return; setRecovered(true); setPhase("running");}}><RotateCcw size={14}/>重试当前步骤</button></div>}
-            {phase === "stopped" && <div className="br-callout"><strong>任务已停止</strong><p>已完成的步骤保留，尚未保存材料。</p><button onClick={start}><RotateCcw size={14}/>重新开始</button></div>}
+            {phase === "stopped" && <div className="br-callout"><strong>任务已停止</strong><p>已完成的步骤保留，尚未保存材料。</p><button onClick={() => send(undefined, true)}><RotateCcw size={14}/>重新开始</button></div>}
             {phase === "done" && <div className="br-result"><div className="br-result-heading"><CheckCircle2 size={19}/><strong>{permission === "read" ? "页面阅读完成" : "研究材料已整理"}</strong></div><h3>Attention Is All You Need</h3><p>{permission === "read" ? "论文提出完全基于注意力机制的 Transformer 架构，以自注意力建模序列依赖，替代循环与卷积结构。" : "已核对论文版本，并整理全文入口。代码资源仅在你选择对应网页时纳入。"}</p><div className="br-facts"><span>arXiv:1706.03762</span><span>v7 · 2023.08.02</span></div><button className="br-source-row" onClick={() => {openBrowser(); setActivePage("paper"); setArticleTab("全文");}}><FileText size={16}/><span>论文全文 <small>arxiv.org / PDF</small></span><ArrowUpRight size={15}/></button>{selected.includes("code") && <button className="br-source-row" onClick={() => {openBrowser(); setActivePage("code");}}><Link2 size={16}/><span>代码实现 <small>tensorflow / tensor2tensor</small></span><ArrowUpRight size={15}/></button>}<button className="br-primary br-save" disabled={saved} onClick={() => setSaveDialog(true)}>{saved ? <Check size={16}/> : <FolderOpen size={16}/>} {saved ? `已保存 · ${savedProject}` : "确认并保存到项目"}</button><small className="br-local-note">保存仅写入本地原型，不影响真实知识库。</small></div>}
           </>}
         </div>
-        <div className="br-composer-wrap">{caseExperience && <section className="aw-case-guide" aria-label="案例体验引导">
+        <div className="br-composer-wrap">
+          {contextNotice && <div role="status" className="cx-notice">{contextNotice}</div>}
+          {caseExperience && <section className="aw-case-guide" aria-label="案例体验引导">
           <div className="aw-case-guide-top"><span ref={guideTitle} tabIndex={-1}>{caseView === 'result' ? '成果已就绪，按你的节奏探索' : `${caseExperience.step + 1} / 3 · ${caseStepTitles[caseExperience.step]}`}</span><button className="aw-case-view-toggle" onClick={() => caseView === 'result' ? caseExperience.onView('process') : openCaseResult()}>{caseView === 'result' ? '查看生成过程' : '直接看成果'}<ChevronRight size={13}/></button></div>
           {caseView === 'process' && <div className="aw-case-process-controls"><span>已完成记录 · 无需等待</span><div><button className="br-icon" disabled={caseExperience.step === 0} aria-label="上一步" onClick={() => caseExperience.onStep(caseExperience.step - 1)}><ArrowLeft size={15}/></button><button className="aw-case-next" onClick={() => caseExperience.onStep(caseExperience.step + 1)}>{caseExperience.step === 2 ? '返回成果' : '下一步'}<ArrowRight size={14}/></button></div></div>}
           <div className="aw-case-start"><div><strong>换成你的研究主题</strong><small>沿用思路，开始自己的任务</small></div><button className="br-primary" onClick={caseExperience.onStartOwn}>{ownCaseTaskCopy[caseExperience.item.task].action}<ArrowRight size={15}/></button></div>
-        </section>}<div className="br-composer"><div className="aw-input-line">{activeSkill && (!attached || activeSkill === "网页执行") && <button disabled={composerBusy} className="aw-skill-chip" onClick={()=>{setActiveSkill("");setAttached(false);}} title="移除当前 Skill">{activeSkill === "网页执行" ? <Globe2 size={16}/> : <Lightbulb size={16}/>} {activeSkill}</button>}{attached && activeSkill !== "网页执行" && <button disabled={composerBusy} className="br-context" onClick={openPicker}><Globe2 size={14}/>{selected.length} 个网页<ChevronDown size={13}/></button>}<textarea aria-label="研究任务输入" value={prompt} disabled={composerBusy} onChange={e=>setPrompt(e.target.value)} placeholder={guestMode ? "登录后，继续追问或补充研究需求" : caseItem ? "换成你的研究主题，开始自己的任务" : creditState === "empty" ? "补充积分后可继续发送任务" : sandbox.environment.status === "sleeping" ? "输入任意指令，发送后自动唤醒并执行" : sandbox.environment.status === "recycled" ? "输入任意指令，发送后自动创建云主机并执行" : activeSkill === "网页执行" ? "描述你想让 Agent 在网页上完成的任务" : attached ? "输入你想用这些网页完成的任务" : `输入我的${activeSkill || "当前"}的研究`} onKeyDown={e=>{if(e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();send();}}}/></div><div className="br-composer-footer"><div className="aw-composer-actions"><button className="aw-add" aria-label="添加上下文" aria-expanded={composerMenu} disabled={composerBusy} onClick={()=>setComposerMenu(v=>!v)}><Plus size={22}/></button>{composerMenu && <div className="aw-composer-menu"><button onClick={selectBrowserUse}><Globe2 size={16}/>使用网页<span>添加网页执行标签</span></button><button onClick={()=>{setComposerMenu(false);setWorkbench("files");setPanelOpen(true);}}><FolderOpen size={16}/>项目材料<span>查看当前任务文件</span></button><a href={taskLink(svgAgentPath(imageToolLocale || language), imageToolLocale ? taskIdFromHash() ?? undefined : undefined)} target="_blank" rel="noreferrer">{taskText("图片转 SVG","Image to SVG")}</a>{imageToolLocale && <a href={taskLink(pptxPath,taskIdFromHash() ?? undefined)} target="_blank" rel="noreferrer">{taskText("图片转 PPTX","Image to PPTX")}</a>}</div>}{attached && <><label><ShieldCheck size={13}/><select aria-label="网页操作权限" disabled={composerBusy} value={permission} onChange={e=>setPermission(e.target.value as typeof permission)}><option value="read">仅阅读</option><option value="interact">阅读与操作</option></select></label><button className="aw-detach" disabled={composerBusy} aria-label="移除网页上下文" onClick={()=>{setAttached(false);setActiveSkill("灵感发现");}}><X size={13}/></button></>}</div><button className="br-send" onClick={send} disabled={composerBusy || !prompt.trim() || creditState === "empty"} aria-label="发送研究任务"><>{sandbox.preparing ? <LoaderCircle size={19} className="br-spin"/> : <ArrowUp size={21}/>}</></button></div></div><p className="br-composer-note" role="status">{guestMode ? "你的问题已保留，登录后自动继续" : caseItem ? "免费案例 · 0 积分 · 可随时返回首页" : sandbox.preparing ? "正在准备云主机，就绪后自动执行你的指令…" : environmentInactive ? "发送指令即可自动启动云主机" : "内容由AI生成，请仔细甄别"}</p></div>
+        </section>}<div className="br-composer">
+          {contextDemo && <>
+            <input type="file" hidden multiple ref={fileInput} aria-label={hostText("选择本轮材料", "Select source files")}
+              onChange={event => {
+                const files = Array.from(event.currentTarget.files || []);
+                setDemoFiles(items => [...items, ...files]);
+                event.currentTarget.value = "";
+              }}/>
+            {demoFiles.map((file, i) => <button key={i} className="cx-file" disabled={composerBusy}
+              aria-label={hostText("移除 ", "Remove ") + file.name} onClick={() => setDemoFiles(items => items.filter((_, index) => index !== i))}>
+              <FileText size={14}/><span>{file.name}</span><X size={13}/>
+            </button>)}
+          </>}
+          <div className="aw-input-line">{activeSkill && (!attached || activeSkill === "网页执行") && <button disabled={composerBusy} className="aw-skill-chip" onClick={()=>{setActiveSkill("");setAttached(false);}} title="移除当前 Skill">{activeSkill === "网页执行" ? <Globe2 size={16}/> : <Lightbulb size={16}/>} {contextDemo && activeSkill === "文献综述" ? hostText(activeSkill, "Literature review") : activeSkill}</button>}{attached && activeSkill !== "网页执行" && <button disabled={composerBusy} className="br-context" onClick={openPicker}><Globe2 size={14}/>{selected.length} 个网页<ChevronDown size={13}/></button>}<textarea ref={inputRef} aria-label={hostText("研究任务输入", "Research task")} value={prompt} disabled={composerBusy} onChange={e=>setPrompt(e.target.value)} placeholder={contextDemo ? hostText("继续提问", "Ask a follow-up") : guestMode ? "登录后，继续追问或补充研究需求" : caseItem ? "换成你的研究主题，开始自己的任务" : creditState === "empty" ? "补充积分后可继续发送任务" : sandbox.environment.status === "sleeping" ? "输入任意指令，发送后自动唤醒并执行" : sandbox.environment.status === "recycled" ? "输入任意指令，发送后自动创建云主机并执行" : activeSkill === "网页执行" ? "描述你想让 Agent 在网页上完成的任务" : attached ? "输入你想用这些网页完成的任务" : `输入我的${activeSkill || "当前"}的研究`} onKeyDown={e=>{if(e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();send();}}}/></div><div className="br-composer-footer"><div className="aw-composer-actions"><button className="aw-add" aria-label={hostText("添加上下文", "Add context")} aria-expanded={composerMenu} disabled={composerBusy} onClick={()=>setComposerMenu(v=>!v)}><Plus size={22}/></button>{composerMenu && <div className="aw-composer-menu">
+            {contextDemo && <button onClick={() => {setComposerMenu(false); fileInput.current?.click();}}><FileText size={16}/>{hostText("添加材料", "Attach files")}</button>}
+            <button onClick={selectBrowserUse}><Globe2 size={16}/>使用网页<span>添加网页执行标签</span></button><button onClick={()=>{setComposerMenu(false);setWorkbench("files");setPanelOpen(true);}}><FolderOpen size={16}/>项目材料<span>查看当前任务文件</span></button><a href={taskLink(svgAgentPath(imageToolLocale || language), imageToolLocale ? taskIdFromHash() ?? undefined : undefined)} target="_blank" rel="noreferrer">{taskText("图片转 SVG","Image to SVG")}</a>{imageToolLocale && <a href={taskLink(pptxPath,taskIdFromHash() ?? undefined)} target="_blank" rel="noreferrer">{taskText("图片转 PPTX","Image to PPTX")}</a>}</div>}{attached && <><label><ShieldCheck size={13}/><select aria-label="网页操作权限" disabled={composerBusy} value={permission} onChange={e=>setPermission(e.target.value as typeof permission)}><option value="read">仅阅读</option><option value="interact">阅读与操作</option></select></label><button className="aw-detach" disabled={composerBusy} aria-label="移除网页上下文" onClick={()=>{setAttached(false);setActiveSkill("灵感发现");}}><X size={13}/></button></>}</div>
+          {editable && <ContextTools context={context}/>}
+          <button className="br-send" onClick={() => send()} disabled={composerBusy || !prompt.trim() || creditState === "empty"} aria-label={hostText("发送研究任务", "Send task")}><>{sandbox.preparing ? <LoaderCircle size={19} className="br-spin"/> : <ArrowUp size={21}/>}</></button></div></div>
+          {onResetContextDemo ? <ContextPreview context={context} onReset={onResetContextDemo}/> : <p className="br-composer-note" role="status">{guestMode ? "你的问题已保留，登录后自动继续" : caseItem ? "免费案例 · 0 积分 · 可随时返回首页" : sandbox.preparing ? "正在准备云主机，就绪后自动执行你的指令…" : environmentInactive ? "发送指令即可自动启动云主机" : "内容由AI生成，请仔细甄别"}</p>}</div>
       </section>
       {panelOpen && <section className="aw-workbench-body" aria-label="任务工作台">
-      {workbench === "memory" && !caseItem && <TaskMemoryPanel memory={taskMemory} projectContext={projectContext}/>}
+      {workbench === "memory" && memoryEnabled && <TaskMemoryPanel memory={taskMemory} projectContext={projectContext}/>}
       {workbench === "common" && <CommonFunctions onSelect={title => title === "Ask AI" ? setWorkbench("ask-ai") : selectSkill(title)} onBrowser={selectBrowserUse}/>}
       {workbench === "ask-ai" && <AskAIPanel />}
       {workbench !== "ask-ai" && workbench !== "memory" && workbench !== "common" && workbench !== "browser" && <AuxiliaryWorkbench view={workbench} savedProject={savedProject} onSelect={selectSkill} documents={caseDocuments} htmlFiles={htmlFiles} activeDocument={activeDocument} onOpenDocument={setActiveDocument}/>}
@@ -404,9 +476,10 @@ export function BrowserResearch({onBack, initialTask = "", initialSkill = "灵�
           {phase === "error" ? <div className="br-page-empty"><Globe2 size={34}/><h2>网页未能加载</h2><p>模拟网络连接中断，已完成的结果不会丢失。</p><button className="br-primary" onClick={async () => {if (!(await sandbox.ensureReady())) return; setRecovered(true); setPhase("running");}}>重新加载并继续</button></div> : displayedPage === "review" ? <div className="br-page-empty"><LockKeyhole size={34}/><h2>{loggedIn ? "机构访问已就绪" : "通过机构访问全文"}</h2><p>{loggedIn ? "现在可以继续获取文献材料。" : "本示例用于体验登录中断与恢复流程。"}</p>{!loggedIn && <button className="br-primary" disabled={phase !== "login" && !canOperate} onClick={async () => {if (!(await sandbox.ensureReady())) return; setLoggedIn(true); if (phase === "login") {setPhase("running"); setActivity(items => [...items, "用户完成演示登录，继续读取"]);} else setNotice("演示登录已完成");}}>模拟登录完成{phase === "login" ? "并继续" : ""}</button>}<small>无需输入真实凭据</small></div> : displayedPage === "code" ? <div className="br-code-page"><div className="br-code-top"><span className="br-favicon code">⌘</span><strong>GitHub</strong><span>示例预览</span></div><p className="br-repo-name">tensorflow <span>/</span> <strong>tensor2tensor</strong><small>Public</small></p><div className="br-repo-nav">〈〉 Code <span>Issues</span><span>Pull requests</span></div><div className="br-repo-file"><FolderOpen size={15}/> tensor2tensor <small>模型与训练工具</small></div><div className="br-repo-file"><FileText size={15}/> README.md <small>项目说明</small></div><article><span className="br-eyebrow">README.md</span><h2>Tensor2Tensor</h2><p>A library of deep learning models and datasets designed to make deep learning more accessible and accelerate ML research.</p><h3>Transformer</h3><p>Implementation resources for “Attention Is All You Need”.</p><div className="br-code-snippet">tensor2tensor/models/transformer.py</div><p className="br-page-note">该页面为研究资源示例。复现前需核对原仓库版本、依赖与维护状态。</p></article></div> : <div className="br-paper-page"><div className="br-paper-top"><span>ar<span>χ</span>iv</span><span>Computer Science</span></div><div className="br-paper-search"><Search size={15}/><input aria-label="示例网页搜索" value={search} disabled={!canOperate} onChange={e => setSearch(e.target.value)} placeholder="Search papers…"/><button disabled={!canOperate || !search.trim()} onClick={() => setNotice(`示例页面已接收检索词“${search}”；此原型不发起真实搜索。`)}>搜索</button></div><div className="br-paper-body"><p className="br-breadcrumb">Computer Science <ChevronRight size={11}/> Computation and Language</p><div className="br-paper-meta">arXiv:1706.03762 <span>[cs.CL]</span></div><h2>Attention Is All You Need</h2><p className="br-authors">Ashish Vaswani, Noam Shazeer, Niki Parmar,<br/>Jakob Uszkoreit, Llion Jones, Aidan N. Gomez,<br/>Lukasz Kaiser, Illia Polosukhin</p><p className="br-version">Submitted 12 Jun 2017 · Revised 2 Aug 2023 (v7)</p><div className="br-article-tabs">{["摘要", "全文", "版本记录"].map(t => <button key={t} className={articleTab === t ? "selected" : ""} disabled={!canOperate} onClick={() => setArticleTab(t)}>{t}</button>)}</div>{articleTab === "摘要" ? <><h3>Abstract</h3><p className="br-abstract">The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.</p><div className={`br-highlight ${phase === "running" && step === 0 ? "scanning" : ""}`}><span><FileText size={15}/>研究线索</span><p>Transformer · Self-attention · Sequence modeling</p><small>可整理为当前研究项目的文献材料</small></div></> : articleTab === "全文" ? <div className="br-fulltext"><FileText size={28}/><h3>Attention Is All You Need.pdf</h3><p>15 pages · v7 · arXiv</p><a href="https://arxiv.org/pdf/1706.03762" target="_blank" rel="noreferrer">打开真实 PDF <ExternalLink size={14}/></a></div> : <div className="br-history"><p><strong>v7</strong> 2 Aug 2023 <span>当前版本</span></p><p><strong>v6</strong> 24 Jul 2023</p><p><strong>v1</strong> 12 Jun 2017</p></div>}<div className="br-paper-links"><button disabled={!canOperate} onClick={() => setArticleTab("全文")}><FileText size={15}/>View PDF<ArrowUpRight size={14}/></button>{selected.includes("code") && <button disabled={!canOperate} onClick={() => {openBrowser(); setActivePage("code");}}><Link2 size={15}/>Code<ArrowUpRight size={14}/></button>}</div></div></div>}
         </div><div className="br-browser-bottom"><span><ShieldCheck size={13}/>{permission === "read" ? "Agent 仅阅读" : "Agent 可阅读与操作"} · 限所选网页</span><button onClick={() => setShowSources(v => !v)}>来源记录<ChevronDown size={13}/></button></div>{showSources && <div className="br-sources"><strong>本轮所选来源 · 演示</strong>{selected.map(id => <p key={id}>{pages.find(p => p.id === id)!.url}</p>)}<small>此列表记录页面范围，不代表发生了真实网络访问。</small></div>}
       </section>
-      <nav className="aw-tool-rail" aria-label="工作台工具">{workbenchTools.filter(tool => !caseItem || tool.id !== 'memory').map(({id,label,icon:Icon})=><button key={id} aria-label={id === 'memory' ? t('agentPreferences.title') : label} title={id === 'memory' ? t('agentPreferences.title') : label} aria-pressed={workbench === id} onClick={()=>{setWorkbench(id);setPanelOpen(true);if(caseItem || id === 'files') setActiveDocument(id === 'plan' ? 'plan' : undefined);}}><Icon size={22}/>{id === "browser" && busy && <i/>}</button>)}</nav>
+      <nav className="aw-tool-rail" aria-label="工作台工具">{workbenchTools.filter(tool => memoryEnabled || tool.id !== 'memory').map(({id,label,icon:Icon})=><button key={id} aria-label={id === 'memory' ? t('agentPreferences.title') : label} title={id === 'memory' ? t('agentPreferences.title') : label} aria-pressed={workbench === id} onClick={()=>{setWorkbench(id);setPanelOpen(true);if(caseItem || id === 'files') setActiveDocument(id === 'plan' ? 'plan' : undefined);}}><Icon size={22}/>{id === "browser" && busy && <i/>}</button>)}</nav>
       </section>}
     </div>
+    {editable && <ResumeDialog context={context} input={inputRef} onResume={send}/>}
     {notice && <div className="br-toast" role="status"><CheckCircle2 size={16}/>{notice}</div>}
     {picker && <div className="br-overlay" onClick={() => setPicker(false)}><div ref={pickerRef} role="dialog" aria-modal="true" aria-labelledby="br-picker-title" className="br-dialog" onClick={e => e.stopPropagation()}><div className="br-dialog-title"><div><h2 id="br-picker-title">新建 Agent 标签页</h2><p>选择研究起点，在客户端标签栏打开页面供 Agent 操作。</p></div><button className="br-icon" onClick={() => setPicker(false)} aria-label="关闭网页选择"><X size={18}/></button></div><div className="br-picker-search"><Search size={16}/><input aria-label="搜索研究页面" placeholder="搜索标题或网站" value={pickerSearch} onChange={e => setPickerSearch(e.target.value)}/></div><p className="br-eyebrow">可打开的研究页面 · 演示</p>{pages.filter(p => `${p.title} ${p.domain}`.toLowerCase().includes(pickerSearch.toLowerCase())).map(p => <label className="br-picker-item" key={p.id}><input type="checkbox" disabled={p.id === "paper"} checked={draftSelected.includes(p.id)} onChange={() => setDraftSelected(ids => ids.includes(p.id) ? ids.filter(id => id !== p.id) : [...ids, p.id])}/><span className={`br-favicon ${p.id}`}>{p.id === "paper" ? "a" : p.id === "code" ? "⌘" : "W"}</span><span><strong>{p.title}</strong><small>{p.domain}</small></span><em>{p.id === "paper" ? "研究起点" : p.tag}</em></label>)}{!pages.some(p => `${p.title} ${p.domain}`.toLowerCase().includes(pickerSearch.toLowerCase())) && <p className="br-muted">没有匹配的网页，请换个关键词。</p>}<div className="br-picker-foot"><span>{draftSelected.length ? `已选择 ${draftSelected.length} 个网页` : "至少选择一个网页"}</span><button className="br-primary" disabled={!draftSelected.length} onClick={confirmPages}>创建标签页并加入任务</button></div></div></div>}
     {saveDialog && <div className="br-overlay" onClick={() => setSaveDialog(false)}><div ref={saveRef} className="br-dialog" role="dialog" aria-modal="true" aria-labelledby="br-save-title" onClick={e => e.stopPropagation()}><div className="br-dialog-title"><div><h2 id="br-save-title">确认保存研究材料</h2><p>检查内容与目标项目，再完成保存。</p></div><button className="br-icon" aria-label="关闭保存确认" onClick={() => setSaveDialog(false)}><X size={18}/></button></div><div className="br-save-preview"><FileText size={20}/><div><strong>Attention Is All You Need</strong><p>论文元数据、PDF 链接{selected.includes("code") ? "、代码链接" : ""}</p><small>保留来源 URL 与论文版本</small></div></div><label className="br-project-label">保存到项目<select value={project} onChange={e => setProject(e.target.value)}>{projectContext && <option>{projectContext.title}</option>}<option>Transformer 文献调研</option><option>Default Project</option></select></label><p className="br-local-note">这是原型本地记录，不会写入真实 Wispaper 项目。</p><div className="br-picker-foot"><button onClick={() => setSaveDialog(false)}>取消</button><button className="br-primary" onClick={save}><FolderOpen size={15}/>确认保存</button></div></div></div>}

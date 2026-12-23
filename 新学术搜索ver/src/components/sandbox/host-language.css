@@ -1,0 +1,15 @@
+.host-language { display: flex; flex-shrink: 0; }
+.host-language select {
+  max-width: 85px; font: inherit; font-size: 12px; color: #526174; background: #fff;
+  border: 1px solid #e4e7ec; border-radius: 7px; padding: 5px 4px; cursor: pointer;
+}
+.host-language select:focus-visible { outline: 2px solid #0079ff; outline-offset: 2px; }
+.aw-chat-header:has(.host-language) h1 { min-width: 0; }
+@media (max-width: 950px) {
+  .aw-chat-header:has(.host-language) { padding-inline: 10px; gap: 6px; }
+  .aw-header-actions:has(.host-language) { gap: 4px; }
+  .aw-header-actions .host-language select { font-size: 11px; max-width: 70px; padding: 4px 2px; }
+}
+@media (max-width: 510px), (min-width: 801px) and (max-width: 950px) {
+  .aw-header-actions:has(.host-language) .br-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+}
