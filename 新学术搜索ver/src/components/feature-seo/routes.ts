@@ -43,9 +43,12 @@ export function featurePath({ brand, feature, locale }: PublicFeatureRoute, prev
 export type CommunityRoute =
   | { brand: 'wispaper'; locale: Locale; feature: 'image-to-pptx' }
   | { brand: Brand; locale: Locale; feature: 'examples'; detail: boolean; peerPath?: string };
+export type FramePage = PublicFeatureRoute | CommunityRoute
+  | { brand: 'wispaper'; locale: Locale; feature: 'desktop' };
+
 export const imageFeatureOrigin = 'https://wispaper.ai';
-export function canonicalFeatureOrigin(route: PublicFeatureRoute | CommunityRoute) {
-  return route.brand === 'wispaper' && ['image-to-svg', 'image-to-pptx', 'examples', 'literature-review'].includes(route.feature)
+export function canonicalFeatureOrigin(route: FramePage) {
+  return route.brand === 'wispaper' && ['image-to-svg', 'image-to-pptx', 'examples', 'literature-review', 'desktop'].includes(route.feature)
     ? imageFeatureOrigin : featureOrigins[route.brand];
 }
 
@@ -54,6 +57,10 @@ export function canonicalFeatureUrl(route: PublicFeatureRoute) {
 }
 
 // Marketing pages also run on the prototype's single local preview domain.
+export function isWisPaperMarketing() {
+  return typeof window === 'undefined' || (!isQiewenHost(window.location.hostname) && !window.location.pathname.startsWith('/qiewen/'));
+}
+
 export function marketingFeatureHref(feature: PublicFeatureRoute['feature'], locale: Locale) {
   const preview = typeof window !== 'undefined' && window.location.pathname.startsWith('/qiewen/');
   const brand = preview || (typeof window !== 'undefined' && isQiewenHost(window.location.hostname)) ? 'qiewen' : 'wispaper';
@@ -70,7 +77,7 @@ export const featureLabels: Record<PublicFeatureRoute['feature'], Record<Locale,
 
 export function marketingFeatureLinks(locale: Locale) {
   const links = featureSlugs.map(feature => ({ label: featureLabels[feature][locale], href: marketingFeatureHref(feature, locale) }));
-  if (typeof window === 'undefined' || (!isQiewenHost(window.location.hostname) && !window.location.pathname.startsWith('/qiewen/'))) {
+  if (isWisPaperMarketing()) {
     links.push({ label: locale === 'zh' ? '图片转 PPTX' : 'Image to PPTX', href: '/' + locale + '/image-to-pptx' });
   }
   links.push({ label: featureLabels['image-to-svg'][locale], href: marketingFeatureHref('image-to-svg', locale) });

@@ -2,7 +2,7 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeftRight, ArrowUpRight, Check, Globe2 } from 'lucide-react';
 import { Button } from '../coss-ui/button';
 import { Separator } from '../coss-ui/separator';
-import { featureLabels, featureOrigins, featurePath, featureRoutes, isQiewenHost, canonicalFeatureOrigin, imageFeatureOrigin, type CommunityRoute, type PublicFeatureRoute } from './routes';
+import { featureLabels, featureOrigins, featurePath, featureRoutes, isQiewenHost, canonicalFeatureOrigin, imageFeatureOrigin, type FramePage, type PublicFeatureRoute } from './routes';
 import type { Feature } from './content';
 import { useFeatureScope } from './FeatureSpecimenScope';
 import { CommunityLink, NavDisclosure } from './CommunityLink';
@@ -17,8 +17,6 @@ export function resolveFeatureHref(href: string, basePath?: string) {
   const url = new URL(href, base);
   return url.origin === base.origin ? url.pathname + url.search + url.hash : url.href;
 }
-
-type FramePage = PublicFeatureRoute | CommunityRoute;
 
 // Only carry public anchors shared by both editions, never a tool transfer or a brand-specific section.
 const sharedSections = new Set([
@@ -72,7 +70,9 @@ export function FeaturePageFrame({ page, children, still = false, languageHref }
   const { feature, brand, locale } = page;
   const { preview, basePath } = useFeatureScope();
   const zh = locale === 'zh';
-  const root = page.feature !== 'examples' ? './' : brand === 'wispaper' ? '/' + locale + '/' : page.detail ? '../../' : '../';
+  const root = page.feature === 'examples'
+    ? brand === 'wispaper' ? '/' + locale + '/' : page.detail ? '../../' : '../'
+    : page.feature === 'desktop' ? '/' + locale + '/' : './';
   const platform = usePlatformLink(page);
   const [home, setHome] = useState(root + 'home');
 
@@ -92,6 +92,7 @@ export function FeaturePageFrame({ page, children, still = false, languageHref }
   const resourcesLabel = zh ? '资源' : 'Resources';
   const examples = <CommunityLink locale={locale} active={feature === 'examples'} />;
   const toolsNav = (mobile: boolean) => <nav className="fs-nav" aria-label={zh ? '科研功能' : 'Research tools'}>
+    {feature === 'desktop' && <a href="#desktop" aria-current="page">Harness</a>}
     {headerTools.map(item => <a key={item} href={link(root + item)} aria-current={item === feature ? 'page' : undefined}>
       {item === 'image-to-pptx' ? (zh ? '图片转 PPTX' : 'Image to PPTX') : featureLabels[item][locale]}
     </a>)}

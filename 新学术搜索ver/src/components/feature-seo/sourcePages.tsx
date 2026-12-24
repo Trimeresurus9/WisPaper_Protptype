@@ -36,13 +36,14 @@ const sourceStyles = `
 
 export function sourceName(source: Source, locale: Locale) { return labels[source][locale === 'zh' ? 0 : 1]; }
 
-function Frame({ brand, locale, homeHref, children }: React.PropsWithChildren<{ brand: Brand; locale: Locale; homeHref: string }>) {
+function Frame({ brand, locale, homeHref, isHome, children }: React.PropsWithChildren<{ brand: Brand; locale: Locale; homeHref: string; isHome?: boolean }>) {
   const name = brand === 'qiewen' ? '切问学术' : 'WisPaper';
   const official = <a href={featureOrigins[brand] + '/' + locale + '/home'}>{locale === 'zh' ? '官网首页' : 'Official site'} ↗</a>;
   return <div className="source-page">
     <style dangerouslySetInnerHTML={{ __html: sourceStyles }}/>
     <header className="source-head"><a className="source-brand" href={homeHref}><img src={'/feature-seo/' + brand + '.webp'} alt=""/>{name}</a>
       {brand === 'wispaper' ? <nav>
+        {isHome && <a href="./desktop" aria-label="WisPaper Harness">Harness</a>}
         <NavDisclosure className="source-resources" label={locale === 'zh' ? '资源' : 'Resources'}>
           <CommunityLink locale={locale} />
         </NavDisclosure>
@@ -57,10 +58,11 @@ function Frame({ brand, locale, homeHref, children }: React.PropsWithChildren<{ 
 
 export function SourceMarketHome({ brand, locale }: { brand: Brand; locale: Locale }) {
   const zh = locale === 'zh';
-  return <Frame brand={brand} locale={locale} homeHref="./home">
+  return <Frame brand={brand} locale={locale} homeHref="./home" isHome>
     <h1>{zh ? '科研工具与资源' : 'Research tools and resources'}</h1>
     <h2>{zh ? '科研工具' : 'Research tools'}</h2>
     <ul>
+      {brand === 'wispaper' && <li><a href="./desktop">WisPaper Harness</a></li>}
       {featureSlugs.map(feature => <li key={feature}><a href={'./' + feature}>{featureLabels[feature][locale]}</a></li>)}
       <li><a href="./image-to-svg">{featureLabels['image-to-svg'][locale]}</a></li>
     </ul>
