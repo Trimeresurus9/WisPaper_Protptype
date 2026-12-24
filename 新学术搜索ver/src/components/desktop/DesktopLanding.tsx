@@ -1,5 +1,5 @@
-import React, { useEffect, useId, useLayoutEffect, useState } from 'react';
-import { ArrowDown, Download } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { Download } from 'lucide-react';
 import type { Locale } from '../feature-seo/content';
 import { FeaturePageFrame } from '../feature-seo/FeatureLandingLayout';
 import '../feature-seo/feature-seo.css';
@@ -41,21 +41,11 @@ function useHarnessMetadata(locale: Locale) {
   }, [locale]);
 }
 
-function DownloadActions({ locale, showTeamLink = false }: { locale: Locale; showTeamLink?: boolean }) {
-  const zh = locale === 'zh';
-  const versionId = useId();
-  return <div className="desk-actions">
-    <a className="desk-primary" href={installer} download rel="noreferrer" aria-describedby={versionId}>
-      <Download size={18} aria-hidden="true"/>
-      {zh ? '下载 WisPaper Harness' : 'Download WisPaper Harness'}
-    </a>
-    <span id={versionId} className="desk-release">
-      {zh ? 'macOS · Apple 芯片 · 测试版' : 'macOS · Apple silicon · Beta'} {release}
-    </span>
-    {showTeamLink && <a className="desk-secondary" href="#research-features">
-      {zh ? '了解课题组如何协作' : 'See how teams work together'}<ArrowDown size={16} aria-hidden="true"/>
-    </a>}
-  </div>;
+function DownloadButton({ locale }: { locale: Locale }) {
+  return <a className="desk-primary" href={installer} download rel="noreferrer">
+    <Download size={18} aria-hidden="true"/>
+    {locale === 'zh' ? '下载 WisPaper Harness' : 'Download WisPaper Harness'}
+  </a>;
 }
 
 export default function DesktopLanding({ locale }: { locale: Locale }) {
@@ -86,7 +76,7 @@ export default function DesktopLanding({ locale }: { locale: Locale }) {
             <span>让研究过程有据可查，让独立研究与团队协作更透明，守护学术诚信。</span>
           </>
           : 'Trace each result to its sources, analysis steps, and file versions. One lineage graph helps you and your team verify findings and uphold academic integrity.'}</p>
-        <DownloadActions locale={locale} showTeamLink/>
+        <DownloadButton locale={locale}/>
       </div>
       <ResearchPlaceholder asset="overview" locale={locale}/>
     </section>
@@ -95,7 +85,7 @@ export default function DesktopLanding({ locale }: { locale: Locale }) {
       <div className="fx-inner">
         <div className="fx-closing-glow" aria-hidden="true"/>
         <h2>{zh ? <>让每一次研究，<span>都有迹可循。</span></> : 'Make every result traceable.'}</h2>
-        <DownloadActions locale={locale}/>
+        <DownloadButton locale={locale}/>
       </div>
     </section>
   </FeaturePageFrame>;
