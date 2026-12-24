@@ -59,6 +59,11 @@
       "destination": "/feature-pages/wispaper/:locale/:feature.html"
     },
     {
+      "source": "/:locale(en|zh)/desktop",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/index.html"
+    },
+    {
       "source": "/:locale(en|zh)/image-to-pptx",
       "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
       "destination": "/feature-pages/wispaper/:locale/image-to-pptx.html"

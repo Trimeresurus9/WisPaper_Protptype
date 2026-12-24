@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
-import { marketingFeatureLinks } from './feature-seo/routes';
+import { isWisPaperMarketing, marketingFeatureLinks } from './feature-seo/routes';
 import { CommunityLink } from './feature-seo/CommunityLink';
 import { marketingSourceHref } from './feature-seo/sourceRoutes';
 import appLogo from '../assets/3ce02a66a6df7d8cd1f86de17846e94de4e9df61.png';
@@ -126,6 +126,11 @@ export function ResearchLanding({
               <DropdownMenuItem onSelect={onOpenAgent} className="min-h-11 cursor-pointer md:min-h-0">{isZh ? '打开科研 Agent' : 'Open Research Agent'}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          {isWisPaperMarketing() && (
+            <a href={`/${language}/desktop`} aria-label="WisPaper Harness" className="inline-flex min-h-11 items-center rounded-md hover:text-[#0b6fe0] focus-visible:outline-2 focus-visible:outline-offset-2">
+              Harness
+            </a>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="inline-flex items-center gap-1 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2">
@@ -145,13 +150,13 @@ export function ResearchLanding({
           <button className="hidden md:block" type="button" onClick={onOpenPricing}>Pricing</button>
         </nav>
 
-        <div className="flex items-center gap-1 text-sm lg:gap-2.5">
+        <div className="flex items-center gap-1 text-[13px] sm:text-sm lg:gap-2.5">
           <button type="button" onClick={() => onLanguageChange(isZh ? 'en' : 'zh')} className="rounded-full px-2 py-2 text-[#687486] lg:px-3">
             {isZh ? 'EN' : '中'}
           </button>
           <button type="button" className="hidden px-2 py-2 text-[#455164] sm:block">{isZh ? '登录' : 'Login'}</button>
           <button type="button" onClick={onOpenWorkspace} title="Workspace" className="inline-flex items-center gap-1.5 rounded-full bg-[#222a34] px-2.5 py-2 text-white transition hover:bg-[#111820] lg:px-4">
-            <span className={isZh ? undefined : 'sr-only min-[380px]:not-sr-only'}>Workspace</span>
+            <span className={isZh ? 'sr-only min-[360px]:not-sr-only' : 'sr-only min-[390px]:not-sr-only'}>Workspace</span>
             <ArrowRight className="h-4 w-4 -rotate-45" aria-hidden="true" />
           </button>
         </div>

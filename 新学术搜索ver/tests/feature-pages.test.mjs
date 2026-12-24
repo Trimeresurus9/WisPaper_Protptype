@@ -82,6 +82,11 @@ test('desktop and mobile tool navigation match the brand and current page', asyn
 
 test('Vercel feature rewrites serve every built feature on each brand route', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const desktop = config.rewrites.find(({ source }) => source === '/:locale(en|zh)/desktop');
+  assert.equal(desktop?.destination, '/index.html');
+  const excludedHost = new RegExp('^' + desktop.missing.find(h => h.type === 'host').value + '$');
+  assert.ok(excludedHost.test('qiewenpaper.com') && excludedHost.test('www.qiewenpaper.com'));
+  assert.ok(!excludedHost.test('wispaper.ai') && !excludedHost.test('www.wispaper.ai'));
   for (const [prefix, destination] of [
     ['/zh/', '/feature-pages/qiewen/zh/:feature.html'],
     ['/:locale(en|zh)/', '/feature-pages/wispaper/:locale/:feature.html'],
@@ -591,6 +596,8 @@ test('search engines retain each brand’s crawl rules', async () => {
 test('preview home and source pages expose contextual links without JavaScript', async () => {
   for (const prefix of ['/en', '/zh', '/qiewen/zh']) {
     const home = (await fetchPage(prefix + '/home')).html;
+    const header = home.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+    assert.equal(header.includes('href="./desktop"'), prefix !== '/qiewen/zh', prefix + ' home Harness link');
     assert.equal(home.includes('href="' + prefix + '/examples"'), !prefix.startsWith('/qiewen/'));
     for (const slug of [...features, 'image-to-svg']) assert.ok(home.includes('href="./' + slug + '"'));
     for (const [path, destination] of [

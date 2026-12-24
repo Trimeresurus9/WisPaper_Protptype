@@ -32,8 +32,8 @@ function DropdownMenuTrigger(props: React.ComponentProps<typeof DropdownMenuPrim
   const filteredProps = filterFigmaProps(props);
   
   // If asChild is true and children exist, clone the child and filter its props
-  if (filteredProps.asChild && React.isValidElement(filteredProps.children)) {
-    const child = filteredProps.children as React.ReactElement;
+  if (filteredProps.asChild && React.isValidElement<Record<string, unknown>>(filteredProps.children)) {
+    const child = filteredProps.children;
     const cleanChild = React.cloneElement(child, filterFigmaProps(child.props));
     
     return (

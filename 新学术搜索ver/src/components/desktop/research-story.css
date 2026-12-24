@@ -1,0 +1,61 @@
+.desk-inner {
+  width: min(1120px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.desk-scenes {
+  display: grid;
+  gap: clamp(70px, 7vw, 108px);
+  padding-block: clamp(70px, 7vw, 108px);
+  scroll-margin-top: 65px;
+}
+.desk-scenes:focus-visible { outline: none; }
+.desk-scenes:focus-visible .desk-scene:first-child h2 {
+  outline: 2px solid var(--wp-blue-strong);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.desk-scene, .desk-memory .desk-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7%;
+}
+.desk-scene:nth-child(even), .desk-memory .desk-inner { flex-direction: row-reverse; }
+.desk-copy { flex: 1; }
+.desk-copy h2 {
+  font-size: clamp(28px, 2.55vw, 36px);
+  font-weight: 650;
+  line-height: 1.36;
+  letter-spacing: -.02em;
+}
+.desk-copy:lang(en) h2 { text-wrap: balance; }
+.desk-copy h2 span { display: inline-block; }
+.desk-copy p { margin-top: 18px; font-size: 17px; line-height: 1.8; color: var(--fs-muted); text-wrap: pretty; }
+.desk-scene .desk-placeholder { flex: 0 0 55%; aspect-ratio: 22 / 15; min-height: clamp(355px, 31vw, 420px); }
+.desk-scene [data-asset="paper"] { aspect-ratio: 5 / 4; min-height: 460px; }
+
+.desk-memory { padding-block: var(--fs-section-space); scroll-margin-top: 65px; background: #f5f9fe; }
+.desk-memory .desk-placeholder { flex: 0 0 50%; aspect-ratio: 16 / 10; }
+
+.fs-desktop .fx-closing h2 span { display: inline-block; }
+.fs-desktop .fs-guide-inner { max-width: 1120px; }
+.fs-desktop .fs-questions summary { text-wrap: balance; }
+.fs-desktop .fs-questions summary svg { margin-inline-end: 6px; }
+.fs-desktop .fx-closing .fx-inner { padding-block: 62px 92px; padding-inline: 20px; }
+.fs-desktop .fx-closing h2 { font-size: clamp(26px, 3vw, 38px); }
+
+@media (max-width: 960px) {
+  .desk-scene, .desk-memory .desk-inner { gap: 5%; }
+  .desk-copy p { font-size: 16px; }
+}
+@media (max-width: 800px) {
+  .desk-scenes { padding-block: 50px; gap: 50px; }
+  .desk-scene, .desk-scene:nth-child(even), .desk-memory .desk-inner { flex-direction: column; align-items: stretch; gap: 15px; }
+  .desk-scene .desk-placeholder, .desk-memory .desk-placeholder { flex: auto; min-height: 0; }
+  .desk-copy h2 { font-size: 26px; }
+  .desk-copy p { margin-top: 10px; }
+  .fs-desktop .fx-closing .fx-inner { padding-block: 48px 62px; }
+}
+@media (max-width: 365px) {
+  .desk-copy h2 { font-size: 24px; }
+}
