@@ -1,0 +1,209 @@
+{
+  "slug": "gravitational-lensing-gravitational-waves-theory-detection-applications-20260508/eng",
+  "title": "How gravitational lensing changes a gravitational wave",
+  "paper": "Gravitational Lensing of Gravitational Waves from Astrophysical Sources: Theory, Detection, and Applications",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "One merger, more than one arrival"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "A gravitational wave from a distant merger can reach Earth along several paths around a foreground galaxy. The same merger may then appear in the data more than once. In another regime, the clue is a change within a single waveform."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The geometry of a lens"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Stars, galaxies and clusters can all act as lenses. Their mass distribution and position relative to the source affect the paths available to the wave. Travel times depend both on the geometry and on the gravitational potential along each path."
+      ]
+    },
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "alt": "Two paths from a distant binary pass on opposite sides of a foreground galaxy and converge at the observer.",
+          "src": "local:figures/lensing-fig1.png",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Paper figure 1. The geometry of a gravitational lens in the ray approximation. Solid lines trace different paths to the observer."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "When to look for diffraction"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The ratio between the wavelength and the characteristic lens scale determines which description is useful."
+      ]
+    },
+    {
+      "tag": "ul",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "Geometric optics: for short wavelengths, separate paths may produce images with different delays, amplitudes and phases."
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "Wave optics: when interference and diffraction matter, the amplitude and phase can vary with frequency within the same signal."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "alt": "The phase of the complex amplification factor oscillates as frequency in hertz increases.",
+          "src": "local:figures/lensing-fig3.png",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Paper figure 3, right panel. Calculated phase for a singular isothermal sphere lens of 3,000 solar masses with dimensionless source position y = 1.1."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "From candidate pairs to forecasts"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Two unrelated binary mergers can have similar inferred masses and spins. A search for multiple images must ask whether the data favor a single lensed source over an accidental match."
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Searches for diffraction instead fit a single event with and without lensing. A mismatch in the assumed source waveform can complicate that comparison."
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Table 1 compares forecasts under different assumptions about merger rates, lenses and detector networks. The estimates for the Einstein Telescope and Cosmic Explorer concern future detections, not events that have already been observed."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "How a delay can constrain distance"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Once a lens is identified, a model of its mass distribution connects the measured delay to a combination of distances. Redshift information then helps constrain the expansion rate of the Universe. Identifying the host is harder when there is no electromagnetic counterpart."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "What remains uncertain"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The searches covered in this review found no compelling evidence for lensing. Larger catalogs can yield more candidates, but also more chance matches. Reliable inference requires checking the waveform templates, the lens model and the expected background of unrelated pairs."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "One merger, more than one arrival",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The geometry of a lens",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "When to look for diffraction",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "From candidate pairs to forecasts",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "How a delay can constrain distance",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "What remains uncertain",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "A massive object between a source and an observer can bend the paths of gravitational waves. The wavelength relative to the lens scale determines whether separate arrivals or diffraction provide stronger clues."
+    },
+    {
+      "key": "problem",
+      "value": "How can two images of a single merger be distinguished from unrelated events? What would diffraction look like in just one signal?"
+    },
+    {
+      "key": "method",
+      "value": "The review compares searches for a common source across events with tests for frequency-dependent changes in a single waveform."
+    },
+    {
+      "key": "results",
+      "value": "Predicted detection rates vary with the assumed populations of sources and lenses, instrument sensitivity and selection thresholds. They are not measured counts."
+    },
+    {
+      "key": "takeaways",
+      "value": "Similar signals are only a starting point. A credible identification must account for chance coincidences and uncertainty in the waveform and lens models."
+    },
+    {
+      "key": "abstract",
+      "value": "The review connects the optics of gravitational waves with search strategies, forecasts for future detectors and possible cosmological measurements. A time delay can constrain distance if the lens and source are sufficiently well characterized."
+    }
+  ],
+  "examples": [
+    "Gravitational wave lensing and joint parameter estimation"
+  ]
+}

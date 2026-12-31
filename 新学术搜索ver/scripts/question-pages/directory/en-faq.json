@@ -1,0 +1,513 @@
+{
+  "title": "Frequently Asked Questions",
+  "articles": {
+    "how-to-access-academic-articles-to-ensure-clarity": {
+      "title": "How can I find and read a paper without a subscription?",
+      "intro": "Check library access and open copies first. Then use the abstract, figures and methods to judge how well the evidence supports the conclusions.",
+      "tags": [
+        "Full text",
+        "Open access",
+        "DOI"
+      ],
+      "fullTextGuide": true
+    },
+    "how-to-access-research-paper-for-international-readers": {
+      "title": "How can I get a paper that is unavailable in my country?",
+      "intro": "Check open repositories and library subscriptions. If neither has a copy, ask your library about interlibrary loans or contact the author.",
+      "tags": [
+        "Article copies",
+        "Interlibrary loans"
+      ],
+      "body": "<h2>Look for an open copy</h2>\n<p>Search PubMed Central, arXiv or the author’s institutional repository by title and author. Check the publisher’s page with Unpaywall. Note whether you found a preprint, an accepted manuscript or the published article.</p>\n<h2>Ask your library</h2>\n<p>Sign in through your library to check its subscriptions. If the journal is not covered, give the librarian the title and DOI and ask about an interlibrary loan.</p>\n<h2>Contact the corresponding author</h2>\n<p>Find the author’s address on the paper or an institutional profile. Identify the article, briefly explain your research and ask if there is a copy they are permitted to share.</p>\n<h2>Check the version before citing it</h2>\n<p>Compare dates and figure numbers when preparing your <a href=\"https://wispaper.ai/en/scholar-search\">literature review</a>. If you translate passages, verify terminology and qualifications against the original.</p>"
+    },
+    "how-to-access-foreign-language-databases": {
+      "title": "Where can I find databases in other languages?",
+      "intro": "Check your library’s database list, then look for regional collections such as CNKI or SciELO and check the access options.",
+      "tags": [
+        "International databases",
+        "Literature search"
+      ],
+      "edits": [
+        {
+          "from": "<p>The easiest way to bypass paywalls on international databases is through your university library. Most academic institutions pay for subscriptions to major global repositories. Search your library’s online catalog for the specific database name and log in using your student or faculty credentials via your campus proxy or VPN. If your library doesn't have a direct subscription, you can almost always request specific foreign papers through an Interlibrary Loan (ILL) service.</p>",
+          "to": "<p>Check the database list on your library’s website. Sign in as instructed to use resources covered by your institution. Ask about an interlibrary loan for articles outside its subscriptions.</p>"
+        },
+        {
+          "from": "<p>Finding the research is only half the battle; reading it is the real challenge. Relying on basic copy-paste translators often ruins academic formatting and misinterprets technical jargon. Once you download a non-English article, tools like WisPaper's AI Copilot can translate full papers instantly, making it much easier to understand complex foreign research without losing the academic context or document structure.</p>",
+          "to": "<p>Translate the abstract and methods headings first. Check the study population before reading further. Save the database’s local terms and search for them separately from their English equivalents.</p>"
+        }
+      ]
+    },
+    "how-to-access-foreign-language-databases-in-a-specific-field": {
+      "title": "Which foreign-language databases cover my field?",
+      "intro": "Start with your field and region. Check specialist indexes and library holdings, then try keywords used by local researchers.",
+      "tags": [
+        "Subject databases",
+        "Search coverage"
+      ],
+      "edits": [
+        {
+          "from": "<p>Many premium international databases sit behind a paywall. Check your university library’s A-Z database list, as institutions often hold subscriptions to major global repositories. By logging in through your university’s proxy server or VPN, you can bypass paywalls and download full-text PDFs just as you would with standard domestic databases.</p>",
+          "to": "<p>Check the database list on your library’s website. Sign in as instructed to use resources covered by your institution. Ask about an interlibrary loan for articles outside its subscriptions.</p>"
+        },
+        {
+          "from": "<p>Finding international papers is only half the battle; understanding the text is the next major hurdle. Instead of slowly copying and pasting paragraphs into standard translation apps, you can use WisPaper's AI Copilot to translate full foreign language papers seamlessly, allowing you to comprehend complex international research without breaking your reading flow.</p>",
+          "to": "<p>Start with a paper you know in your field. Compare its translated title, abstract and subject terms. If only a record is available, take the DOI to your library.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-foreign-language-databases": {
+      "title": "How do I search a database in a language I don’t read?",
+      "intro": "Translate the search interface and field names, then use keywords from relevant papers in the original language.",
+      "tags": [
+        "Database search",
+        "Translated keywords"
+      ],
+      "edits": [
+        {
+          "from": "<p>The first hurdle is simply figuring out how to use the search bar and filters. Use a browser with built-in translation features, such as Google Chrome or Microsoft Edge. By right-clicking and selecting &quot;Translate to English,&quot; you can instantly convert the database's user interface, making it easy to locate advanced search options, publication dates, and download buttons.</p>",
+          "to": "<p>The first hurdle is simply figuring out how to use the search bar and filters. Use a browser with built-in translation features, such as Google Chrome or Microsoft Edge. By right-clicking and selecting &quot;Translate to English,&quot; you can instantly convert the database&#x27;s user interface, making it easy to locate advanced search options, publication dates, and download buttons.</p>"
+        },
+        {
+          "from": "<p>When you finally download a relevant PDF, reading it is the next major challenge. Copying and pasting text page-by-page into standard web translators often breaks the formatting and misinterprets complex academic concepts. To save time, you can use WisPaper's AI Copilot to seamlessly translate full foreign papers while preserving the original layout, and even have it rewrite complex methodological sections into easy-to-understand summaries. This allows you to quickly evaluate if a paper is worth citing without getting bogged down in translation errors.</p>",
+          "to": "<p>Check which fields mean title, subject and full text before applying translated filters. Save the query in its original language along with the number of results.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-foreign-language-databases-using-ai-tools": {
+      "title": "How can AI help me search and read across languages?",
+      "intro": "Generate search terms in several languages, compare results and check the translation of technical terms against the original paper.",
+      "tags": [
+        "Cross-language search",
+        "AI-assisted reading"
+      ],
+      "edits": [
+        {
+          "from": "<p>Once you locate relevant studies, manually copying and pasting text into basic web translators is tedious and often ruins the document's formatting. Instead, rely on integrated AI reading assistants to process entire documents at once. For example, WisPaper's AI Copilot translates full papers instantly and provides a smart canvas for your notes, making complex foreign research much easier to digest without losing the original context or layout.</p>",
+          "to": "<p>Ask a reading tool to translate the research question and conclusions, then check terminology, units and uncertainty against the original. Only upload a paper if you have permission.</p>"
+        }
+      ]
+    },
+    "how-to-access-translation-tools": {
+      "title": "Should I use a browser extension or a document translator for papers?",
+      "intro": "Use a browser extension for short passages. For a whole paper, check how a document translator handles equations, captions and layout.",
+      "tags": [
+        "Paper translation",
+        "Browser extensions"
+      ],
+      "prefix": "<p>For a <a href=\"https://wispaper.ai/en/scholar-search\">literature review</a>, read the abstract before deciding whether to translate the full paper.</p>",
+      "edits": [
+        {
+          "from": "<p>The most efficient way to read foreign papers is to use AI tools built specifically for researchers. General translators often struggle with niche scientific context, but academic AI understands research intent. For instance, WisPaper's AI Copilot translates full papers directly within your reading workspace and can even rewrite dense sections into easy-to-understand summaries. This allows you to read the translation side-by-side with the original text, ensuring you accurately grasp the methodology and results without constantly switching between tabs.</p>",
+          "to": "<p>Compare tools using the same passage with a formula and a figure caption. Check that technical terms stay consistent, equations survive and citation numbers still point to the right references.</p>"
+        },
+        {
+          "from": "<p>If you prefer to convert papers into Microsoft Word documents or are working with text you've already extracted, you can use built-in translation features. Navigate to the &quot;Review&quot; tab on the top ribbon and click &quot;Translate.&quot; You can choose to translate a highlighted selection or the entire document. This method is especially helpful when you are actively drafting your manuscript and need to quickly translate a foreign quote or citation to integrate into your own writing.</p>",
+          "to": "<p>If you prefer to convert papers into Microsoft Word documents or are working with text you&#x27;ve already extracted, you can use built-in translation features. Navigate to the &quot;Review&quot; tab on the top ribbon and click &quot;Translate.&quot; You can choose to translate a highlighted selection or the entire document. This method is especially helpful when you are actively drafting your manuscript and need to quickly translate a foreign quote or citation to integrate into your own writing.</p>"
+        }
+      ]
+    },
+    "how-to-access-academic-english-to-avoid-misunderstandings": {
+      "title": "How can I avoid misreading complex sentences in academic English?",
+      "intro": "Find the main clause and its qualifications. Check specialist terms in a glossary and distinguish claims from hypotheses.",
+      "tags": [
+        "Academic English",
+        "Sentence structure"
+      ],
+      "edits": [
+        {
+          "from": "<p>Navigating academic writing can be incredibly challenging, even for native speakers. Scholarly language often relies on heavy jargon, passive voice, and intricate phrasing that can easily obscure the author's true meaning. If you want to improve your reading comprehension and avoid misinterpreting critical research, here are the best practical strategies to master academic English.</p>",
+          "to": "<p>Navigating academic writing can be incredibly challenging, even for native speakers. Scholarly language often relies on heavy jargon, passive voice, and intricate phrasing that can easily obscure the author&#x27;s true meaning. If you want to improve your reading comprehension and avoid misinterpreting critical research, here are the best practical strategies to master academic English.</p>"
+        },
+        {
+          "from": "<p>Reading an academic paper from start to finish is a common mistake that leads to reading fatigue and misunderstanding. Instead, read the abstract and conclusion first to understand the study's primary claims. Next, skim the headings and examine the charts or tables. Once you know the paper's overall conclusion, reading the dense introduction and methodology sections becomes much easier because you already have a mental framework of the research.</p>",
+          "to": "<p>Reading an academic paper from start to finish is a common mistake that leads to reading fatigue and misunderstanding. Instead, read the abstract and conclusion first to understand the study&#x27;s primary claims. Next, skim the headings and examine the charts or tables. Once you know the paper&#x27;s overall conclusion, reading the dense introduction and methodology sections becomes much easier because you already have a mental framework of the research.</p>"
+        },
+        {
+          "from": "<p>Sometimes, a language barrier or the sheer density of a text requires outside help. Instead of spending hours deciphering a single page, you can use modern research tools to bridge the comprehension gap. For example, if you are tackling an incredibly dense text, WisPaper's AI Copilot translates full papers and can rewrite complex academic sections into easy-to-read summaries, ensuring you grasp the core concepts quickly without losing the scientific nuance.</p>",
+          "to": "<p>Ask a reading assistant to identify the main clause, modifiers and negations. Check its interpretation against the original, especially qualifiers such as “may”, “only” and “unless”.</p>"
+        },
+        {
+          "from": "<p>Familiarize yourself with standard academic phraseology. Resources like university phrasebanks provide examples of how researchers typically introduce work, compare results, and acknowledge limitations. Recognizing these standard structural phrases helps you quickly identify the exact purpose of a paragraph, making it much easier to separate the author's original findings from the background literature.</p>",
+          "to": "<p>Familiarize yourself with standard academic phraseology. Resources like university phrasebanks provide examples of how researchers typically introduce work, compare results, and acknowledge limitations. Recognizing these standard structural phrases helps you quickly identify the exact purpose of a paragraph, making it much easier to separate the author&#x27;s original findings from the background literature.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-academic-english": {
+      "title": "How do I turn conversational English into academic prose?",
+      "intro": "Replace vague phrases with precise terms, cite the evidence and match the strength of each claim to the results.",
+      "tags": [
+        "Academic writing",
+        "Formal English"
+      ],
+      "edits": [
+        {
+          "from": "<p>Academic English removes personal bias and conversational filler. Avoid using contractions (use <em>do not</em> instead of <em>don't</em>) and eliminate slang, colloquialisms, or idioms. Instead of writing &quot;I think this proves,&quot; use evidence-driven phrasing like &quot;The data indicates&quot; or &quot;These results suggest.&quot; While the active voice is increasingly encouraged for readability, you should still learn to use the passive voice when you need to emphasize the research subject rather than the researcher.</p>",
+          "to": "<p>Academic English removes personal bias and conversational filler. Avoid using contractions (use <em>do not</em> instead of <em>don&#x27;t</em>) and eliminate slang, colloquialisms, or idioms. Instead of writing &quot;I think this proves,&quot; use evidence-driven phrasing like &quot;The data indicates&quot; or &quot;These results suggest.&quot; While the active voice is increasingly encouraged for readability, you should still learn to use the passive voice when you need to emphasize the research subject rather than the researcher.</p>"
+        },
+        {
+          "from": "<p>Transitioning to complex scholarly writing can be overwhelming, especially when reading dense, jargon-heavy publications. If you are struggling to decode difficult terminology or foreign texts, WisPaper's AI Copilot can translate full papers or rewrite complex sections into easy-to-understand summaries, helping you grasp the core concepts before you attempt to replicate the academic style in your own drafts.</p>",
+          "to": "<p>Compare the revised sentence with your draft. Check whether a rewrite has turned an association into a cause or removed a qualifier such as “may”.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-language-barriers": {
+      "title": "How can I overcome language barriers when reading research?",
+      "intro": "Use the abstract and headings to find the argument. Build a glossary of recurring terms and check difficult translations in context.",
+      "tags": [
+        "Reading research",
+        "Glossaries"
+      ],
+      "edits": [
+        {
+          "from": "<p>Standard translation apps often struggle with complex academic jargon, leading to confusing or inaccurate results. Instead of relying on basic translators, use AI-powered tools designed specifically for academic reading. For example, if you are reading foreign papers, WisPaper's AI Copilot translates full documents and can even rewrite dense academic sections into easy-to-understand summaries. This allows you to grasp the core methodology and results without getting bogged down by complex syntax.</p>",
+          "to": "<p>Look up technical terms in a bilingual dictionary and check how other papers in the field use them. Build a glossary with examples.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-language-barriers-for-a-thesis": {
+      "title": "How can I write a clear thesis in a second language?",
+      "intro": "Start with short sentences that connect claims to evidence. Standardize terminology before polishing the prose.",
+      "tags": [
+        "Thesis writing",
+        "Second languages"
+      ],
+      "edits": [
+        {
+          "from": "<p>Before you write, you have to read. When your literature search brings up crucial studies published in languages you are not fluent in, do not skip them. Instead of struggling through dense terminology with a basic dictionary, use AI-assisted reading tools. For instance, WisPaper's AI Copilot can translate full papers and rewrite complex academic jargon into easy-to-understand summaries, saving you hours of frustration. This ensures you grasp the core methodology and findings without getting lost in translation.</p>",
+          "to": "<p>Before citing a paper, restate one finding in your own words and mark the passage that supports it. Check the subject, tense and scope of the evidence.</p>"
+        },
+        {
+          "from": "<li><strong>Professional Proofreading:</strong> If your university guidelines permit it, consider hiring a professional academic editor for your final draft. This ensures your thesis meets the strict language requirements of your institution's review committee.</li>",
+          "to": "<li><strong>Professional Proofreading:</strong> If your university guidelines permit it, consider hiring a professional academic editor for your final draft. This ensures your thesis meets the strict language requirements of your institution&#x27;s review committee.</li>"
+        }
+      ]
+    },
+    "how-to-adapt-academic-articles": {
+      "title": "How can I explain an academic paper to non-specialists?",
+      "intro": "Lead with a question readers care about. Explain unfamiliar terms and keep the limits of the findings clear.",
+      "tags": [
+        "Research communication",
+        "Plain language"
+      ],
+      "edits": [
+        {
+          "from": "<p>Adapting dense literature can be incredibly time-consuming, especially if you are trying to parse through highly technical fields or foreign language journals. To speed up your workflow, you can use WisPaper's AI Copilot to translate full papers or automatically rewrite complex studies into easy-to-read blog posts, giving you a strong first draft to edit and refine.</p>",
+          "to": "<p>Rewrite the abstract without acronyms and ask a non-specialist to explain it back to you. Restore any conditions or limitations lost in the rewrite.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-research-from-different-cultures-for-a-thesis": {
+      "title": "How should I use research from other cultures in my thesis?",
+      "intro": "Describe the original setting and sample, compare methods and explain which findings may apply to your own study.",
+      "tags": [
+        "Theses",
+        "Cross-cultural citation"
+      ],
+      "edits": [
+        {
+          "from": "<p>Incorporating cross-cultural studies into your literature review adds incredible depth to your academic work, but it isn't as simple as copying and pasting conclusions. What works in a Western, Educated, Industrialized, Rich, and Democratic (WEIRD) society might not directly apply to other populations. Here is how to effectively adapt international research for your own project.</p>",
+          "to": "<p>Incorporating cross-cultural studies into your literature review adds incredible depth to your academic work, but it isn&#x27;t as simple as copying and pasting conclusions. What works in a Western, Educated, Industrialized, Rich, and Democratic (WEIRD) society might not directly apply to other populations. Here is how to effectively adapt international research for your own project.</p>"
+        },
+        {
+          "from": "<p>Cross-cultural research often involves navigating unfamiliar terminology or even entirely different languages. If you are working with international studies, WisPaper's AI Copilot can translate full papers and simplify complex, culturally specific frameworks into easy-to-understand notes. Ensuring you accurately grasp the original author's intent is crucial before adapting their work into your own research paradigm.</p>",
+          "to": "<p>When citing a translation, keep the original term and page number. State which definition you use if a concept has different meanings across cultures.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-global-audience-for-a-thesis": {
+      "title": "How do I explain local examples to international thesis readers?",
+      "intro": "Give readers the regional context, define local concepts and compare the example with research from other settings.",
+      "tags": [
+        "Theses",
+        "Local examples"
+      ],
+      "edits": [
+        {
+          "from": "<p>A truly global thesis builds upon cross-cultural research. Ensure your references aren't limited to scholars from just one country or region. Expanding your <a href=\"https://wispaper.ai/en/scholar-search\">literature review</a> to include diverse international perspectives strengthens your arguments and makes your findings more robust. If language barriers make it difficult to review international research, tools like WisPaper's AI Copilot can translate full foreign-language papers and summarize complex concepts, helping you seamlessly integrate global perspectives into your work without missing crucial data.</p>",
+          "to": "<p>Run a <a href=\"https://wispaper.ai/en/scholar-search\">literature search</a> in both English and the local language. Use a familiar comparison to explain what is distinctive about the local case.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-research-paper-for-international-readers-for-a-dissertation": {
+      "title": "How should I present dissertation terms and formatting to international readers?",
+      "intro": "Define region-specific terms on first use, use them consistently and follow the required citation and formatting guidance.",
+      "tags": [
+        "Dissertation formatting",
+        "Terminology"
+      ],
+      "edits": [
+        {
+          "from": "<p>If you are incorporating foreign literature into your dissertation or trying to simplify your own complex arguments for a broader audience, leveraging technology can save you hours of work. For instance, WisPaper's AI Copilot translates full papers and can rewrite dense academic sections into easily digestible summaries, helping you ensure your core concepts are clear across language barriers. Reviewing these simplified versions can help you adjust your own writing style to be more globally accessible.</p>",
+          "to": "<p>Define key terms on first use, give the original wording and keep translations consistent. Ask someone outside the field which parts of the abstract still need explaining.</p>"
+        },
+        {
+          "from": "<p>International readers rely on your bibliography to track down your sources. Stick strictly to universally recognized citation styles like APA, MLA, Chicago, or Harvard. Ensure every reference is <a href=\"https://wispaper.ai/agents/true-cite\">complete and accurate</a>. Including Digital Object Identifiers (DOIs) is especially important for an international audience, as it provides a permanent, universal link to your sources regardless of the reader's geographic location.</p>",
+          "to": "<p>International readers rely on your bibliography to track down your sources. Stick strictly to universally recognized citation styles like APA, MLA, Chicago, or Harvard. Ensure every reference is <a href=\"https://wispaper.ai/agents/true-cite\">complete and accurate</a>. Including Digital Object Identifiers (DOIs) is especially important for an international audience, as it provides a permanent, universal link to your sources regardless of the reader&#x27;s geographic location.</p>"
+        }
+      ]
+    },
+    "how-to-access-research-partners-to-avoid-misunderstandings": {
+      "title": "How should research partners agree on roles and authorship?",
+      "intro": "Agree on tasks, communication channels and authorship expectations. Record the agreement and revisit it when contributions change.",
+      "tags": [
+        "Research collaboration",
+        "Authorship"
+      ],
+      "edits": [
+        {
+          "from": "<p>Collaborative research is essential for tackling complex academic questions, but it can easily derail if expectations aren't aligned. Whether you are working with a fellow graduate student, a principal investigator, or an international lab, setting ground rules early prevents professional friction. Here is how to effectively manage your research partnerships and keep everyone on the same page.</p>",
+          "to": "<p>Collaborative research is essential for tackling complex academic questions, but it can easily derail if expectations aren&#x27;t aligned. Whether you are working with a fellow graduate student, a principal investigator, or an international lab, setting ground rules early prevents professional friction. Here is how to effectively manage your research partnerships and keep everyone on the same page.</p>"
+        },
+        {
+          "from": "<p>When multiple researchers are conducting literature reviews, version control and reference tracking can quickly become chaotic. You need a single source of truth for your foundational texts. Using a system like WisPaper's My Library allows your team to <a href=\"https://wispaper.ai/app/library\">organize papers</a>, manage references Zotero-style, and even chat with your own uploaded documents via AI, ensuring all partners are extracting the same insights and avoiding redundant reading.</p>",
+          "to": "<p>Keep agreed versions and citations in a <a href=\"https://wispaper.ai/app/library\">reference library</a>. Decide who can access the material, who maintains the records and how contributions will be documented.</p>"
+        },
+        {
+          "from": "<p>Put your agreed-upon roles, timelines, and data-sharing protocols into a written document. While it doesn't need to be a formal legal contract, having a written summary to refer back to provides immense clarity. It protects the professional relationship and serves as an objective reference point if disagreements arise later in the research process.</p>",
+          "to": "<p>Put your agreed-upon roles, timelines, and data-sharing protocols into a written document. While it doesn&#x27;t need to be a formal legal contract, having a written summary to refer back to provides immense clarity. It protects the professional relationship and serves as an objective reference point if disagreements arise later in the research process.</p>"
+        }
+      ]
+    },
+    "how-to-access-global-researchers-for-international-conferences": {
+      "title": "How can I contact researchers before an international conference?",
+      "intro": "Identify authors of recent papers in your field. Mention their work in a short email and make a specific request to meet.",
+      "tags": [
+        "Conferences",
+        "Academic networking"
+      ],
+      "edits": [
+        {
+          "from": "<p>Before you can reach out, you need to know who is actively contributing to your discipline. Look for the corresponding authors on recent, high-impact papers related to your specific research interests. To speed up this <a href=\"https://wispaper.ai/en/scholar-search\">literature search</a>, WisPaper's Scholar Search understands your exact research intent rather than just matching keywords, helping you filter out the noise to quickly find the exact global experts publishing in your niche. Once you identify relevant papers, check the title page for the corresponding author's university affiliation and email address.</p>",
+          "to": "<p>Use the conference schedule and <a href=\"https://wispaper.ai/en/scholar-search\">paper search</a> to identify recent work related to your topic. When contacting a speaker, name a paper you have read and one question you would like to discuss.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-global-researchers": {
+      "title": "How can I tell whether international findings apply locally?",
+      "intro": "Follow new studies and compare their populations, settings and methods with yours before applying the results locally.",
+      "tags": [
+        "Applicability",
+        "Local validation"
+      ],
+      "edits": [
+        {
+          "from": "<p>A major hurdle in adapting global research is that highly relevant papers may be published in languages you do not speak, or they might utilize dense, region-specific academic jargon. Instead of skipping these valuable sources, you can use WisPaper's AI Copilot to seamlessly translate full foreign-language papers and rewrite complex sections into easy-to-understand summaries. Breaking down these language barriers ensures you never miss out on critical global insights just because of a translation gap.</p>",
+          "to": "<p>Compare sample definitions, interventions and outcome measures with those in local studies. Even variables with the same translated name may be measured differently.</p>"
+        }
+      ]
+    },
+    "how-to-access-global-research-ethics-without-errors": {
+      "title": "Where can I check ethics guidelines for international research?",
+      "intro": "Consult institutional ethics committees and official guidelines. Check the jurisdiction, current version and project requirements.",
+      "tags": [
+        "International research",
+        "Research ethics"
+      ],
+      "edits": [
+        {
+          "from": "<p>Global ethics provide a broad foundation, but local compliance is what ultimately gets your study approved. Always cross-reference international standards with your university's Institutional Review Board (IRB) or local Research Ethics Committee (REC). What is considered ethically sound in one country may require additional informed consent protocols or data anonymization steps in another.</p>",
+          "to": "<p>Global ethics provide a broad foundation, but local compliance is what ultimately gets your study approved. Always cross-reference international standards with your university&#x27;s Institutional Review Board (IRB) or local Research Ethics Committee (REC). What is considered ethically sound in one country may require additional informed consent protocols or data anonymization steps in another.</p>"
+        },
+        {
+          "from": "<p>Ethical frameworks are often written in dense, legalistic language that is easy to misinterpret. To ensure you fully understand these critical documents, WisPaper's Scholar QA lets you <a href=\"https://wispaper.ai/app/scholar-qa\">ask specific questions about the text</a>, tracing every answer back to the exact page and paragraph so you can extract accurate requirements without errors. This ensures your methodology aligns perfectly with the stated rules before you submit your ethics application.</p>",
+          "to": "<p>For difficult passages, <a href=\"https://wispaper.ai/app/scholar-qa\">list your questions</a> with the exact wording, version and scope of each rule. Consult your institution’s ethics committee before applying.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-cultural-nuances-in-research": {
+      "title": "How can I account for cultural differences in study design?",
+      "intro": "Check local meanings when designing questionnaires, translating interview questions and interpreting responses.",
+      "tags": [
+        "Cultural context",
+        "Study design"
+      ],
+      "edits": [
+        {
+          "from": "<p>A common pitfall in academic research is relying solely on Western-centric or English-only publications, which can obscure local realities. To build a culturally grounded framework, <a href=\"https://wispaper.ai/en/scholar-search\">seek out studies</a> published by researchers from the target demographic. If you encounter language barriers while reviewing regional literature, WisPaper's AI Copilot can seamlessly translate full foreign papers, helping you capture essential cultural contexts that might otherwise be inaccessible.</p>",
+          "to": "<p>Include a local-language <a href=\"https://wispaper.ai/en/scholar-search\">literature search</a> in your study design. Check what the key concepts mean locally and ask a collaborator to review the interview guide.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-cultural-nuances-in-research-in-a-multicultural-setting": {
+      "title": "How should I adapt interviews and analysis for different cultural groups?",
+      "intro": "Learn how each group communicates, adapt interview methods and consider how social context may shape responses.",
+      "tags": [
+        "Interviews",
+        "Interpreting data"
+      ],
+      "edits": [
+        {
+          "from": "<p>Language deeply shapes how participants interpret your questions. Avoid direct, word-for-word translations of your surveys. Instead, use back-translation—translating your materials into the target language and then back to the original—to ensure conceptual equivalence. When reviewing background literature from non-English speaking regions to inform your design, WisPaper's AI Copilot can translate full foreign papers and summarize complex localized concepts, helping you grasp crucial cultural context before you even enter the field.</p>",
+          "to": "<p>Have bilingual researchers translate and back-translate the interview guide independently. Pilot it with each group and record how participants interpret key terms.</p>"
+        }
+      ]
+    },
+    "how-to-access-global-research-trends": {
+      "title": "How can I track new research worldwide?",
+      "intro": "Combine database searches, preprint feeds and keyword alerts to keep up with new work on your question.",
+      "tags": [
+        "Research updates",
+        "Literature alerts"
+      ],
+      "edits": [
+        {
+          "from": "<p>Keeping up with the latest scientific discoveries doesn't have to be an overwhelming task if you build a streamlined, proactive workflow. Here is a practical guide to tracking global research trends effectively so you can keep your literature review current.</p>",
+          "to": "<p>Keeping up with the latest scientific discoveries doesn&#x27;t have to be an overwhelming task if you build a streamlined, proactive workflow. Here is a practical guide to tracking global research trends effectively so you can keep your literature review current.</p>"
+        },
+        {
+          "from": "<h2>Leverage AI to Beat Information Overload</h2>\n<p>As the volume of global research grows, staying updated without burning out is a major challenge. Rather than manually sifting through hundreds of journal tables of contents, you can use WisPaper's AI Feeds to receive a curated daily push of new papers that match your exact research interests across 32 different fields. Using AI to filter out the noise allows you to focus on reading the literature that actually impacts your work and easily spot emerging patterns.</p>",
+          "to": "<h2>Filter new research with alerts</h2>\n<p>Save topic searches and set alerts. Review new abstracts and study designs regularly and remove keywords that repeatedly return irrelevant results.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-global-research-trends-to-expand-reach": {
+      "title": "How can I connect a local project to global research trends?",
+      "intro": "Identify emerging questions in international publications and explain what your local evidence adds.",
+      "tags": [
+        "Research trends",
+        "Topic selection"
+      ],
+      "edits": [
+        {
+          "from": "<p>You cannot adapt to trends if you are not actively monitoring them. Keep a close eye on high-impact journals, keynote topics at major international conferences, and the strategic goals of global funding bodies. To avoid information overload while tracking these rapid shifts, you can use WisPaper's AI Feeds, which delivers a daily push of newly published papers matching your exact research interests across 32 fields. This ensures you never miss a pivotal study that could inform your next project.</p>",
+          "to": "<p>Compare recent conference themes, funding calls and questions raised by reviews. Identify which of them you could test using local data and resources.</p>"
+        }
+      ]
+    },
+    "how-to-access-research-from-different-cultures-accurately": {
+      "title": "How can I find regional studies missing from international indexes?",
+      "intro": "Search in English and local languages, check regional journals and compare how researchers use key terms.",
+      "tags": [
+        "Regional studies",
+        "Literature search"
+      ],
+      "edits": [
+        {
+          "from": "<p>The biggest hurdle in cross-cultural research is the language barrier. Many groundbreaking studies are never translated into English, leaving a massive gap in the global literature. While standard web translators often butcher complex academic jargon, using specialized tools can bridge this gap. For instance, WisPaper's AI Copilot translates full foreign papers accurately while preserving the scientific nuance, allowing you to read and understand complex international research just as easily as a native publication.</p>",
+          "to": "<p>Search regional databases using local synonyms and alternative spellings of place names. Deduplicate the results by DOI and title.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-research-for-international-contexts": {
+      "title": "How do I adapt a study for use in another country?",
+      "intro": "Review the assumptions behind the study, then adapt its design, sampling and interpretation to the new setting.",
+      "tags": [
+        "International studies",
+        "Adapting methods"
+      ],
+      "edits": [
+        {
+          "from": "<p><strong>1. Contextualize Your Theoretical Framework</strong>\nTheories developed in one specific region may not perfectly apply to others. You need to <a href=\"https://wispaper.ai/en/scholar-search\">review local literature</a> to understand how different cultural norms, economic conditions, or political systems might influence your research variables. If you encounter language barriers while reviewing regional studies, WisPaper's AI Copilot can translate full foreign-language papers, helping you grasp local methodologies and nuances without missing critical context.</p>\n<p><strong>2. Translate and Validate Research Instruments</strong>",
+          "to": "<p><strong>1. Contextualize Your Theoretical Framework</strong><br/>\nTheories developed in one specific region may not perfectly apply to others. You need to <a href=\"https://wispaper.ai/en/scholar-search\">review local literature</a> to understand how different cultural norms, economic conditions, or political systems might influence your research variables. Ask a local collaborator to review your translation of the methods, particularly the sampling criteria, units and assumptions.</p>\n<p><strong>2. Translate and Validate Research Instruments</strong><br/>"
+        },
+        {
+          "from": "<p><strong>3. Adjust Methodologies to Local Realities</strong>",
+          "to": "<p><strong>3. Adjust Methodologies to Local Realities</strong><br/>"
+        },
+        {
+          "from": "<p><strong>4. Navigate Local Ethical Guidelines</strong>",
+          "to": "<p><strong>4. Navigate Local Ethical Guidelines</strong><br/>"
+        },
+        {
+          "from": "<p><strong>5. Collaborate with Local Scholars</strong>",
+          "to": "<p><strong>5. Collaborate with Local Scholars</strong><br/>"
+        }
+      ]
+    },
+    "how-to-adapt-research-from-different-cultures": {
+      "title": "How can I check whether a translated measure works across cultures?",
+      "intro": "Translate each item, check that it captures the same concept and pilot the measure in the new setting.",
+      "tags": [
+        "Measurement scales",
+        "Translation"
+      ],
+      "edits": [
+        {
+          "from": "<p>Before adapting a study, you need a deep understanding of the original paper's cultural background. Evaluate whether the theoretical frameworks are universally applicable or if they are specific to a certain demographic, such as WEIRD (Western, Educated, Industrialized, Rich, and Democratic) populations. When <a href=\"https://wispaper.ai/en/scholar-search\">reviewing literature</a> from international scholars, language barriers can often be a hurdle; however, WisPaper's AI Copilot can translate full papers and break down complex foreign concepts into easily digestible notes, helping you grasp the true context without getting lost in translation.</p>",
+          "to": "<p>Look for existing translations in the <a href=\"https://wispaper.ai/en/scholar-search\">local literature</a>. Compare meaning and context item by item. Revise ambiguous items identified in a pilot and test again.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-research-from-different-cultures-to-expand-reach": {
+      "title": "How can I communicate local findings to an international audience?",
+      "intro": "Explain the local setting and culturally specific terms. Distinguish findings that may transfer from those tied to the original context.",
+      "tags": [
+        "Research communication",
+        "Global audiences"
+      ],
+      "edits": [
+        {
+          "from": "<p>Language is often the biggest hurdle in cross-cultural research. It is crucial to translate the underlying meaning behind concepts rather than relying on literal, word-for-word translations. If you are reviewing literature published in other languages, tools like WisPaper's AI Copilot can seamlessly translate full foreign papers and break down complex concepts, ensuring you don't miss vital nuances during your <a href=\"https://wispaper.ai/en/scholar-search\">literature search</a>.</p>",
+          "to": "<p>Check the <a href=\"https://wispaper.ai/en/scholar-search\">literature</a> your readers know before choosing a translation. Explain local institutions and define any term without a direct equivalent.</p>"
+        },
+        {
+          "from": "<p>While acknowledging specific cultural differences is essential, connecting your findings to universal human behaviors or global challenges will maximize your research's reach. Frame your narrative to show how a hyper-local cultural case study offers valuable, actionable insights into broader, worldwide issues such as public health, economic inequality, or climate change.</p>",
+          "to": "<p>While acknowledging specific cultural differences is essential, connecting your findings to universal human behaviors or global challenges will maximize your research&#x27;s reach. Frame your narrative to show how a hyper-local cultural case study offers valuable, actionable insights into broader, worldwide issues such as public health, economic inequality, or climate change.</p>"
+        }
+      ]
+    },
+    "how-to-access-research-funding-abroad-to-ensure-clarity": {
+      "title": "How do I find international research grants I’m eligible for?",
+      "intro": "Filter calls by field and funding priorities. Check the rules for location, institutional affiliation and career stage.",
+      "tags": [
+        "International funding",
+        "Eligibility"
+      ],
+      "edits": [
+        {
+          "from": "<p>Your grant proposal needs a compelling, easy-to-understand narrative that proves why your work matters on an international scale. Reviewers evaluate hundreds of applications, so yours must highlight a high-impact, novel idea. If you are struggling to pinpoint exactly where your field needs attention, using WisPaper's Idea Discovery can help by acting as an agentic AI that <a href=\"https://wispaper.ai/app/agents/idea-discovery\">identifies distinct research gaps</a> directly from your existing literature. Once your gap is clearly defined, outline your methodology, timeline, and budget, making sure to avoid dense jargon that might confuse multidisciplinary review panels.</p>",
+          "to": "<p>Compare the funder’s objectives with gaps in published work to <a href=\"https://wispaper.ai/app/agents/idea-discovery\">develop your research question</a>. State what evidence you will collect and how you will evaluate success.</p>"
+        },
+        {
+          "from": "<p>Many foreign research grants require you to partner with a host university or a co-investigator in the destination country. Reach out to potential principal investigators (PIs) or lab directors months in advance of the deadline. Having a clear communication channel and a strong letter of support from a recognized international collaborator adds immense credibility to your funding application and ensures both parties are perfectly aligned on the project's objectives.</p>",
+          "to": "<p>Many foreign research grants require you to partner with a host university or a co-investigator in the destination country. Reach out to potential principal investigators (PIs) or lab directors months in advance of the deadline. Having a clear communication channel and a strong letter of support from a recognized international collaborator adds immense credibility to your funding application and ensures both parties are perfectly aligned on the project&#x27;s objectives.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-research-funding-abroad-accurately": {
+      "title": "How do I tailor a proposal to an international funder?",
+      "intro": "Match your proposal to the call’s priorities, budget rules and format, and explain how the work addresses the funder’s goals.",
+      "tags": [
+        "Grant proposals",
+        "Funding criteria"
+      ],
+      "edits": [
+        {
+          "from": "<p>Foreign funding agencies award money to advance their own strategic goals. Before drafting your proposal, analyze their recent calls for applications and review the abstracts of past funded projects. You need to explicitly frame your research to show how your work will benefit the host country's economy, society, or academic standing.</p>",
+          "to": "<p>Foreign funding agencies award money to advance their own strategic goals. Before drafting your proposal, analyze their recent calls for applications and review the abstracts of past funded projects. You need to explicitly frame your research to show how your work will benefit the host country&#x27;s economy, society, or academic standing.</p>"
+        },
+        {
+          "from": "<p>To truly understand the local academic landscape, you must engage with research previously published in that region. If you need to review past funded projects or literature published in the host country's native language, <a href=\"https://wispaper.ai/app/scholar-qa\">WisPaper's AI Copilot</a> can translate full papers and rewrite complex methodologies into easy-to-read notes, ensuring you grasp the local context without missing critical details.</p>",
+          "to": "<p>Use the original call to <a href=\"https://wispaper.ai/app/scholar-qa\">check funding conditions</a>, especially location, investigator eligibility and deadlines. Ask the funder to clarify ambiguous wording in writing.</p>"
+        },
+        {
+          "from": "<p>Many international research grants heavily favor—or strictly require—applicants who partner with a host institution. Reach out to potential co-investigators early in the process. A domestic partner can provide invaluable insights into the review committee's preferences, help you navigate unwritten academic norms, and lend local credibility to your application.</p>",
+          "to": "<p>Many international research grants heavily favor—or strictly require—applicants who partner with a host institution. Reach out to potential co-investigators early in the process. A domestic partner can provide invaluable insights into the review committee&#x27;s preferences, help you navigate unwritten academic norms, and lend local credibility to your application.</p>"
+        },
+        {
+          "from": "<p>Adapting your funding accurately means getting the administrative and financial details right. Pay close attention to allowable costs, fluctuating currency exchange rates, and specific ethical compliance requirements. Some countries have strict regulations on cross-border data sharing, open-access publishing, or overhead costs that may differ vastly from what you are used to at your home institution. Always consult the host university's grant office to ensure your budget is fully compliant before submission.</p>",
+          "to": "<p>Adapting your funding accurately means getting the administrative and financial details right. Pay close attention to allowable costs, fluctuating currency exchange rates, and specific ethical compliance requirements. Some countries have strict regulations on cross-border data sharing, open-access publishing, or overhead costs that may differ vastly from what you are used to at your home institution. Always consult the host university&#x27;s grant office to ensure your budget is fully compliant before submission.</p>"
+        }
+      ]
+    },
+    "how-to-adapt-research-terms-for-grant-applications": {
+      "title": "How can I explain technical terms to grant reviewers?",
+      "intro": "Connect each technical term to the project’s goals, then give a short definition or example instead of relying on acronyms.",
+      "tags": [
+        "Grant applications",
+        "Plain language"
+      ],
+      "edits": [
+        {
+          "from": "<p>You need to bridge the gap between high-level science and readable content. Instead of using highly specialized acronyms or niche methodological terms, use descriptive, everyday language. For example, instead of saying you are &quot;utilizing a CRISPR-Cas9 mediated knockout to observe phenotypic plasticity,&quot; you might say you are &quot;editing specific genes to see how the organism adapts.&quot; If you struggle to break down dense terminology, WisPaper’s AI Copilot can help by instantly rewriting complex papers into easy-to-understand summaries, giving you a great starting point for drafting your lay audience sections.</p>",
+          "to": "<p>Explain what problem a term addresses in one sentence, then give an example reviewers will recognize. Introduce an acronym only if you will use it again.</p>"
+        },
+        {
+          "from": "<p>By adjusting your terminology to be clear, impact-driven, and aligned with the funder's mission, you ensure that the review panel focuses on the brilliance of your <a href=\"https://wispaper.ai/app/agents/idea-discovery\">research ideas</a> rather than stumbling over your vocabulary.</p>",
+          "to": "<p>By adjusting your terminology to be clear, impact-driven, and aligned with the funder&#x27;s mission, you ensure that the review panel focuses on the brilliance of your <a href=\"https://wispaper.ai/app/agents/idea-discovery\">research ideas</a> rather than stumbling over your vocabulary.</p>"
+        }
+      ]
+    }
+  }
+}

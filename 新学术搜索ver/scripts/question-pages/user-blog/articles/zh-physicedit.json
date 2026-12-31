@@ -1,0 +1,555 @@
+{
+  "slug": "statics-to-dynamics-physics-aware-image-editing-20260228/zho",
+  "title": "[ICML 2026] PhysicEdit：从静态映射到动态演变，突破图像编辑的“物理幻觉”",
+  "paper": "From Statics to Dynamics: Physics-Aware Image Editing with Latent Transition Priors",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "传统的图像编辑模型往往能听懂“把吸管放进水里”，却画不对“水里的吸管会折射”。",
+        {
+          "tag": "strong",
+          "children": [
+            "PhysicEdit"
+          ]
+        },
+        " 通过将图像编辑从“A到B的黑盒映射”重构为“受物理定律约束的状态演变（State Transition）”，利用 3.8 万条物理视频轨迹进行训练，成功解决了 AI 绘图中的物理违和感。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "1. 痛点：为什么 AI 总是“违反物理定律”？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "目前主流的指令驱动图像编辑（Instruction-based Image Editing）将任务简化为：输入原图+文本指令 → 输出目标图。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "这种",
+        {
+          "tag": "strong",
+          "children": [
+            "离散映射（Discrete Mapping）",
+            {
+              "tag": "strong",
+              "children": [
+                "存在一个致命缺陷：它只提供了起点和终点，却没有告诉模型“变化是如何发生的”。比如，当吸管插入水中时，光学路径的改变（折射）是一个连续的物理过程。缺乏这种"
+              ]
+            },
+            "演变先验（Transition Prior）"
+          ]
+        },
+        "，模型往往只能生硬地把吸管拼接到杯子里，导致看起来极其不自然。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/physicedit-0.png",
+          "alt": "左侧现有模型虽然语义对齐，但物理上不可信（如吸管未折射）；右侧 PhysicEdit 遵循物理轨迹演变",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图 1：左侧现有模型虽然语义对齐，但物理上不可信（如吸管未折射）；右侧 PhysicEdit 遵循物理轨迹演变。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "2. 核心架构：文图双重思考机制 (Dual-Thinking)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "为了让模型既能“理解”物理规则，又能“画出”物理细节，作者设计了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "PhysicEdit"
+          ]
+        },
+        " 框架，其核心包含两个并行分支："
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "2.1 显性物理推理（Textual branch）"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "利用冻结的 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Qwen2.5-VL-7B"
+          ]
+        },
+        " 作为“物理大脑”。在生成图像前，模型先进行推演："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "思考步骤"
+              ]
+            },
+            "：涉及哪些物理定律？（如重力、流体动力学）"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "因果关系"
+              ]
+            },
+            "：外力如何作用于材质？"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "逻辑约束"
+              ]
+            },
+            "：物体应该如何变形？\n这些推理结果作为 Context 引导后续的扩散过程。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2.2 隐性视觉思考（Visual branch）"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "推导文字是不够的，模型还需要视觉上的先验。作者引入了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Transition Queries（演变查询）"
+          ]
+        },
+        "："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "从 38K 条视频中提取动态特征。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "双路径对齐"
+              ]
+            },
+            "：使用 ",
+            {
+              "tag": "strong",
+              "children": [
+                "DINOv2"
+              ]
+            },
+            " 提取宏观结构特征（Structure），使用 ",
+            {
+              "tag": "strong",
+              "children": [
+                "VAE"
+              ]
+            },
+            " 提取微观纹理细节（Texture）。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "时间步感知调制（Timestep-Aware Modulation）"
+              ]
+            },
+            "：在扩散模型的去噪初期（高噪声阶段）侧重结构引导，后期（低噪声阶段）侧重纹理优化，完美拟合了生成模型从粗到精的特性。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/physicedit-2.png",
+          "alt": "PhysicEdit 架构图",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图 2：PhysicEdit 框架概览，展示了训练阶段如何通过视频监督蒸馏物理演变先验。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "3. PhysicTran38K：首个大规模物理演变数据集"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "巧妇难为无米之炊。为了训练这个新架构，作者构建了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "PhysicTran38K"
+          ]
+        },
+        "。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "覆盖广"
+              ]
+            },
+            "：包含力学（Mechanical）、热力学（Thermal）、材质（Material）、光学（Optical）和生物（Biological）5 大领域。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "精度高"
+              ]
+            },
+            "：利用 GPT-5-mini 进行原则验证，过滤掉不符合物理规律的生成视频。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "细粒度"
+              ]
+            },
+            "：涵盖 46 种具体的物理转变（如：熔化、升华、折射、萌发）。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "4. 实验战绩：开源界的领跑者"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "PhysicEdit 在多个维度上展现了卓越的性能："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "物理真实性 (PICA)"
+              ]
+            },
+            "：在折射、变形、因果逻辑等领域大幅超越原基线，总体得分 ",
+            {
+              "tag": "strong",
+              "children": [
+                "64.86"
+              ]
+            },
+            "，刷新开源模型纪录。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "知识推理 (KRIS)"
+              ]
+            },
+            "：不仅是改图，模型还表现出极强的自然科学常识，能够理解复杂的物理指令。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/physicedit-table1.png",
+          "alt": "PhysicEdit 与主流方案的量化对比，可以看到其在物理真实性指标上显著领先",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "表 1：PhysicEdit 与主流方案的量化对比，可以看到其在物理真实性指标上显著领先。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "5. 深度洞察：为何“隐性”比“显性”更好？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "与同时期的 ChronoEdit（通过显式生成中间帧来辅助编辑）相比，PhysicEdit 更加优雅。显层生成视频帧不仅计算开销巨大，而且容易产生误差累积（Error Accumulation）。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "PhysicEdit 的成功在于其",
+        {
+          "tag": "strong",
+          "children": [
+            "潜在空间模拟（Latent Simulation）"
+          ]
+        },
+        "：它不需要真的渲染一整段短视频，而是通过 Latent Queries 将视频中的“物理法则”蒸馏进权重中。这种“化骨绵掌”式的改进，既保留了单图编辑的高效率，又获得了视频级别的物理深度。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "6. 总结与局限"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "PhysicEdit 迈出了从“像素搬运”到“物理模拟”的关键一步。虽然目前在处理极端大幅度的非刚性变形时仍存在挑战（为了保持结构稳定性有时会牺牲变形幅度），但它为 AIGC 进入工业设计、虚拟装配等对物理精度有要求的领域打开了大门。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "结论：未来的图像编辑，比拼的不再是谁画得更唯美，而是谁更懂这个物理世界。"
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "1. 痛点：为什么 AI 总是“违反物理定律”？",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "2. 核心架构：文图双重思考机制 (Dual-Thinking)",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "2.1 显性物理推理（Textual branch）",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2.2 隐性视觉思考（Visual branch）",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. PhysicTran38K：首个大规模物理演变数据集",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "4. 实验战绩：开源界的领跑者",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "5. 深度洞察：为何“隐性”比“显性”更好？",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "6. 总结与局限",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文提出了 PhysicEdit，一个旨在实现“物理感知”图像编辑的端到端框架。通过引入大规模视频数据集 PhysicTran38K 和“文图双重思考”机制，该方法在保持语义一致性的同时，显著提升了折射、变形等复杂物理现象的生成真实性，在 PICA 评估中达到 SOTA 成绩。"
+    },
+    {
+      "key": "problem",
+      "value": "现有图像编辑模型（如指令驱动的扩散模型）通常将编辑视为图像对之间的离散映射，这导致模型仅学习了边界条件而忽略了中间的物理演变过程。因此，在处理诸如“吸管插入水杯后的折射”或“物体受力变形”等具有因果动力学的任务时，模型常会产生违背物理常识的幻觉。"
+    },
+    {
+      "key": "method",
+      "value": "作者将编辑重新定义为“物理状态演变预测”，并利用视频数据提取动力学先验。核心架构采用双路平衡：1. 基于冻结的 Qwen2.5-VL 进行物理逻辑推理（显式文本约束）；2. 引入可学习的“演变查询（Transition Queries）”捕捉视频中的隐含视觉动态，并通过时间步感知的动态调制技术，将结构（DINOv2）与纹理（VAE）特征注入扩散骨干网络。"
+    },
+    {
+      "key": "results",
+      "value": "实验表明，PhysicEdit 在物理真实性（Physical Realism）上比基线 Qwen-Image-Edit 提升了 5.9%，在知识驱动编辑上提升了 10.1%。在 PICABench 和 KRISBench 两个权威榜单上均超越了现有开源模型，并展现出足以媲美顶级商业闭源模型（如 GPT-4o 图像版）的竞争力。"
+    },
+    {
+      "key": "takeaways",
+      "value": "该工作证明了从视频中学习“变化的过程”而非仅仅是“结果的配对”是提升生成模型物理一致性的关键，为未来物理模拟级图像编辑奠定了理论与数据基础。"
+    }
+  ],
+  "examples": [
+    "查找最近一年内利用视频扩散模型作为先验来增强单幅图像编辑物理一致性的相关研究。",
+    "哪篇论文最早提出了在 LLM 中使用可学习查询（Learnable Queries）来捕捉跨模态动态特征，本文的 Transition Queries 与其有何联系？",
+    "有哪些研究探讨了如何将流匹配（Flow Matching）与物理约束（Physics-based Constraints）结合以优化扩散模型的生成轨迹？"
+  ]
+}

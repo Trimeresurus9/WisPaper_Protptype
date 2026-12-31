@@ -1,0 +1,74 @@
+[
+  {
+    "id": "access",
+    "zh": "查找文献与全文",
+    "en": "Find full text",
+    "slugs": [
+      "how-to-access-academic-articles-to-ensure-clarity",
+      "how-to-access-research-paper-for-international-readers",
+      "how-to-access-foreign-language-databases",
+      "how-to-access-foreign-language-databases-in-a-specific-field",
+      "how-to-adapt-foreign-language-databases",
+      "how-to-adapt-foreign-language-databases-using-ai-tools"
+    ]
+  },
+  {
+    "id": "language",
+    "zh": "阅读与翻译",
+    "en": "Read and translate",
+    "slugs": [
+      "how-to-access-translation-tools",
+      "how-to-access-academic-english-to-avoid-misunderstandings",
+      "how-to-adapt-academic-english",
+      "how-to-adapt-language-barriers",
+      "how-to-adapt-language-barriers-for-a-thesis"
+    ]
+  },
+  {
+    "id": "writing",
+    "zh": "撰写与改编论文",
+    "en": "Write a paper",
+    "slugs": [
+      "how-to-adapt-academic-articles",
+      "how-to-adapt-research-from-different-cultures-for-a-thesis",
+      "how-to-adapt-global-audience-for-a-thesis",
+      "how-to-adapt-research-paper-for-international-readers-for-a-dissertation"
+    ]
+  },
+  {
+    "id": "collaboration",
+    "zh": "开展国际合作",
+    "en": "Find collaborators",
+    "slugs": [
+      "how-to-access-research-partners-to-avoid-misunderstandings",
+      "how-to-access-global-researchers-for-international-conferences",
+      "how-to-adapt-global-researchers",
+      "how-to-access-global-research-ethics-without-errors",
+      "how-to-adapt-cultural-nuances-in-research",
+      "how-to-adapt-cultural-nuances-in-research-in-a-multicultural-setting"
+    ]
+  },
+  {
+    "id": "reach",
+    "zh": "跟踪与传播研究",
+    "en": "Track and share",
+    "slugs": [
+      "how-to-access-global-research-trends",
+      "how-to-adapt-global-research-trends-to-expand-reach",
+      "how-to-access-research-from-different-cultures-accurately",
+      "how-to-adapt-research-for-international-contexts",
+      "how-to-adapt-research-from-different-cultures",
+      "how-to-adapt-research-from-different-cultures-to-expand-reach"
+    ]
+  },
+  {
+    "id": "funding",
+    "zh": "申请研究经费",
+    "en": "Apply for grants",
+    "slugs": [
+      "how-to-access-research-funding-abroad-to-ensure-clarity",
+      "how-to-adapt-research-funding-abroad-accurately",
+      "how-to-adapt-research-terms-for-grant-applications"
+    ]
+  }
+]

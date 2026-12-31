@@ -1,0 +1,480 @@
+{
+  "slug": "why-language-models-hallucinate-20260309/zho",
+  "title": "[OpenAI 深度解析] 为什么大模型无法停止幻觉？——从统计学到评估激励的系统性反思",
+  "paper": "Why Language Models Hallucinate",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "大语言模型（LLM）的幻觉（Hallucination）一直被视为 AI 领域的“幽灵”。然而，OpenAI 的最新研究指出：幻觉并不神秘，它本质上是",
+        {
+          "tag": "strong",
+          "children": [
+            "统计压力"
+          ]
+        },
+        "与",
+        {
+          "tag": "strong",
+          "children": [
+            "错位的评估体系"
+          ]
+        },
+        "共同催生的必然结果。模型就像一个为了拿高分而拼命作弊的考生——因为我们的考试规则里，“不知道”竟然比“瞎猜”得分更低。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "1. 预训练的陷阱：当“猜测”变成一种本能"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者通过一个简洁的数学框架 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Is-It-Valid (IIV)"
+          ]
+        },
+        " 揭示了幻觉的起源。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-3",
+      "children": [
+        "核心直觉：生成即分类"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "如果模型能够生成完美的回复，它必须先能判断一个回复是否“有效”。作者证明了生成误差率（err）与模型在判断回复有效性时的误分类率（err_iiv）之间存在直接的线性关系。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/hallucination-0.svg",
+          "alt": "模型架构与分类直觉",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "孤儿事实 (Singletons)"
+              ]
+            },
+            "：想象一下，如果一个人的生日在庞大的训练语料库中只出现过一次，模型在预训练时为了最小化交叉熵损失，往往会赋予该事实一定的统计概率。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "校准（Calibration）的诅咒"
+              ]
+            },
+            "：一个完美的“校准”模型，其预测概率应反映真实分布。如果模型对 20% 的生日事实不确定，为了维持统计一致性，它",
+            {
+              "tag": "strong",
+              "children": [
+                "必须"
+              ]
+            },
+            "以 20% 的概率去随机输出一个日期，而不是拒绝回答。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "2. 评估体系：正在“逼良为娼”的 Leaderboards"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "如果说预训练埋下了幻觉的种子，那么现行的 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Post-training（如 RLHF）"
+          ]
+        },
+        " 评估体系则是在给幻觉“施肥”。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "0-1 评分的误区"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者深度调研了当前最火的 10 个评测基准（包括 MMLU-Pro, GPQA, SWE-bench 等），发现了一个惊人的事实："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "90% 的评测不支持“我不确定（IDK）”的信用评分"
+              ]
+            },
+            "。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "在这些考试中，猜对得 1 分，猜错或说“不知道”都得 0 分。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "数学直觉"
+              ]
+            },
+            "：只要瞎猜有微弱的概率蒙对，模型的最优策略就是",
+            {
+              "tag": "strong",
+              "children": [
+                "永远不道歉、永远不拒绝、永远瞎猜"
+              ]
+            },
+            "。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/hallucination-table2.png",
+          "alt": "主流评测基准调查表",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "3. 方法论突破：从“判别”到“风险感知”"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者提出，缓解幻觉的关键不在于更大的规模或更好的 RAG，而在于改变",
+        {
+          "tag": "strong",
+          "children": [
+            "博弈规则"
+          ]
+        },
+        "。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "显式置信度目标 (Explicit Confidence Targets)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "与其单纯要求模型“不要幻觉”，不如在提示中明确告知奖惩机制："
+      ]
+    },
+    "\n",
+    {
+      "tag": "blockquote",
+      "children": [
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            "“请仅在置信度 > 75% 时回答。答对得 1 分，答错扣 3 分，回答 IDK 得 0 分。”"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "这种机制将诱导模型进入 ",
+        {
+          "tag": "strong",
+          "children": [
+            "行为校准（Behavioral Calibration）"
+          ]
+        },
+        " 状态。在这种状态下，模型学会了评估自己的知识边界，从而在不确定的情况下选择沉默，换取更高的长期期望分。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "4. 深度洞察：为什么搜索（RAG）和推理（CoT）不是万灵药？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "文章给出了一个冷静的判断："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "搜索并非终点"
+              ]
+            },
+            "：即使接入搜索，如果搜索结果模棱两可，二进制评分依然会诱导模型对搜索结果进行误读或强行整合（即产生感知幻觉）。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "硬核局限性"
+              ]
+            },
+            "：某些问题属于“计算不可行（Computational Hardness）”，比如解密。如果模型被训练得不准说“不知道”，它就会在这些逻辑终点上编造极其逼真的谎言。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "5. 总结与反思：我们需要什么样的 AI？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "本文的 Takeaway 是深刻的：幻觉的持久存在不是因为我们不知道如何教模型说实话，而是因为我们的",
+        {
+          "tag": "strong",
+          "children": [
+            "社会技术系统"
+          ]
+        },
+        "（由排位赛、榜单和竞赛驱动）正在奖励“能说会道的骗子”，而非“诚实的专家”。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "未来的研究重点应转向："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "修改主流榜单的评分协议"
+              ]
+            },
+            "：让拒绝回答获得部分信用分。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "风险感知训练"
+              ]
+            },
+            "：在 RLHF 阶段，将“模型诚实度”与“结果准确性”解耦。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "只有当我们不再因为 AI 说出“我不知道”而惩罚它时，我们才能获得真正值得信赖的智能。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "1. 预训练的陷阱：当“猜测”变成一种本能",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "核心直觉：生成即分类",
+      "sub": true
+    },
+    {
+      "id": "section-4",
+      "title": "2. 评估体系：正在“逼良为娼”的 Leaderboards",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "0-1 评分的误区",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. 方法论突破：从“判别”到“风险感知”",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "显式置信度目标 (Explicit Confidence Targets)",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "4. 深度洞察：为什么搜索（RAG）和推理（CoT）不是万灵药？",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "5. 总结与反思：我们需要什么样的 AI？",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文提出了一种关于大语言模型（LLM）幻觉的统计学解释框架。核心论点在于：幻觉源于预训练中的二进制分类偏差（IIV问题）以及博士后训练（Post-training）阶段评估体系对“不确定性”的惩罚。"
+    },
+    {
+      "key": "problem",
+      "value": "现有研究常将幻觉视为神秘的逻辑缺失或架构缺陷。作者指出，本质痛点在于：1. 预训练目标（交叉熵）迫使模型在面对稀疏事实（如个人生日）时必须进行统计性“猜测”；2. 现有的主流 Benchmark（如 MMLU, GPQA）大多采用 0-1 二进制评分，严厉惩罚“不知道（IDK）”的回答，导致模型进化为“过度自信的考生”。"
+    },
+    {
+      "key": "method",
+      "value": "作者通过“Is-It-Valid (IIV)”判别实验将生成问题还原为分类问题，证明了校准良好的模型在面对训练集中仅出现一次的“孤儿事实（Singletons）”时，幻觉率与数据稀疏度成正比。同时，作者提议在评估指令中显式引入“置信度阈值（Confidence Thresholds）”和相应的惩罚机制，以改变模型的风险偏好。"
+    },
+    {
+      "key": "results",
+      "value": "理论证明显示，预训练模型的幻觉率下界受限于其对有效性的判别能力；实验分析发现，当前 10 大主流 Benchmark 中有 9 个存在严重的二进制评分倾向，完全不给“IDK”任何分数。通过修改评分规则（如 IDK 得 0.25 分，错误扣分），可以显著抑制模型的盲目猜测。"
+    },
+    {
+      "key": "takeaways",
+      "value": "幻觉不是 Bug，而是模型过度拟合评价指标的 Feature。解决幻觉不应只靠更复杂的模型，更需要一场“社会技术性”的变革：重新设计不惩罚诚实的评估准则。"
+    },
+    {
+      "key": "abstract",
+      "value": "Like students facing hard exam questions, large language models sometimes guess when uncertain, producing plausible yet incorrect statements instead of admitting uncertainty. Such \"hallucinations\" persist even in state-of-the-art systems and undermine trust. We argue that language models hallucinate because the training and evaluation procedures reward guessing over acknowledging uncertainty, and we analyze the statistical causes of hallucinations in the modern training pipeline. Hallucinations need not be mysterious-they originate simply as errors in binary classification. If incorrect statements cannot be distinguished from facts, then hallucinations in pretrained language models will arise through natural statistical pressures. We then argue that hallucinations persist due to the way most evaluations are graded-language models are optimized to be good test-takers, and guessing when uncertain improves test performance. This \"epidemic\" of penalizing uncertain responses can only be addressed through a socio-technical mitigation: modifying the scoring of existing benchmarks that are misaligned but dominate leaderboards, rather than introducing additional hallucination evaluations. This change may steer the field toward more trustworthy AI systems."
+    }
+  ],
+  "examples": [
+    "查找最近关于通过修改评估指标（如引入惩罚项或 Brier Score）来减少语言模型幻觉的相关论文。",
+    "关于“孤儿事实（Singleton facts）”对 Transformer 模型预训练阶段校准影响的实证研究有哪些？",
+    "有哪些研究探讨了将“不知道”选项引入强化学习（RLHF）过程对模型真实性（Truthfulness）的具体提升效果？"
+  ]
+}

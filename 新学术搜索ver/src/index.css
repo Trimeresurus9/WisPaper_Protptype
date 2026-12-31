@@ -3,6 +3,7 @@
 @source not './components/ui/node_modules';
 @import 'tw-animate-css';
 @import './styles/globals.css';
+@import './components/feature-seo/wispaper-footer.css';
 
 .blocknote-research-editor a[href^="#resource-"] {
   display: inline-flex;

@@ -1,0 +1,589 @@
+{
+  "slug": "dualpath-breaking-storage-bandwidth-bottleneck-agentic-llm-inference-20260228/eng",
+  "title": "[DeepSeek Tech] DualPath: Shattering the Storage Bandwidth Wall in Agentic LLM Inference",
+  "paper": "DualPath: Breaking the Storage Bandwidth Bottleneck in Agentic LLM Inference",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "Executive Summary"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "TL;DR"
+          ]
+        },
+        ": The era of \"compute-is-all-you-need\" is fading for AI agents. As LLMs transition from simple chatbots to multi-turn agents (like coding assistants or autonomous researchers), the bottleneck has shifted from GPU FLOPS to ",
+        {
+          "tag": "strong",
+          "children": [
+            "Storage I/O"
+          ]
+        },
+        ". Traditional systems choke because they only load KV-Cache through the \"Prefill\" node's NIC. ",
+        {
+          "tag": "strong",
+          "children": [
+            "DualPath"
+          ]
+        },
+        " solves this by siphoning data through the \"Decoding\" nodes' idle NICs, effectively doubling the available bandwidth."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Strategic Positioning"
+          ]
+        },
+        ": This work, emerging from DeepSeek-AI and top tier universities, represents a \"system-level breakthrough.\" It recognizes that for models like DeepSeek-V3, the ",
+        {
+          "tag": "strong",
+          "children": [
+            "cache-compute ratio"
+          ]
+        },
+        " has reached a tipping point where storage bandwidth is the primary inhibitor of SOTA performance."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The Core Conflict: Why Agents are Different"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In a standard chatbot, you ask a question, and the model generates an answer. In an ",
+        {
+          "tag": "strong",
+          "children": [
+            "Agentic Paradigm"
+          ]
+        },
+        ", the model interacts with an environment (e.g., a Python interpreter) hundreds of times."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "95%+ Hit Rate"
+              ]
+            },
+            ": Almost all of the session's history is already in storage."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "I/O Bound"
+              ]
+            },
+            ": Loading 32k+ tokens of KV-Cache takes longer than computing the 400 new tokens of the turn."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Hardware Asymmetry"
+              ]
+            },
+            ": Since NVIDIA Ampere, GPU compute power has grown 14x faster than NIC bandwidth. We are officially hitting the \"Storage Wall.\""
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/dualpath-0.png",
+          "alt": "Existing bottleneck vs DualPath",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 1: Traditional systems (Left) saturate the prefill NIC, leaving the decode NIC idle. DualPath (Right) utilizes all available paths."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Dual-Path Innovation"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Breaking the Path Monotony"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The fundamental \"Aha!\" moment of DualPath is treating the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Compute Network"
+          ]
+        },
+        " (East-West) as a high-speed bypass for the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Storage Network"
+          ]
+        },
+        " (North-South)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Path A"
+              ]
+            },
+            ": Storage → Prefill Engine (Traditional)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Path B"
+              ]
+            },
+            ": Storage → Decode Engine → (RDMA via Compute Net) → Prefill Engine."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "By \"pooling\" the storage NICs of every node in the cluster, DualPath transforms a single-node bottleneck into a cluster-wide resource."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. CNIC-Centric Traffic Management"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "One might worry: won't moving massive KV-Caches over the compute network slow down the model's actual inference?\nDualPath uses ",
+        {
+          "tag": "strong",
+          "children": [
+            "Virtual Lanes (VL)"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "QoS"
+          ]
+        },
+        " on InfiniBand/RoCE. Model execution traffic (Expert Parallel/Tensor Parallel) is given 99% priority on a \"High-Priority VL,\" while KV-Cache transfers crawl through the \"Low-Priority VL.\" This ensures KV loading only uses \"spare\" cycles."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "3. Adaptive Request Scheduling"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "DualPath doesn't just copy data blindly. It uses a global scheduler that tracks:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "Storage NIC queue lengths."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "GPU token load."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "HBM capacity."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "It dynamically decides: \"Engine A is busy computing, so let's use Engine B's NIC to fetch the data for Engine A.\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Performance: Benchmarking the \"Agent\" Era"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The system was tested on massive 660B MoE models (DeepSeek-V3.2)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Offline Batching"
+              ]
+            },
+            ": For RL training (where agents \"roll out\" thousands of trajectories), DualPath reduced completion time by ",
+            {
+              "tag": "strong",
+              "children": [
+                "nearly 50%"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Online Serving"
+              ]
+            },
+            ": Under heavy loads, the Time-to-First-Token (TTFT) in baseline systems explodes due to queuing for the NIC. DualPath keeps TTFT flat by distributing the load."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/dualpath-7.svg",
+          "alt": "Throughput across different model sizes",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 2: Throughput across different model sizes. DualPath (Green) consistently hugs the \"Oracle\" line (theoretical max)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Critical Insight: The \"I/O Wall\" is the New Frontier"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The most profound takeaway from the DualPath paper is the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Cache-Compute Ratio"
+          ]
+        },
+        " analysis. For models like DeepSeek-V3, the optimized Multi-head Latent Attention (MLA) reduces KV-Cache size, but because the model is so fast at computing, it finishes its math before the NIC can finish the \"Read\" operation."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "The Future"
+          ]
+        },
+        ": As we move toward 1-million-token contexts for agents, we cannot simply buy more GPUs. We must rethink the ",
+        {
+          "tag": "strong",
+          "children": [
+            "PCIe and Network topology"
+          ]
+        },
+        ". DualPath proves that software-defined I/O pooling is the most cost-effective way to sustain the next generation of autonomous AI."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-9",
+      "children": [
+        "Limitations"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Complexity"
+              ]
+            },
+            ": Implementation requires tight control over RDMA and Network Switches (QoS)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Memory Overhead"
+              ]
+            },
+            ": Requires a dedicated DRAM buffer on nodes to act as a \"staging area\" for the dual paths."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-10",
+      "children": [
+        "Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "DualPath is a masterclass in modern systems engineering. It identifies a hardware imbalance (NIC vs GPU) and solves it not with more hardware, but with a more intelligent, non-local data path. For anyone building the \"operating system\" for AI agents, this is required reading."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "Executive Summary",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The Core Conflict: Why Agents are Different",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Dual-Path Innovation",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Breaking the Path Monotony",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. CNIC-Centric Traffic Management",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. Adaptive Request Scheduling",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "Performance: Benchmarking the \"Agent\" Era",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Critical Insight: The \"I/O Wall\" is the New Frontier",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Limitations",
+      "sub": true
+    },
+    {
+      "id": "section-10",
+      "title": "Conclusion",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "The paper introduces DualPath, a specialized LLM inference system designed for multi-turn agentic workloads. It breaks the KV-Cache storage I/O bottleneck by utilizing the idle storage bandwidth of decoding engines to assist prefill engines, achieving up to 1.87× throughput improvement for offline tasks and 1.96× for online serving."
+    },
+    {
+      "key": "problem",
+      "value": "In agentic LLMs (e.g., coding assistants), context grows across dozens of turns with >95% KV-Cache hit rates, making performance I/O-bound rather than compute-bound. In standard disaggregated (Prefill-Decode) architectures, storage NICs on prefill engines become bandwidth-saturated while those on decoding engines remain idle, creating a fundamental throughput bottleneck."
+    },
+    {
+      "key": "method",
+      "value": "DualPath implements dual-path KV-Cache loading: it enables a \"storage-to-decode-to-prefill\" path via RDMA over the compute network alongside the traditional \"storage-to-prefill\" path. It features a CNIC-centric traffic manager that uses InfiniBand/RoCE QoS (Virtual Lanes) to isolate heavy KV-Cache transfers from latency-sensitive model inference signals, and an adaptive scheduler to balance GPU/NIC loads."
+    },
+    {
+      "key": "results",
+      "value": "Evaluated on DeepSeek-V3.2 (660B) and Qwen2.5 (32B), DualPath reaches near-Oracle performance by effectively pooling global storage bandwidth. It reduces Job Completion Time (JCT) by 45.6% in offline batches and significantly increases the sustained request arrival rate (APS) in online scenarios without violating SLOs."
+    },
+    {
+      "key": "takeaways",
+      "value": "For long-context agentic AI, system design must shift from compute-centric to I/O-pooling architectures, treating distributed storage bandwidth as a globally schedulable resource rather than a per-node constraint."
+    },
+    {
+      "key": "abstract",
+      "value": "The performance of multi-turn, agentic LLM inference is increasingly dominated by KV-Cache storage I/O rather than computation. In prevalent disaggregated architectures, loading the massive KV-Cache from external storage creates a fundamental imbalance: storage NICs on prefill engines become bandwidth-saturated, while those on decoding engines remain idle. This asymmetry severely constrains overall system throughput.\nWe present DualPath, an inference system that breaks this bottleneck by introducing dual-path KV-Cache loading. Beyond the traditional storage-to-prefill path, DualPath enables a novel storage-to-decode path, in which the KV-Cache is loaded into decoding engines and then efficiently transferred to prefill engines via RDMA over the compute network. DualPath combines this optimized data path -- which inherently avoids network congestion and avoids interference with latency-critical model execution communications -- with a global scheduler that dynamically balances load across prefill and decode engines.\nOur evaluation on three models with production agentic workloads demonstrates that DualPath improves offline inference throughput by up to 1.87× on our in-house inference system. It can also improve online serving throughput by an average factor of 1.96× without violating SLO."
+    }
+  ],
+  "examples": [
+    "Search for recent papers addressing the KV-Cache I/O bottleneck in long-context LLM serving beyond disaggregated architectures.",
+    "Which paper first proposed Prefill-Decode (PD) disaggregation, and how does DualPath's network utilization differ from that original design?",
+    "Find studies that apply RDMA-based KV-Cache offloading or hierarchical storage management techniques specifically for Reinforcement Learning (RL) rollout phases."
+  ]
+}

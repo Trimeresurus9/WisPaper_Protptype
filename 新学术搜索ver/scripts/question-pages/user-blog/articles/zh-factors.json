@@ -1,0 +1,326 @@
+{
+  "slug": "low-volatility-anomaly-adaptive-multi-factor-model-20260225/zho",
+  "title": "低波动率组合的收益差异：AMF 和五因子模型如何解释？",
+  "paper": "The Low-Volatility Anomaly and the Adaptive Multi-Factor Model",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "同样是比较高、低波动率股票，换一种风险调整方法会怎样？作者在固定五因子之外，还利用交易所交易基金（ETF）的收益来估计两组股票的风险敞口。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "1. 什么是低波动率异常？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在一些样本中，价格波动较小的股票获得了更高的回报。研究者把这种现象称为低波动率异常。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "过去，学者们倾向于将其归因于："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "杠杆约束：部分投资者无法通过借贷扩大敞口，因而更偏好高风险股票。"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "行为偏差：投资者可能高估了高风险股票获得极端收益的概率。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "本文从风险因子的选择出发，检验调整方法如何影响对收益差异的解释。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "2. GIBS 怎样筛选因子？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "主成分分析把多个收益序列组合成新的变量。作者希望保留可识别的交易资产，因此选用 GIBS。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者使用了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "GIBS (Groupwise Interpretable Basis Selection)"
+          ]
+        },
+        "："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "先按经济含义将基金分组。"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "按照收益的相似程度聚类，在各组中选择有代表性的资产。"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "用 LASSO 筛选对特定组合具有解释力的因子。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:page_4_block_0.png",
+          "alt": "可选基准资产数量随时间的变化。",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "图 1：可选基准资产数量随时间的变化。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "3. 两组样本的预测结果"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "研究者比较了 2008 至 2018 年样本中的 Fama–French 五因子模型（FF5）和 AMF。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "样本外拟合与风险敞口"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "论文表 7 分别比较两个投资组合的样本外 R²。低波动率组合中，AMF 为 0.973，FF5 为 0.951；高波动率组合中，AMF 为 0.982，FF5 为 0.973。"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "低波动率组合对债券和房地产基金的敞口较大，高波动率组合对材料和生物技术基金的敞口较大。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/low-volatility-capital.png",
+          "alt": "高波动率组合（蓝实线）与低波动率组合（红虚线）的累计净值。",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "图 2：高波动率组合（蓝实线）与低波动率组合（红虚线）的累计净值。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "4. 调整风险之后，差异还在吗？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在本文样本中，经过 AMF 调整的两组残差收益差异不再显著。这个结果不能排除过拟合，也不能直接推断其他市场的表现。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "比较图 2 中两条累计净值曲线时，需要区分未经调整的组合表现与模型调整后剩余的差异。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "5. 总结与启示"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "可解释性：保留具体的基金，使研究者能够追踪哪些资产类别与组合收益相关。"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "局限性：不同时间窗口能否捕捉到市场结构的变化，仍需在其他时期检验。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "参考文献：Jarrow 等，The Low-Volatility Anomaly and the Adaptive Multi-Factor Model。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "1. 什么是低波动率异常？",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "2. GIBS 怎样筛选因子？",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "3. 两组样本的预测结果",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "样本外拟合与风险敞口",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "4. 调整风险之后，差异还在吗？",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "5. 总结与启示",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "低波动率股票有时比高波动率股票回报更高。论文用自适应多因子模型（AMF）检验，不同的风险敞口能否解释样本中的收益差异。"
+    },
+    {
+      "key": "problem",
+      "value": "在用不同因子调整风险后，低波动率与高波动率组合的收益差异是否仍然显著？"
+    },
+    {
+      "key": "method",
+      "value": "GIBS 先对 ETF 聚类，再以 LASSO 稀疏选择为不同组合筛选有代表性的资产。"
+    },
+    {
+      "key": "results",
+      "value": "论文表 7 分别比较两个投资组合的样本外 R²。低波动率组合中，AMF 为 0.973，FF5 为 0.951；高波动率组合中，AMF 为 0.982，FF5 为 0.973。"
+    },
+    {
+      "key": "takeaways",
+      "value": "在本文样本中，经过 AMF 调整的两组残差收益差异不再显著。这个结果不能排除过拟合，也不能直接推断其他市场的表现。"
+    },
+    {
+      "key": "abstract",
+      "value": "The paper provides a new explanation of the low-volatility anomaly. We use the Adaptive Multi-Factor (AMF) model estimated by the Groupwise Interpretable Basis Selection (GIBS) algorithm to find those basis assets significantly related to low and high volatility portfolios. These two portfolios load on very different factors, indicating that volatility is not an independent risk, but that it's related to existing risk factors. The out-performance of the low-volatility portfolio is due to the (equilibrium) performance of these loaded risk factors. The AMF model outperforms the Fama-French 5-factor model both in-sample and out-of-sample."
+    }
+  ],
+  "examples": [
+    "查找最近三年内利用机器学习算法（如随机森林、神经网络）尝试解决资产定价中低波动率异常（Low-volatility anomaly）的相关研究。",
+    "追溯原型聚类（Prototype Clustering）与层次聚类在金融高维数据降维中的首次应用，并对比本文 GIBS 算法的改进点。",
+    "探索 Adaptive Multi-Factor (AMF) 模型在数字货币市场或商品期货市场中对风险因子识别的适用性研究。"
+  ]
+}

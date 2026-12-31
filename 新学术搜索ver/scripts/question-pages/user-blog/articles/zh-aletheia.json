@@ -1,0 +1,419 @@
+{
+  "slug": "aletheia-tackles-firstproof-autonomously-20260228/zho",
+  "title": "[DeepMind 新突破] Aletheia：自主攻克 FirstProof 研究级数学挑战",
+  "paper": "Aletheia tackles FirstProof autonomously",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "谷歌 DeepMind 发布报告，展示了其数学 AI 智能体 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Aletheia"
+          ]
+        },
+        "（基于 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Gemini 3 Deep Think"
+          ]
+        },
+        "）在处理职业数学研究课题上的惊人表现。在备受瞩目的 ",
+        {
+          "tag": "strong",
+          "children": [
+            "FirstProof"
+          ]
+        },
+        " 挑战赛中，Aletheia 在没有任何人类提示的情况下，自主产出了 6 篇符合学术出版标准的数学证明。这不仅仅是解题，更是 AI 首次在完全未知的、研究级的数学坐标系中证明了自己的生存能力。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "挑战背景：什么是 FirstProof？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "FirstProof 不同于以往的数学竞赛（如 IMO）测试集。它是由 Abouzaid 等多位顶级数学家在 2026 年 2 月发起的，包含 10 个在他们实际研究工作中自然产生的问题。这些问题不仅从未在互联网上出现过（防止 Data Contamination），而且其难度达到了可以直接作为期刊论文 Lemma 的水平。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "核心动机：为什么要追求“绝对自主”？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在 AI 辅助证明领域，一直存在“人类专家在回路（Human-in-the-Loop）”的争议。如果人类不断给 AI 提示解题方向，那成果究竟属于谁？\nAletheia 的核心 Insight 在于：",
+        {
+          "tag": "strong",
+          "children": [
+            "可靠性优于广度"
+          ]
+        },
+        "。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "自过滤机制 (Self-filtering)"
+              ]
+            },
+            "：宁可对 4 道难题保持沉默（P1, P3, P4, P6），也不产生带有幻觉的错误证明。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "架构驱动"
+              ]
+            },
+            "：利用 Agent 架构进行大规模推理搜索，并由一个严苛的“验证 Prompt”来确信证明的逻辑链条。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "方法论详解：从推理到 LaTeX 的自动管道"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Aletheia 的管道分为两个阶段："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "大规模推理搜索"
+              ]
+            },
+            "：Generator 尝试多种数学路径，即使在面临 P7 这种曾经是书中“悬而未决”的问题时，也能通过极高的推理算力进行路径探索。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "严苛验证与提取"
+              ]
+            },
+            "：使用一个名为“验证者”的 Sub-agent，扮演学术审稿人的角色。它会对候选证明进行逐行扫描，寻找逻辑谬误或不严谨的引用，只有通过审查的内容才会被转化为高质量的 LaTeX 代码。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/aletheia-workflow.png",
+          "alt": "Aletheia 解题与专家评估流程",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "从 FirstProof 原题到候选解答，再由专家评估。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "实验战绩：超越人类直觉的解法"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在 10 道题目中，Aletheia 成功拿下了 6 道。其中最令人称道的是 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Problem 10"
+          ]
+        },
+        "："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "背景"
+              ]
+            },
+            "：处理 CP 张量分解中的 RKHS 约束问题。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "成就"
+              ]
+            },
+            "：Aletheia 不仅给出了正确证明，还自主发现了一个预计算步骤，将计算复杂度从官方解法的 ",
+            "O",
+            "(",
+            "q",
+            ")",
+            " 依赖优化到了更优的理论上限。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "推理代价"
+              ]
+            },
+            "：如图 2 所示，对于难题 P7，其消耗的推理成本（Inference Cost）比以往最难的任务还要高出一个数量级，这再次印证了“推理侧 Scaling Law”是通往超级智能的必经之路。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/aletheia-0.png",
+          "alt": "Aletheia 在各问题上的推理算力投入，P7 的复杂性可见一斑",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图 2：Aletheia 在各问题上的推理算力投入，P7 的复杂性可见一斑。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "深度洞察：AI 会取代数学家吗？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "尽管 Aletheia 表现强劲，但实验也暴露了其局限性："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "主观性难题"
+              ]
+            },
+            "：在 P8 及其证明中，专家们对于“什么是可发表的严谨度”仍存在分歧，这意味着 AI 在理解“数学审美”和“含糊性处理”上还有路要走。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "长链条崩溃"
+              ]
+            },
+            "：对于未解决的 4 道题，模型往往陷入计算量爆炸或无法形成闭环。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "总结 (Takeaway)"
+          ]
+        },
+        "：\nAletheia 的成功标志着 AI 数学从“模仿者”向“贡献者”的转变。对于未来的产品开发，这启示我们：通过 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Agent 脚手架 + 严谨验证层 + 推理算力堆叠"
+          ]
+        },
+        "，AI 可以在法律、金融、科研等对“无幻觉”有极高要求的严肃领域探索更深层级的自动化。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "本文基于 arXiv 报告重构。原作者：Tony Feng, Thang Luong 等 (Google DeepMind)。"
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "挑战背景：什么是 FirstProof？",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "核心动机：为什么要追求“绝对自主”？",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "方法论详解：从推理到 LaTeX 的自动管道",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "实验战绩：超越人类直觉的解法",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "深度洞察：AI 会取代数学家吗？",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文介绍了谷歌 DeepMind 开发的数学研究智能体 Aletheia，其搭载 Gemini 3 Deep Think 模型，通过自主推理成功解决了 FirstProof 挑战赛中 10 道研究级数学难题中的 6 道（P2, P5, P7, P8, P9, P10），展示了 AI 在处理前沿数学证明方面的重大突破。"
+    },
+    {
+      "key": "problem",
+      "value": "目前的 AI 模型在解决“研究级”数学问题方面仍面临严峻挑战。现有的数学测试集通常偏向已知竞赛题，而 FirstProof 包含的是职业数学家研究过程中自然产生的、未公开的新问题，要求极高的严谨性、学术规范和自主性，且必须在极短时间内（约 8 天）完成。"
+    },
+    {
+      "key": "method",
+      "value": "Aletheia 采用了一种由“生成器（Generator）”和“验证器（Verifier）”构成的 Agent 架构。关键点在于其“自过滤”机制：如果模型无法得出高置信度的完整证明，会显式输出“未找到解”；此外，系统通过特定的“验证与提取 Prompt”将推理过程转化为符合学术标准的 LaTeX 代码，实现了全自动的、无人类干预的解题流程。"
+    },
+    {
+      "key": "results",
+      "value": "在高难度的 FirstProof 挑战中，Aletheia 在 best-of-2 设定下解决了 6/10 的问题。实验表明，其推理成本远高于传统任务（如 P7 的推理规模比以往任务高出一个数量级）。在解决 P10 时，模型甚至自主发现了比官方人工解法具备更优计算复杂度（从 O(qnr) 降至 O(n^2r + nr^2)）的算法。"
+    },
+    {
+      "key": "takeaways",
+      "value": "这项工作证明了通过强化 Agent 的 Scaffolding（脚手架）和推理侧 Scaling，AI 已经具备在某些领域产出“可发表级别”数学成果的能力，同时也强调了“可靠性/自律性”是 AI 辅助数学研究的核心驱动力。"
+    }
+  ],
+  "examples": [
+    "查找最近其他试图解决 FirstProof 挑战赛或类似研究级数学证明问题的 AI 模型论文。",
+    "DeepMind 的 Aletheia 智能体在其 2026b 原创论文中是如何描述其“生成-验证”脚手架（Scaffolding）的具体架构的？",
+    "有哪些最新的研究探讨了如何通过推理侧计算量（Inference-time Scaling）来提升大型语言模型在形式化数学验证中的性能？"
+  ]
+}

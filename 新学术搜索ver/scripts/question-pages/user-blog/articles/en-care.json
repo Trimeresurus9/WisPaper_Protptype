@@ -1,0 +1,509 @@
+{
+  "slug": "intuition-healthcare-communication-practices-20260310/eng",
+  "title": "Beyond the Chart: How \"Patient Sense\" and Intuition Drive Medical Communication",
+  "paper": "Intuition in healthcare communication practices: Initial findings from a qualitative inquiry",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In the data-driven world of evidence-based medicine, the \"gut feeling\" is often dismissed as unscientific. However, this paper argues that ",
+        {
+          "tag": "strong",
+          "children": [
+            "intuition"
+          ]
+        },
+        "—defined as the ability to recognize complex patterns based on experience—is the backbone of effective healthcare. By studying nurses and EMTs, the authors reveal how practitioners use \"Patient Sense\" to navigate five critical stages of care and \"code\" their intangible insights into formal medical records."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Background: The Conflict Between Data and Instinct"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Medical decisions are theoretically guided by quantitative data. Yet, seasoned professionals know that a patient’s \"vibe,\" a subtle smell, or a strange environmental cue often tells a story that telemetry machines miss. The challenge lies in our inability to quantify this ",
+        {
+          "tag": "strong",
+          "children": [
+            "experience-based recognition"
+          ]
+        },
+        ". This paper bridges the gap by shifting the focus from the ",
+        {
+          "tag": "em",
+          "children": [
+            "product"
+          ]
+        },
+        " (the medical record) to the ",
+        {
+          "tag": "em",
+          "children": [
+            "process"
+          ]
+        },
+        " (the intuitive work behind the communication)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: Capturing the Intangible"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The researchers utilized a qualitative, ethnographic approach across two distinct settings:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Clinical Nursing Simulations"
+              ]
+            },
+            ": Observations of student nurses managing robotic patients in high-stress scenarios."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Emergency Medical Services (EMS)"
+              ]
+            },
+            ": 16 months of participant observation on ambulances and in ERs."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "They applied the concept of ",
+        {
+          "tag": "strong",
+          "children": [
+            "\"Patient Sense\""
+          ]
+        },
+        " (adapted from the \"pit sense\" of miners)—the embodied sensory knowledge gained from being physically present with a patient."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "The Core Framework: Intuition in the Five Stages of Care"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors argue that intuition isn't a single \"aha!\" moment but a continuous thread through the clinical workflow:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "1. Anticipate"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Providers use handoff reports and past coursework to predict needs. An intuitive nurse might ask about blood sugar for a diabetic patient even before seeing them, \"coding\" a general concern for consciousness into a specific clinical task."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "2. Assess & Plan"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "This is where \"gut feelings\" validate or challenge data. A paramedic hearing \"shuffling sounds\" in a house might intuit a drug-related issue rather than the reported allergic reaction. They recognize patterns (behavior, environment) that aren't in a textbook."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "3. Act, Reassess, and Document"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The most critical transition is ",
+        {
+          "tag": "strong",
+          "children": [
+            "Documentation"
+          ]
+        },
+        ". Since electronic health records (EHRs) rarely have a \"gut feeling\" checkbox, providers use ",
+        {
+          "tag": "strong",
+          "children": [
+            "Coding"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "Highlighting"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Coding"
+              ]
+            },
+            ": Transforming observations (e.g., unusual bruising) into \"objects of knowledge\" (e.g., documenting the specific reaction to a spouse)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Highlighting"
+              ]
+            },
+            ": Verbally emphasizing specific notes during a handoff to ensure the next provider \"intuits\" the same risk."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "Model of Care Stages",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 1: While not explicitly a flowchart, the research identifies the cyclical nature of Anticipate -> Assess -> Plan -> Act/Reassess -> Document."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Key Experimental Takeaways"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The study highlights that ",
+        {
+          "tag": "strong",
+          "children": [
+            "Patient Sense is a learned skill"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Responsive Care"
+              ]
+            },
+            ": Intuitive work allows for care that isn't just \"by the book\" but \"by the patient.\""
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Mediating Sense"
+              ]
+            },
+            ": Documentation serves as a bridge for the ",
+            {
+              "tag": "em",
+              "children": [
+                "next"
+              ]
+            },
+            " provider's intuition. As one student noted: ",
+            {
+              "tag": "em",
+              "children": [
+                "\"I can look at the board... and think they’re thinking a DVT [Deep Vein Thrombosis], and I’m also thinking a DVT.\""
+              ]
+            }
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "Professional Vision Concept",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 2: The coding and highlighting process used to bridge the gap between \"Patient Sense\" and formal \"Medical Knowledge.\""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Critical Insight: The Pedagogy of Intuition"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The paper concludes with a call to action for educators. If intuition is a skill, it must be taught. The authors suggest \"Reflective Activities\" to address ",
+        {
+          "tag": "strong",
+          "children": [
+            "\"Intuition Silences\""
+          ]
+        },
+        "—those moments where a provider’s sense of a situation failed to make it into the documentation."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Future Outlook"
+          ]
+        },
+        ": By recognizing that medical communication is as much about ",
+        {
+          "tag": "em",
+          "children": [
+            "reading the room"
+          ]
+        },
+        " as it is about ",
+        {
+          "tag": "em",
+          "children": [
+            "reading the chart"
+          ]
+        },
+        ", we can train a generation of healthcare providers who are more responsive, more accurate, and more attuned to the human element of medicine."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-10",
+      "children": [
+        "Final Takeaway"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Healthcare communication is not just about recording facts; it’s about ",
+        {
+          "tag": "strong",
+          "children": [
+            "translating embodied expertise into actionable data."
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Background: The Conflict Between Data and Instinct",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: Capturing the Intangible",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "The Core Framework: Intuition in the Five Stages of Care",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "1. Anticipate",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "2. Assess & Plan",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "3. Act, Reassess, and Document",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "Key Experimental Takeaways",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Critical Insight: The Pedagogy of Intuition",
+      "sub": false
+    },
+    {
+      "id": "section-10",
+      "title": "Final Takeaway",
+      "sub": true
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This qualitative study explores the role of \"intuition\" and \"patient sense\" in healthcare communication practices, specifically within nursing simulations and Emergency Medical Services (EMS). The authors propose a framework where intuition manifests across five stages of care—anticipate, assess, plan, act/reassess, and document—translating intangible gut feelings into professional \"coding and highlighting\" for medical records."
+    },
+    {
+      "key": "problem",
+      "value": "Evidence-based medicine prioritizes quantifiable data, often marginalizing the \"gut feelings\" and embodied sensory knowledge (patient sense) that experienced providers rely on. Traditional medical documentation and pedagogy fail to account for how these intangible elements are actually communicated and integrated into clinical decision-making, leading to \"intuition silences\" in patient records."
+    },
+    {
+      "key": "method",
+      "value": "Employing a grounded theory approach, the researchers conducted 12-16 month ethnographic studies involving field observations, interviews, and surveys in clinical nursing simulations and live EMS environments. They adapted concepts from technical communication—specifically Sauer’s \"pit sense\" and Goodwin’s \"professional vision\"—to analyze how practitioners use \"coding\" and \"highlighting\" to make intuitive knowledge legible."
+    },
+    {
+      "key": "results",
+      "value": "The study identifies that intuition is a learned skill integrated into every stage of the care cycle: for instance, EMS providers use environmental cues to \"assess\" drug use beyond reported symptoms, and nurses \"code\" intuitive concerns (e.g., suspected DVT) into documentation through specific clinical markers like \"stabbing pain\" and \"lack of pulse\" when direct diagnosis is restricted."
+    },
+    {
+      "key": "takeaways",
+      "value": "Intuition is not a mystical force but an embodied expertise that must be explicitly valued and taught through reflective pedagogical activities to improve patient-responsive care and complex medical communication."
+    },
+    {
+      "key": "abstract",
+      "value": "This brief paper reports on how healthcare providers negotiate stages of care and communication by using intuition. This focus shifts attention away from the product-patient records-and towards the process of medical communication. To support this claim, the paper presents preliminary findings from qualitative analysis of two individual ethnographic research projects with liveaction clinical nursing simulations and emergency medical services. Using a grounded theory analysis that identified intuitive moments in the writing practices of healthcare providers, this brief paper demonstrates how intuition manifests in all five stages of care-anticipate, assess, plan, act and reassess, and document-and grounds medical assessment and decision making. Analysis suggests three takeaways for healthcare communicators and educators: 1. intuitive work supports patient specific and responsive care; 2. coding and highlighting mediate patient sense; and 3. recognizing and valuing patient sense is a learned skill. The paper concludes with suggestions for reflective activities that could support incorporating intuition into healthcare communication pedagogy."
+    }
+  ],
+  "examples": [
+    "Search for recent qualitative studies on how \"gut feelings\" or clinical intuition influence diagnostic accuracy in emergency medicine SOTA.",
+    "Which seminal papers in technical communication, besides Sauer (2003), discuss the concept of \"embodied knowledge\" in high-risk professional environments?",
+    "Explore how simulation-based medical education (SBME) has integrated \"reflective journaling\" to bridge the gap between intuitive action and formal medical documentation."
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "title": "Community Papers",
+  "lead": {
+    "href": "/en/user-blog/low-volatility-anomaly-adaptive-multi-factor-model-20260225/eng",
+    "deck": "The authors trace the returns of low-volatility stocks to a different mix of risks, including exposure to bonds and real estate.",
+    "theme": "",
+    "image": "factors",
+    "headline": [
+      "[Finance & ML] ",
+      "Cracking the Low-Volatility Anomaly: Why ",
+      "\"Low Risk\"",
+      " Is Just Different Risk"
+    ]
+  },
+  "topics": [
+    {
+      "id": "picks",
+      "label": "Highlights",
+      "stories": [
+        {
+          "href": "/en/user-blog/why-language-models-hallucinate-20260309/eng",
+          "deck": "What happens when a benchmark rewards guessing over admitting uncertainty?",
+          "image": "hallucination"
+        },
+        {
+          "href": "/en/user-blog/intuition-healthcare-communication-practices-20260310/eng",
+          "deck": "Nursing simulations and emergency care offer a closer look at how clinicians communicate intuition.",
+          "image": "care"
+        },
+        {
+          "href": "/en/user-blog/battle-of-opinions-over-evolving-social-networks-20260310/eng",
+          "deck": "A model of growing networks explores why some opinions gain influence as new people join.",
+          "image": "opinion"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "Language models",
+      "stories": [
+        {
+          "href": "/en/user-blog/capability-salience-vector-fine-grained-alignment-of-loss-and-capabilities-for-downstream-task-scaling-law-20260311/eng",
+          "deck": "Weighting tokens by their importance can help connect validation loss to performance on a task.",
+          "image": "tokens"
+        },
+        {
+          "href": "/en/user-blog/large-language-model-intelligent-agents-20260309/eng",
+          "deck": "A survey of planning, memory, reflection and action in single agents and teams.",
+          "image": "team"
+        },
+        {
+          "href": "/en/user-blog/terg-topic-aware-emotional-response-generation-20260310/eng",
+          "deck": "How can a chatbot convey emotion without losing track of the topic?",
+          "image": "emotion"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "label": "Healthcare",
+      "stories": [
+        {
+          "href": "/en/user-blog/brain-lesion-synthesis-progressive-adversarial-variational-auto-encoder-20260228/eng",
+          "deck": "A two-stage model creates synthetic lesions from masks to expand small imaging datasets.",
+          "image": "lesion"
+        },
+        {
+          "href": "/en/user-blog/clinical-decision-support-platform-coronary-artery-disease-20260310/eng",
+          "deck": "The platform combines imaging, clinical factors and other data to model coronary plaque progression.",
+          "image": "coronary"
+        },
+        {
+          "href": "/en/user-blog/data-mining-better-healthcare-automated-data-analysis-20260310/eng",
+          "deck": "A proposed system automates problem definition, algorithm selection and ranking of findings.",
+          "image": "clinical-mining"
+        }
+      ]
+    },
+    {
+      "id": "networks",
+      "label": "Social networks",
+      "stories": [
+        {
+          "href": "/en/user-blog/identifying-influential-users-mobile-device-to-device-social-networks-promote-offline-multimedia-content-propagation-20260310/eng",
+          "deck": "Choosing the first users to receive media can affect how far it spreads offline.",
+          "image": "device-sharing"
+        },
+        {
+          "href": "/en/user-blog/enabling-efficient-offline-mobile-access-online-social-media-urban-underground-metro-systems-20260310/eng",
+          "deck": "Mapping signal gaps helps a mobile system decide what to cache before a train loses coverage.",
+          "image": "metro"
+        },
+        {
+          "href": "/en/user-blog/characterizing-twitter-elite-network-20260310/eng",
+          "deck": "A closer look at the communities that connect the most-followed accounts on Twitter.",
+          "image": "influence"
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "label": "Education",
+      "stories": [
+        {
+          "href": "/en/user-blog/transformative-equitable-innovative-coordinated-actions-information-literacy-sustainable-development-goals-nigeria-20260312/eng",
+          "deck": "A study of information professionals examines how information literacy supports development goals.",
+          "image": "literacy"
+        },
+        {
+          "href": "/en/user-blog/advancing-sustainable-development-public-libraries-indian-knowledge-system-20260310/eng",
+          "deck": "The paper explores how public libraries can bring local knowledge into sustainability initiatives.",
+          "image": "library"
+        },
+        {
+          "href": "/en/user-blog/visualizing-large-quantities-of-educational-data-mining-information-20260310/eng",
+          "deck": "Merged curves reveal the connections between university courses in complex datasets.",
+          "image": "courses"
+        }
+      ]
+    }
+  ]
+}

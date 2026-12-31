@@ -1,0 +1,530 @@
+{
+  "slug": "aigc-watermarking-role-future-gen-ai-era-20260225/zho",
+  "title": "[SoK] AIGC 水印：Gen-AI 时代的数字指纹与供应链安全",
+  "paper": "SoK: On the Role and Future of AIGC Watermarking in the Era of Gen-AI",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "随着生成式 AI（GenAI）的爆发，虚假信息扩散与产权侵权成为社会痛点。本文提供了首个 ",
+        {
+          "tag": "strong",
+          "children": [
+            "AIGC 水印形式化定义"
+          ]
+        },
+        "，将其从简单的“像素/字符修改”升华为",
+        {
+          "tag": "strong",
+          "children": [
+            "供应链安全（Supply Chain Security）"
+          ]
+        },
+        "问题。文章深入探讨了内生性、跨模态及即插即用等先进属性，并系统分析了水印在检测、归属、版权保护及溯源中的核心作用。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "背景定位"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "本文属于综述类（Systematization of Knowledge, SoK）巅峰之作。它不仅是过往技术的堆砌，而是为 AIGC 水印建立了一套学术坐标系，明确了该领域从“传统数字水印”向“AI 内生水印”转变的必然性，在 CVPR、USENIX 等顶级学术圈具有极高的理论指导价值。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "痛点深挖：为什么传统水印失效了？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在 GenAI 时代，内容生成是动态且跨模态的。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "离散性难题"
+              ]
+            },
+            "：文本等离散数据微调几个词就会改变语义，传统修改物理格式的方法在 LLM 面前极易失效。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "跨模态鸿沟"
+              ]
+            },
+            "：生成过程可能涉及文本到图像、文本到视频，水印如何在模态转换中存活？"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "对抗性攻击"
+              ]
+            },
+            "：恶意用户可以通过重采样、对抗扰动或简单的格式转换（如 JPEG 压缩）轻易抹去浅层水印。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "核心方法论：流式供应链建模（Supply Chain Modeling）"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者提出了一个创新的物理直觉：将 AIGC 的产生看作一个",
+        {
+          "tag": "strong",
+          "children": [
+            "根树（Rooted Tree）"
+          ]
+        },
+        "。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "节点 (Nodes)"
+              ]
+            },
+            "：代表数据源（Prompt）或处理函数（扩散步、Transformer 层）。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "内生性 (Endogeneity)"
+              ]
+            },
+            "：水印不再是生成后的贴纸，而是直接改变树的生长方式（如修改模型参数 ",
+            "h",
+            "e",
+            "t",
+            "a",
+            "）。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:page_1_block_2.png",
+          "alt": "AIGC 水印供应链架构图",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "图 1（原论文图 2）：AIGC 水印供应链，从数据输入到内容验证。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "关键技术路径"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Logits 偏置"
+              ]
+            },
+            "：在 LLM 生成下一词时，通过修改概率分布形成“绿名单”模式。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "噪声反演 (Inversion)"
+              ]
+            },
+            "：在扩散模型的潜在空间（Latent Space）注入特定噪声模式，利用 Tree-Ring 等技术实现“隐形指纹”。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "跨模态对齐"
+              ]
+            },
+            "：通过特征对齐（Feature Alignment）模型，使水印在视频的视觉流和音频流中保持一致，增强抗篡改能力。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "实验、功能与战绩对比"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "论文将功能划分为五个维度：",
+        {
+          "tag": "strong",
+          "children": [
+            "检测 (Detection)"
+          ]
+        },
+        "、",
+        {
+          "tag": "strong",
+          "children": [
+            "归属 (Attribution)"
+          ]
+        },
+        "、",
+        {
+          "tag": "strong",
+          "children": [
+            "版权 (Copyright)"
+          ]
+        },
+        "、",
+        {
+          "tag": "strong",
+          "children": [
+            "隐写 (Steganography)"
+          ]
+        },
+        " 和 ",
+        {
+          "tag": "strong",
+          "children": [
+            "篡改检测 (Tamper Detection)"
+          ]
+        },
+        "。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:page_7_block_0.png",
+          "alt": "AIGC 水印功能全景图，涵盖了从数据集保护到模型所有权验证的闭环",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图 2：AIGC 水印功能全景图，涵盖了从数据集保护到模型所有权验证的闭环。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "核心性能发现："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "鲁棒性 (Robustness)"
+              ]
+            },
+            "：在特定扩散模型修复实验中，水印提取准确率可达 ",
+            {
+              "tag": "strong",
+              "children": [
+                "96%"
+              ]
+            },
+            "，显著优于传统空间域方法。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "安全性 (Security)"
+              ]
+            },
+            "：文章识别了 3(k-e)+2 个攻击面，指出“再生攻击”（Regeneration Attack）是当前水印最大的威胁。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "深度洞察与总结"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-9",
+      "children": [
+        "局限性与挑战"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "语义水印的脆弱性"
+              ]
+            },
+            "：目前的再生攻击（使用另一个无水印模型重构内容）仍能绕过大多数现有防御。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "公共检测矛盾"
+              ]
+            },
+            "：如何平衡“让所有人都能检测”与“不被攻击者逆向工程”之间的矛盾？"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-10",
+      "children": [
+        "行业启示 (Takeaway)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "实际部署时，验证者能否公开核验水印？如果拿不到原始数据，还能否完成盲检测？这两项要求会影响水印方案的选择。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "作者总结"
+          ]
+        },
+        "：本综述通过定义 AIGC 水印的内生性与供应链属性，为学术界提供了从内容层转向系统层的全新研究视角。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "背景定位",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "痛点深挖：为什么传统水印失效了？",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "核心方法论：流式供应链建模（Supply Chain Modeling）",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "关键技术路径",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "实验、功能与战绩对比",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "核心性能发现：",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "深度洞察与总结",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "局限性与挑战",
+      "sub": true
+    },
+    {
+      "id": "section-10",
+      "title": "行业启示 (Takeaway)",
+      "sub": true
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文是关于生成式 AI 内容（AIGC）水印技术的系统性综述（SoK）。文章首次提出了 AIGC 水印的正式定义，将其视为一种流式供应链过程，并构建了涵盖文本、图像、音频、视频及跨模态的全面技术分类体系。"
+    },
+    {
+      "key": "problem",
+      "value": "传统水印研究主要关注被动添加标签，难以应对 Gen-AI 时代跨模态生成、端到端自动化及供应链攻击等新挑战。现有方法在鲁棒性（Robustness）与内容质量（Utility）的权衡、以及应对擦除/伪造攻击（Removal/Forgery）方面仍存在理论缺陷。"
+    },
+    {
+      "key": "method",
+      "value": "作者通过“流式供应链”视角建模，定义了从数据源到最终 AIGC 的根树结构。核心创新在于提出了 AIGC 水印的“内生性”（Endogeneity）属性，强调将水印嵌入生成模型的参数或采样分布中，并探讨了即插即用（Plug-and-Play）与跨模态对齐（Cross-Modal Alignment）等前沿机制。"
+    },
+    {
+      "key": "results",
+      "value": "文章梳理了 SOTA 方法的性能：例如图像水印在扩散模型噪声中注入模式可达 96% 的提取准确率；文本水印通过 Logits 修改实现了统计学上的可检测性。同时总结了当前监管现状，指出了在中、美、欧法律体系下水印作为合规性（Compliance）核心工具的地位。"
+    },
+    {
+      "key": "takeaways",
+      "value": "AIGC 水印正从“后期处理”转向“内生生成”，未来的研究重点应放在公共可检测性、跨模态一致性以及针对高阶语义攻击的防御上。"
+    },
+    {
+      "key": "abstract",
+      "value": "The rapid advancement of AI technology, particularly in generating AI-generated content (AIGC), has transformed numerous fields, e.g., art video generation, but also brings new risks, including the misuse of AI for misinformation and intellectual property theft. To address these concerns, AIGC watermarks offer an effective solution to mitigate malicious activities. However, existing watermarking surveys focus more on traditional watermarks, overlooking AIGC-specific challenges. In this work, we propose a systematic investigation into AIGC watermarking and provide the first formal definition of AIGC watermarking. Different from previous surveys, we provide a taxonomy based on the core properties of the watermark which are summarized through comprehensive literature from various AIGC modalities. Derived from the properties, we discuss the functionality and security threats of AIGC watermarking. In the end, we thoroughly investigate the AIGC governance of different countries and practitioners. We believe this taxonomy better aligns with the practical demands for watermarking in the era of GenAI, thus providing a clearer summary of existing work and uncovering potential future research directions for the community."
+    }
+  ],
+  "examples": [
+    "查找最近关于大语言模型（LLM）中“内生性水印”（Endogenous Watermarking）与语义保持平衡的研究论文。",
+    "哪篇论文最早在扩散模型中提出了“树环水印”（Tree-Ring Watermarking）概念，其数学证明部分是如何处理鲁棒性的？",
+    "调研目前将跨模态对比学习（如 CLIP 架构）用于增强 AIGC 水印鲁棒性的最新多模态研究成果。"
+  ]
+}

@@ -1412,8 +1412,8 @@ const translations: Record<Language, Record<string, string>> = {
   }
 };
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>('zh');
+export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: Language }) {
+  const [language, setLanguage] = useState<Language>(initialLanguage ?? 'zh');
 
   const t = (key: string, params?: Record<string, string>): string => {
     const template = translations[language][key] || key;

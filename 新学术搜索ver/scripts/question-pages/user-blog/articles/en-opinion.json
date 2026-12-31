@@ -1,0 +1,587 @@
+{
+  "slug": "battle-of-opinions-over-evolving-social-networks-20260310/eng",
+  "title": "Battle of Opinions: How Persuasion and Network Growth Shape Social Influence",
+  "paper": "Battle of Opinions Over Evolving Social Networks",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In the digital age, opinions don't just spread on fixed maps; they grow on expanding networks. This paper provides a rigorous mathematical framework to understand how competing influences—like political ideologies or rival technologies—evolve as new users join a platform. The core finding? While \"influencers\" and initial trends can jumpstart growth (short-term), the long-term winner is decided strictly by the ",
+        {
+          "tag": "strong",
+          "children": [
+            "persuasion power"
+          ]
+        },
+        " of the message itself."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Problem & Motivation: The Dynamic Nature of Influence"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Most classical influence models assume a static social graph. But on platforms like Twitter or LinkedIn, the \"opinion subnetwork\" is constantly growing. When relative newcomers join, they are exposed to existing views through a mix of ",
+        {
+          "tag": "strong",
+          "children": [
+            "Random Attachment"
+          ]
+        },
+        " (stumbling upon a post) and ",
+        {
+          "tag": "strong",
+          "children": [
+            "Preferential Attachment"
+          ]
+        },
+        " (following a \"power user\" with high degree/connectivity)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors identify a critical gap: How do these network growth mechanics interact with the \"stickiness\" of an opinion? If an opinion is radical but loud, can it beat a peaceful one that is quieter but more persuasive over time?"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The State-Space of Growth"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors model the system state ",
+        "X",
+        "[",
+        "t",
+        "]",
+        " as a vector containing the number of nodes ",
+        "N",
+        "i",
+        "​",
+        " and the total degree ",
+        "D",
+        "i",
+        "​",
+        " for each opinion/color ",
+        "i",
+        ". The evolution follows a linear time-varying system:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "E",
+        "[",
+        "X",
+        "[",
+        "t",
+        "+",
+        "1",
+        "]",
+        "−",
+        "X",
+        "[",
+        "t",
+        "]",
+        "∣",
+        "X",
+        "[",
+        "t",
+        "]]",
+        "=",
+        "A",
+        "[",
+        "t",
+        "]",
+        "X",
+        "[",
+        "t",
+        "]"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "The Two Pillars of the Model:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Attachment (",
+                "q",
+                "):"
+              ]
+            },
+            " A newcomer connects to a \"parent\" node. With probability ",
+            "q",
+            ", it's a random pick; with ",
+            "1",
+            "−",
+            "q",
+            ", it's preferential (rich-get-richer)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Adoption (",
+                "p",
+                "ij",
+                "​",
+                "):"
+              ]
+            },
+            " Once connected, the newcomer adopts color ",
+            "i",
+            " given the parent has color ",
+            "j",
+            " with probability ",
+            "p",
+            "ij",
+            "​",
+            "."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "The state vector representation and the transition matrix A that governs the growth.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure: The state vector representation and the transition matrix ",
+                "A",
+                " that governs the growth."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "Key Insights: Two Battle Scenarios"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "1. The Binary Battle (Opinion vs. Opinion)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In a zero-sum game where everyone must pick a side, the model yields a surprising result: ",
+        {
+          "tag": "strong",
+          "children": [
+            "The initial \"seed\" users don't matter in the long run."
+          ]
+        },
+        " Whether you start with 10% or 90% of the market, the system eventually stabilizes at a ratio dictated by cross-persuasion probabilities."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Attachment's Role:"
+              ]
+            },
+            " Lower ",
+            "q",
+            " (more preferential attachment) doesn't change the finish line, but it makes the race much slower. Well-connected \"hubs\" protect the status quo, allowing initial advantages to survive longer before the inevitable drift toward the persuasion equilibrium."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "Effect of Attachment Parameter",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure: Convergence to the equilibrium ratio. Notice how ",
+                "q",
+                "=",
+                "0",
+                " (pure preferential) approaches the limit more slowly than ",
+                "q",
+                "=",
+                "1",
+                " (pure random)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "2. The Technology Market (Adoption vs. Indifference)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "When people can choose to remain \"indifferent\" (not adopting any technology), the results change. Here, the market size (total adopters) grows sublinearly (",
+        "t",
+        "λ",
+        ")."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Market Share vs. Market Size:"
+              ]
+            },
+            " While persuasion power still dictates long-term ",
+            {
+              "tag": "em",
+              "children": [
+                "share"
+              ]
+            },
+            ", the ",
+            {
+              "tag": "em",
+              "children": [
+                "size"
+              ]
+            },
+            " of the entire market is heavily boosted by ",
+            {
+              "tag": "strong",
+              "children": [
+                "Preferential Attachment"
+              ]
+            },
+            ". High-degree nodes act as exposure engines; if they adopt a technology, they \"pull\" many more newcomers into the active market."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "Technology Market Growth",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure: Impact of adoption probability on market size. Higher retention probabilities (",
+                "p",
+                "ii",
+                "​",
+                ") lead to significantly larger total markets."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Critical Analysis & Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-9",
+      "children": [
+        "The Takeaway for Practitioners"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "If you are launching a product in a growing market:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Short-term strategy:"
+              ]
+            },
+            " Target high-degree \"influencers\" (Preferential Attachment) to maximize your early exposure and market size."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Long-term survival:"
+              ]
+            },
+            " Focus on \"retention power\" (",
+            "p",
+            "ii",
+            "​",
+            ") and \"defection resistance\" (",
+            "p",
+            "ij",
+            "​",
+            "). No matter how many influencers you have, if your product isn't inherently persuasive, you will eventually lose your market share to a stickier competitor."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-10",
+      "children": [
+        "Limitations"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The model assumes a \"single-parent\" attachment for newcomer nodes. In reality, a newcomer might be influenced by multiple neighbors simultaneously (Complex Contagion). Extending this model to multi-parent connections would be the natural next step for capturing the \"echo chamber\" effect more accurately."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-11",
+      "children": [
+        "Final Thought"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "This paper serves as a bridge between graph theory and social psychology, proving that in the battle of ideas, the structure of the network can delay the inevitable, but the quality of the argument (the persuasion power) ultimately wins the war."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Problem & Motivation: The Dynamic Nature of Influence",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The State-Space of Growth",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "The Two Pillars of the Model:",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "Key Insights: Two Battle Scenarios",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "1. The Binary Battle (Opinion vs. Opinion)",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "2. The Technology Market (Adoption vs. Indifference)",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "Critical Analysis & Conclusion",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "The Takeaway for Practitioners",
+      "sub": true
+    },
+    {
+      "id": "section-10",
+      "title": "Limitations",
+      "sub": true
+    },
+    {
+      "id": "section-11",
+      "title": "Final Thought",
+      "sub": true
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "The paper introduces a novel analytical model to study the competition between multiple opinions or technologies in a dynamically evolving social network. It employs a hybrid attachment mechanism (preferential and random) and characterizes mean opinion dynamics using a linear time-varying system, revealing that long-term influence is primarily governed by persuasion power rather than initial adopters."
+    },
+    {
+      "key": "problem",
+      "value": "Traditional models often treat network structure as static or study influence propagation (like virus spread) in isolation from network growth. However, real-world opinion formation occurs on \"opinion subnetworks\" that expand as new participants join, and existing models fail to capture the interplay between evolving connectivity (heavy-tailed distributions) and competing adoption dynamics."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose a Discrete-Time Mean System model (approximated in Continuous-Time) that integrates two factors: exposure via attachment (random vs. preferential) and adoption via persuasion parameters (transition probabilities pᵢⱼ). By applying the Magnus series and eigendecomposition to state-space equations, they derive closed-form solutions for the expected number of adopters over time."
+    },
+    {
+      "key": "results",
+      "value": "Analysis shows that in a two-opinion battle, the long-term fraction of adopters converges to a constant ratio determined solely by persuasion power (p₁₂/p̃), regardless of the initial state. In technology adoption scenarios with \"indifferent\" nodes, market size grows sublinearly (t^(λ₁)), where the growth exponent λ₁ increases as random attachment q decreases, proving that preferential attachment sustains early impacts longer."
+    },
+    {
+      "key": "takeaways",
+      "value": "For long-term dominance, the inherent \"persuasion power\" of an idea is the only metric that matters; however, leveraging \"influencers\" (preferential attachment) is critical for maximizing short-to-medium term market size and survival in growing networks."
+    },
+    {
+      "key": "abstract",
+      "value": "Social networking platforms are responsible for the discussion and formation of opinions in diverse areas including, but not limited to, political discourse, market trends, news and social movements. Often, these opinions are of a competing nature, e.g., radical vs. peaceful ideology, one technology vs. another. We study the battle of such competing opinions over evolving social networks. The novelty of our model is that it captures the exposure and adoption dynamics of opinions that account for the preferential and random nature of exposure as well as the persuasion power of different opinions. We provide a complete characterization of the mean opinion dynamics over time as a function of the initial adoption as well as the particular exposure and adoption dynamics. Our analysis, supported by case studies, reveals the key metrics that govern the spread of opinions and establishes the means to engineer the desired impact of an opinion in the presence of other competing opinions."
+    }
+  ],
+  "examples": [
+    "Search for recent studies that extend the preferential-random attachment model to include \"echo chambers\" or \"opinion polarization\" in evolving networks.",
+    "Which seminal paper first introduced the \"Preferential Attachment\" mechanism for scale-free networks, and how does this paper's hybrid model specifically modify those original equations?",
+    "Explore applications of this mathematical framework in modeling the competition between different cryptocurrencies or decentralized protocols in a growing user base."
+  ]
+}

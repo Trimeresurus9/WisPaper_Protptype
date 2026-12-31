@@ -168,10 +168,15 @@ body:has(.fs-page) { margin: 0; }
   .fs-header:lang(en):has(.fs-platform) .fs-header-inner { gap: 12px; }
   .fs-header:lang(en):has(.fs-platform) .fs-desktop-nav .fs-nav { gap: 12px; }
 }
-@container fs-header (width < 1120px) {
-  .fs-header:lang(en):has(.fs-platform) .fs-desktop-nav,
-  .fs-header:lang(en) .fs-header-actions .fs-platform { display: none; }
-  .fs-header:lang(en):has(.fs-platform) .fs-mobile-nav { display: block; }
+@container fs-header (width < 1280px) {
+  .fs-header[data-brand="wispaper"]:lang(en):has(.fs-platform) .fs-desktop-nav,
+  .fs-header[data-brand="wispaper"]:lang(en) .fs-header-actions .fs-platform { display: none; }
+  .fs-header[data-brand="wispaper"]:lang(en):has(.fs-platform) .fs-mobile-nav { display: block; }
+}
+@container fs-header (width < 1088px) {
+  .fs-header[data-brand="wispaper"]:has(.fs-platform) .fs-desktop-nav,
+  .fs-header[data-brand="wispaper"] .fs-header-actions .fs-platform { display: none; }
+  .fs-header[data-brand="wispaper"]:has(.fs-platform) .fs-mobile-nav { display: block; }
 }
 @container fs-header (width < 1024px) {
   .fs-desktop-nav { display: none; }

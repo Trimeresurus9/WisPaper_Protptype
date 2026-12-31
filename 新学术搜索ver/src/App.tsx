@@ -19,6 +19,7 @@ import { PaperReproduction } from "./components/PaperReproduction";
 import { IdeaDiscovery } from "./components/IdeaDiscovery";
 import { AllFeedsWorkspace } from "./components/AllFeedsWorkspace";
 import { FudanCollectionResults } from "./components/FudanCollectionResults";
+import { questionDraft, receiveQuestionTransfer } from "./components/questions/draft";
 import { AcademicAgent } from "./components/AcademicAgent";
 import { ResearchProjects } from "./components/ResearchProjects";
 import { ResearchCanvas } from "./components/ResearchCanvas";
@@ -126,6 +127,8 @@ if (typeof console !== 'undefined') {
 }
 
 // WisPaper Main Application
+if (window.location.pathname === '/app/agent') receiveQuestionTransfer();
+
 export default function App() {
   const defaultFilters: FilterOptions = {
     years: [],
@@ -181,6 +184,7 @@ export default function App() {
   const [initialAskQuestion, setInitialAskQuestion] = useState('');
   const [initialAgentPrompt, setInitialAgentPrompt] = useState(() => readHomeAgentLaunch()?.prompt ?? '');
   const [homeAgentLaunch, setHomeAgentLaunch] = useState<{ prompt: string; skill: string; requiresLogin?: boolean } | null>(readHomeAgentLaunch);
+  const editableQuestion = viewMode === 'academic-agent' ? questionDraft() : undefined;
   const isGuestAgent = viewMode === 'academic-agent' && !homeSignedIn && homeAgentLaunch?.requiresLogin === true && homeAgentLaunch.prompt === initialAgentPrompt;
   const finishGuestLogin = () => {
     const session = { ...readHomeSession(), signedIn: true };
@@ -461,7 +465,7 @@ export default function App() {
   const isReaderView = isHomeFlow || viewMode === "explore" || viewMode === "detail" || viewMode === "reader" || viewMode === "academic-agent" || viewMode === "research-projects" || viewMode === "research-canvas";
 
   return (
-    <LanguageProvider>
+    <LanguageProvider initialLanguage={editableQuestion?.locale}>
       <BillingProvider>
       <FeedbackTicketsProvider>
       <AskAIProvider view={viewMode} agentTaskActive={agentTaskActive} search={{ id: askSearchSessionId, query: searchQuery, mode: '学术搜索', count: hasSearched ? (shortcutResults || filteredPapers).length : 0 }} onboarding={onboarding}
@@ -470,7 +474,7 @@ export default function App() {
 
       <div className={`${isHomeFlow ? "wh-shell " : isConversionTool ? "ct-shell " : ""}${isReaderView ? "h-screen overflow-hidden bg-white flex" : "min-h-screen bg-white flex"}`}>
         {/* Left Sidebar - Only show in list view, library view, and scholar-qa view */}
-        {(isHomeFlow || viewMode === "explore" || viewMode === "list" || viewMode === "reader" || viewMode === "library" || viewMode === "scholar-qa" || viewMode === "all-feeds" || viewMode === "paper-reproduction" || viewMode === "idea-discovery" || viewMode === "fudan-collection-search" || viewMode === "academic-agent" || viewMode === "research-projects" || viewMode === "research-canvas" || viewMode === "truecite" || viewMode === "tools" || viewMode === "figure-to-pptx" || viewMode === "image-to-pptx" || viewMode === "image-to-svg" || viewMode === "figure-to-excel" || viewMode === "excel-to-figure" || viewMode === "institution-admin") && viewMode !== "home-agent-case" && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent || svgAgent)) && (
+        {(isHomeFlow || viewMode === "explore" || viewMode === "list" || viewMode === "reader" || viewMode === "library" || viewMode === "scholar-qa" || viewMode === "all-feeds" || viewMode === "paper-reproduction" || viewMode === "idea-discovery" || viewMode === "fudan-collection-search" || viewMode === "academic-agent" || viewMode === "research-projects" || viewMode === "research-canvas" || viewMode === "truecite" || viewMode === "tools" || viewMode === "figure-to-pptx" || viewMode === "image-to-pptx" || viewMode === "image-to-svg" || viewMode === "figure-to-excel" || viewMode === "excel-to-figure" || viewMode === "institution-admin") && viewMode !== "home-agent-case" && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent || svgAgent || editableQuestion)) && (
           <LeftSidebar
             onNavigate={handleWorkspaceNavigate}
             onOpenInvite={() => setShowInviteModal(true)}
@@ -667,7 +671,8 @@ export default function App() {
               onActive={setAgentTaskActive} onRecharge={() => openRecharge()} onUpgrade={() => openPricing()} onNavigate={handleWorkspaceNavigate} />
             : isGuestAgent ? <BrowserResearch key={`guest-${agentKey}`} initialTask={initialAgentPrompt} initialSkill={homeAgentLaunch?.skill} guestLogin={{ onComplete: finishGuestLogin, onEdit: () => setViewMode("workspace-home") }} onBack={() => setViewMode("workspace-home")} onNavigate={handleWorkspaceNavigate}/> : <AcademicAgent
               key={agentKey}
-              initialPrompt={initialAgentPrompt}
+              initialDraft={editableQuestion?.text}
+              initialPrompt={editableQuestion ? "" : initialAgentPrompt}
               initialSkill={homeAgentLaunch?.prompt === initialAgentPrompt ? homeAgentLaunch.skill : undefined}
               userCredits={mockUserCredits}
               onRecharge={() => openRecharge()}
@@ -784,7 +789,7 @@ export default function App() {
 
         {!isGuestAgent && <OnboardingExperience key={viewMode === 'quick-paper' ? selectedPaper?.id : viewMode} controller={onboarding} onOpenReader={openSelectedReader} />}
 
-        {!isHomeFlow && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent || svgAgent)) && <MockConsole
+        {!isHomeFlow && !(viewMode === "academic-agent" && (agentTaskActive || isGuestAgent || svgAgent || editableQuestion)) && <MockConsole
           onboarding={onboarding}
           onNavigateOnboarding={(page) => {
             if (page === 'reader') {

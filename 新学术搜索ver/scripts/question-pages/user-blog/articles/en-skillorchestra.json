@@ -1,0 +1,573 @@
+{
+  "slug": "skillorchestra-learning-to-route-agents-via-skill-transfer-20260228/eng",
+  "title": "[NeurIPS 2026] SkillOrchestra: Breaking the Efficiency Barrier in Agent Orchestration",
+  "paper": "SkillOrchestra: Learning to Route Agents via Skill Transfer",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The transition from single LLM calls to ",
+        {
+          "tag": "strong",
+          "children": [
+            "Compound AI Systems"
+          ]
+        },
+        " has introduced a massive orchestration challenge: how do we route tasks to the right agent without going broke or losing accuracy? ",
+        {
+          "tag": "strong",
+          "children": [
+            "SkillOrchestra"
+          ]
+        },
+        " moves away from expensive, black-box Reinforcement Learning (RL) and instead utilizes a structured ",
+        {
+          "tag": "strong",
+          "children": [
+            "Skill Handbook"
+          ]
+        },
+        ". It achieves a 22.5% performance boost over the previous SOTA (Router-R1) while slashing training costs by up to 700x."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The \"Routing Collapse\" Crisis"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Most current orchestration methods rely on end-to-end RL (like PPO or GRPO) to teach a router which model to call. However, the authors identify a fatal flaw: ",
+        {
+          "tag": "strong",
+          "children": [
+            "Routing Collapse"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Because the RL reward signal is often sparse or performance-heavy, the router becomes \"lazy\" and learns to call the most powerful/expensive model (e.g., Llama-3-70B) for ",
+        {
+          "tag": "em",
+          "children": [
+            "every"
+          ]
+        },
+        " step, even for simple tasks like date formatting or basic retrieval. This leads to:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Prohibitive Costs"
+              ]
+            },
+            ": Over-reliance on frontier models."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Brittle Adaptability"
+              ]
+            },
+            ": If you add a new model to your pool, you have to retrain the whole RL policy."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Coarse Decisions"
+              ]
+            },
+            ": Treating a multi-step problem as a single unit rather than a sequence of distinct skill requirements."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Skill Handbook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Instead of training weights, SkillOrchestra trains a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Knowledge Base"
+          ]
+        },
+        ". The core engine is the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Skill Handbook"
+          ]
+        },
+        ", which acts as an intermediate abstraction layer between the User Query and the Agent Pool."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Skill Discovery & Refinement"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The system analyzes execution traces. If Agent A succeeds where Agent B fails, the system abstracts the difference into a \"Skill\" (e.g., ",
+        {
+          "tag": "em",
+          "children": [
+            "Symbolic Logic Manipulation"
+          ]
+        },
+        " or ",
+        {
+          "tag": "em",
+          "children": [
+            "Harmonic Denominator Analysis"
+          ]
+        },
+        ")."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Agent Profiling"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Each agent is assigned a \"Profile\" in the handbook. Using Beta distributions (",
+        "α",
+        ",",
+        "β",
+        "), the system tracks the estimated success probability of every agent for every specific skill."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skillorchestra-2.png",
+          "alt": "How SkillOrchestra learns and applies a skill manual to route tasks.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "3. Pareto-Optimal Selection"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Not every orchestrator is smart enough to handle 100+ fine-grained skills. SkillOrchestra performs a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Pareto-optimal validation"
+          ]
+        },
+        " to select the right \"granularity\" of skills for a specific orchestrator backbone (e.g., a 3B model gets a simpler handbook than a 70B model) to ensure the system stays on the performance-cost frontier."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Quantitative Powerhouse"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The results are striking. Across general QA, Multi-hop reasoning, and Math, SkillOrchestra consistently finds the \"sweet spot\" that RL routers miss."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skillorchestra-4.svg",
+          "alt": "Accuracy and cost of SkillOrchestra and Router-R1 on MATH and AMC.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Efficiency"
+              ]
+            },
+            ": In the FRAMES benchmark, SkillOrchestra achieved ",
+            {
+              "tag": "strong",
+              "children": [
+                "84.3% accuracy at a cost of ",
+                "72.7",
+                "∗",
+                "∗",
+                ",",
+                "w",
+                "hi",
+                "l",
+                "e",
+                "GP",
+                "T",
+                "−",
+                "5",
+                "a",
+                "tt",
+                "ain",
+                "e",
+                "d",
+                "o",
+                "n",
+                "l",
+                "y",
+                "∗",
+                "∗",
+                "74.6",
+                "120.4"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Transferability"
+              ]
+            },
+            ": Perhaps most impressively, a Skill Handbook trained using a ",
+            {
+              "tag": "strong",
+              "children": [
+                "Qwen-3B"
+              ]
+            },
+            " orchestrator can be \"plugged into\" a ",
+            {
+              "tag": "strong",
+              "children": [
+                "Llama-8B"
+              ]
+            },
+            " or ",
+            {
+              "tag": "strong",
+              "children": [
+                "Mistral-7B"
+              ]
+            },
+            " model without any retraining, resulting in immediate performance gains of 20%+."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Deep Insight: Why Why This Works"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The fundamental \"Why\" behind SkillOrchestra's success is its ",
+        {
+          "tag": "strong",
+          "children": [
+            "Inductive Bias"
+          ]
+        },
+        ". RL tries to learn a mapping from ",
+        {
+          "tag": "em",
+          "children": [
+            "State -> Action (Model)"
+          ]
+        },
+        ". SkillOrchestra learns a mapping from ",
+        {
+          "tag": "em",
+          "children": [
+            "State -> Skill"
+          ]
+        },
+        " and ",
+        {
+          "tag": "em",
+          "children": [
+            "Skill -> Model (Competence)"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "By making the capability requirements explicit, the orchestrator doesn't have to \"guess\" if a model is good at math; it reads it in the handbook. This prevents the \"Collapse\" because the cost of each agent is explicitly subtracted from the utility function during the routing decision:\n",
+        "A",
+        "t",
+        "∗",
+        "​",
+        "=",
+        "ar",
+        "g",
+        "A",
+        "∈",
+        "A",
+        "ψ",
+        "t",
+        "​",
+        "​",
+        "max",
+        "​",
+        "[",
+        "e",
+        "x",
+        "t",
+        "E",
+        "s",
+        "t",
+        "ima",
+        "t",
+        "e",
+        "d",
+        "C",
+        "o",
+        "m",
+        "p",
+        "e",
+        "t",
+        "e",
+        "n",
+        "ce",
+        "−",
+        "λ",
+        "c",
+        "​",
+        "⋅",
+        "e",
+        "x",
+        "t",
+        "C",
+        "os",
+        "t",
+        "]"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Conclusion & Future Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkillOrchestra proves that the future of compound AI systems isn't just \"bigger models\" or \"more RL,\" but ",
+        {
+          "tag": "strong",
+          "children": [
+            "smarter knowledge management"
+          ]
+        },
+        ". By decoupling the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Orchestration Knowledge"
+          ]
+        },
+        " from the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Model Parameters"
+          ]
+        },
+        ", we can build agentic systems that are cheaper, more interpretable, and infinitely more scalable."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": The framework currently relies on an \"exploratory phase\" to build the handbook, which requires some initial diverse execution traces. Future work could likely automate this into an \"on-the-fly\" learning system."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The \"Routing Collapse\" Crisis",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Skill Handbook",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Skill Discovery & Refinement",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Agent Profiling",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. Pareto-Optimal Selection",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "Quantitative Powerhouse",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Deep Insight: Why Why This Works",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Conclusion & Future Outlook",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "SkillOrchestra is a novel orchestration framework for compound AI systems that reframes multi-turn agent routing as skill-grounded decision making. It introduces a structured Skill Handbook to decouple abstract capability requirements from specific agent identities, achieving SOTA results across 10 benchmarks."
+    },
+    {
+      "key": "problem",
+      "value": "Existing routers typically perform search at the query level, failing to adapt to the evolving requirements of multi-turn interactions. Furthermore, RL-trained orchestrators are computationally expensive to train and prone to \"routing collapse,\" where the policy degenerates into repeatedly invoking a single high-cost model regardless of the actual task difficulty."
+    },
+    {
+      "key": "method",
+      "value": "The framework learns a reusable \"Skill Handbook\" from execution traces, consisting of mode-level insights, fine-grained skill definitions, and agent profiles (success probability and cost). At runtime, an orchestrator-specific handbook is selected via Pareto-optimal validation, allowing the system to match agent selection to task-specific skill demands under explicit performance-cost trade-offs."
+    },
+    {
+      "key": "results",
+      "value": "SkillOrchestra outperforms SOTA RL-based orchestrators like Router-R1 by up to 22.5% in accuracy while providing a 700x reduction in learning costs. In agentic workflows, it achieved an 84.3% success rate on the FRAMES benchmark, surpassing GPT-5 and Gemini-3 Pro while significantly reducing total inference expenditure."
+    },
+    {
+      "key": "takeaways",
+      "value": "Explicit skill modeling provides a more scalable, interpretable, and data-efficient alternative to end-to-end RL for managing complex agentic ecosystems with heterogeneous model/tool pools."
+    },
+    {
+      "key": "abstract",
+      "value": "Compound AI systems promise capabilities beyond those of individual models, yet their success depends critically on effective orchestration. Existing routing approaches face two limitations: (1) input-level routers make coarse query-level decisions that ignore evolving task requirements; (2) RL-trained orchestrators are expensive to adapt and often suffer from routing collapse, repeatedly invoking one strong but costly option in multi-turn scenarios. We introduce SkillOrchestra, a framework for skill-aware orchestration. Instead of directly learning a routing policy end-to-end, SkillOrchestra learns fine-grained skills from execution experience and models agent-specific competence and cost under those skills. At deployment, the orchestrator infers the skill demands of the current interaction and selects agents that best satisfy them under an explicit performance-cost trade-off. Extensive experiments across ten benchmarks demonstrate that SkillOrchestra outperforms SoTA RL-based orchestrators by up to 22.5% with 700x and 300x learning cost reduction compared to Router-R1 and ToolOrchestra, respectively. These results show that explicit skill modeling enables scalable, interpretable, and sample-efficient orchestration, offering a principled alternative to data-intensive RL-based approaches. The code is available at: this https URL."
+    }
+  ],
+  "examples": [
+    "Search for recent papers that address \"routing collapse\" in multi-agent reinforcement learning or LLM orchestration systems.",
+    "Identify the origin of \"Skill Handbook\" or \"Skill Discovery\" concepts in modular robotics or hierarchical RL and how this paper adapts them for LLMs.",
+    "Explore studies applying skill-based routing or transfer learning to multi-modal agent orchestration involving Vision-Language Models (VLM)."
+  ]
+}

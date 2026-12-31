@@ -1,0 +1,463 @@
+{
+  "slug": "vgg-t3-offline-feed-forward-3d-reconstruction-at-scale-20260228/eng",
+  "title": "[CVPR 2026] VGG-T³: Fitting \"Rome\" into an MLP for Linear-Time 3D Reconstruction",
+  "paper": "VGG-T³: Offline Feed-Forward 3D Reconstruction at Scale",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "VGG-T³ solves the \"scalability wall\" of 3D reconstruction. While current feed-forward models collapse when faced with thousands of images due to ",
+        "O",
+        "(",
+        "n",
+        "2",
+        ")",
+        " attention, VGG-T³ uses ",
+        {
+          "tag": "strong",
+          "children": [
+            "Test-Time Training (TTT)"
+          ]
+        },
+        " to compress the entire scene into the weights of an MLP. It delivers 11x speedups, linear scaling (",
+        "O",
+        "(",
+        "n",
+        ")",
+        "), and even unlocks \"feed-forward visual localization\"—all while maintaining high-fidelity geometry."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The Problem: The Quadratic Tax of \"Global Memory\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The current era of 3D reconstruction is dominated by feed-forward Transformers (e.g., VGGT, DUSt3R). These models are robust to low overlap and fast motion, but they harbor a fatal flaw: ",
+        {
+          "tag": "strong",
+          "children": [
+            "Global Self-Attention"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In these architectures, every image token must attend to every other image token. This creates a \"KV space\" (Key-Value) that grows linearly in memory but ",
+        {
+          "tag": "strong",
+          "children": [
+            "quadratically in compute"
+          ]
+        },
+        ". If you want to reconstruct a landmark from 1,000 images, you aren't just doing 1,000 times the work of one image—you're doing a million times the interaction work. This leads to Out-of-Memory (OOM) errors and excruciatingly slow inference."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "The Insight: MLP as a Fixed-Size Scene Buffer"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "What if we didn't store the scene as a list of tokens, but as a ",
+        {
+          "tag": "strong",
+          "children": [
+            "function"
+          ]
+        },
+        "?"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "VGG-T³ draws inspiration from implicit representations (like DeepSDF). Instead of performing softmax attention over an ever-growing KV table, they replace the attention mechanism with a small MLP."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Update Phase"
+              ]
+            },
+            ": At test time, the model takes the image keys (",
+            "k",
+            ") and values (",
+            "v",
+            ") and trains the MLP to learn the mapping ",
+            "k",
+            "o",
+            "v",
+            "."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Apply Phase"
+              ]
+            },
+            ": To retrieve scene information, the query (",
+            "q",
+            ") is simply passed through the learned MLP weights."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Because the MLP has a ",
+        {
+          "tag": "strong",
+          "children": [
+            "fixed dimension"
+          ]
+        },
+        ", the scene representation doesn't grow with the number of images. The complexity drops from ",
+        "O",
+        "(",
+        "n",
+        "2",
+        ")",
+        " to ",
+        "O",
+        "(",
+        "n",
+        ")",
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/vgg-1.png",
+          "alt": "VGG-T³ Architecture",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Fig 1. Replacing quadratic global attention with TTT-based linear scaling."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "Methodology Core: Engineering the Linearization"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Simply swapping Softmax for an MLP doesn't work out of the box. The authors introduced three critical technical refinements:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "ShortConv2D (Spatial Mixing)"
+              ]
+            },
+            ": Since ",
+            "K",
+            " and ",
+            "V",
+            " are linear projections of the same token, the MLP can find a \"trivial\" solution. VGG-T³ applies a 2D convolution to the ",
+            "V",
+            " space, forcing the MLP to learn a mapping from a single point (",
+            "K",
+            ") to its spatial neighborhood (",
+            "V",
+            "′",
+            "). This injects geometric context."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Test-Time Scaling"
+              ]
+            },
+            ": They discovered that one gradient step is enough for short sequences, but large scenes (1k+ images) require more optimization iterations (2-4 steps) to \"cram\" the complexity into the MLP."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Distributed Inference"
+              ]
+            },
+            ": Since the TTT loss is a sum of local losses, it is perfectly suited for ",
+            {
+              "tag": "strong",
+              "children": [
+                "Data Parallelism"
+              ]
+            },
+            ". You can shard 2,000 images across 4 GPUs, compute gradients locally, and sync the small MLP weights."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "Performance: Fast, Flexible, and \"Queryable\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "VGG-T³ isn't just a theoretical speedup. In benchmark tests, it outperforms other linear-time methods (like TTT3R) by massive margins and approaches the accuracy of \"expensive\" quadratic models."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/vgg-table2.png",
+          "alt": "Distributed reconstruction latency in seconds",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "With 2,000 images on four GPUs, reconstruction took 48.5 s for VGG-T³ and 1,590.2 s for VGGT (about 33× faster)."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "New Capability: Visual Localization"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Because the scene is now stored in an MLP, you can \"query\" it. If you have a new, unseen tourist photo, you can pass it through the ",
+        {
+          "tag": "strong",
+          "children": [
+            "frozen"
+          ]
+        },
+        " optimized MLP. The model will output the photo's 3D pose relative to the reconstructed scene. VGG-T³ effectively merges \"Mapping\" and \"Localization\" into a single feed-forward pass."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/vgg-fig6.png",
+          "alt": "Comparison of three 3D reconstruction methods",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "From left to right: reconstructions from VGGT, TTT3R and VGG-T³."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Critical Analysis & Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "The Takeaway"
+          ]
+        },
+        ": VGG-T³ is a masterclass in \"Post-Training Linearization.\" It proves we don't need to throw away our massive pre-trained Transformers; we can \"refactor\" their internal attention mechanisms into linear-time operators."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": There is still a slight \"accuracy gap\" compared to full Softmax attention, particularly in wide-baseline settings where the MLP's fixed capacity might struggle to capture every high-frequency detail."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Future Work"
+          ]
+        },
+        ": The success of VGG-T³ suggests a future where 3D \"foundation models\" are downloaded as fixed weights, but specialized to a city or a building in seconds via TTT, providing a universal API for both reconstruction and localization."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The Problem: The Quadratic Tax of \"Global Memory\"",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "The Insight: MLP as a Fixed-Size Scene Buffer",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "Methodology Core: Engineering the Linearization",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "Performance: Fast, Flexible, and \"Queryable\"",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "New Capability: Visual Localization",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "Critical Analysis & Outlook",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "VGG-T³ introduces a scalable 3D reconstruction framework that linearizes the quadratic complexity of Transformer-based feed-forward models. By replacing the variable-length Key-Value (KV) space with a fixed-size MLP optimized through Test-Time Training (TTT), it achieves state-of-the-art results in large-scale offline reconstruction, handling 1k+ images in seconds."
+    },
+    {
+      "key": "problem",
+      "value": "Existing feed-forward 3D reconstruction models (like VGGT) rely on global softmax self-attention, where memory and compute requirements grow quadratically (O(n²)) with the number of input images. This makes reconstructing large-scale scenes (e.g., thousands of images) computationally prohibitive and memory-intensive on standard hardware."
+    },
+    {
+      "key": "method",
+      "value": "The authors convert the KV space of a pre-trained Transformer into a \"neural scene representation\" using an MLP. During inference, this MLP is updated via TTT to map keys to values. They introduce \"ShortConv2D\" for non-linear spatial mixing to break the linear dependency between K and V, and employ a mini-batching strategy to allow distributed inference and single-GPU scaling for massive datasets."
+    },
+    {
+      "key": "results",
+      "value": "VGG-T³ reconstructs a 1k-image collection in 54 seconds (11.6x faster than VGGT) and processes 2k images in 48.5 seconds using 4 GPUs (33x faster than baselines). It significantly reduces point-map reconstruction errors by 2-2.5x compared to existing linear-time methods like TTT3R while maintaining competitive accuracy with quadratic models."
+    },
+    {
+      "key": "takeaways",
+      "value": "This work proves that \"compressing\" the global scene state into an implicit MLP weight-space is a viable path for truly scalable 3D vision, bridging the gap between high-fidelity offline mapping and efficient online processing."
+    },
+    {
+      "key": "abstract",
+      "value": "We present a scalable 3D reconstruction model that addresses a critical limitation in offline feed-forward methods: their computational and memory requirements grow quadratically w.r.t. the number of input images. Our approach is built on the key insight that this bottleneck stems from the varying-length Key-Value (KV) space representation of scene geometry, which we distill into a fixed-size Multi-Layer Perceptron (MLP) via test-time training. VGG-T³ (Visual Geometry Grounded Test Time Training) scales linearly w.r.t. the number of input views, similar to online models, and reconstructs a 1k image collection in just 54 seconds, achieving a 11.6× speed-up over baselines that rely on softmax attention. Since our method retains global scene aggregation capability, our point map reconstruction error outperforming other linear-time methods by large margins. Finally, we demonstrate visual localization capabilities of our model by querying the scene representation with unseen images."
+    }
+  ],
+  "examples": [
+    "Search for recent papers that utilize Test-Time Training (TTT) or dynamic weights to replace global attention in computer vision tasks.",
+    "Which original paper proposed the \"TTT layer\" as a replacement for RNN hidden states or Transformer KV caches, and how does VGG-T³ adapt this for 3D geometry?",
+    "Explore if the MLP-based compressed scene representation in VGG-T³ can be adapted for real-time SLAM or robotic navigation in large-scale environments."
+  ]
+}

@@ -1,0 +1,361 @@
+{
+  "slug": "mwr-2022-turbulent-fluxes-and-surface-meteorology-during-the-landfall-of-four-typhoons-in-the-south-china-sea-20260312/zho",
+  "title": "[Monthly Weather Review] 台风登陆时的狂野能量交换：南海四台风实测揭秘",
+  "paper": "Turbulent Fluxes and Surface Meteorology during the Landfall of Four Typhoons in the South China Sea",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "通过在南海海岸带建立的内外联动观测站，研究人员精细捕捉了四个台风登陆时的能量博弈。研究发现：台风中心靠近时，潜热通量并非简单飙升，反而因“反梯度”输送而变得扑朔迷离；同时，台风搅动大海的方式决定了降温幅度——是“抽吸深海冷水”还是“全层大力搅拌”，结果截然不同。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "背景定位"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "预测台风登陆时的强度变化一直是气象学的“痛点”。本文通过罕见的海岸带实测数据（含 70 米陆塔和海上平台），在学术坐标系中补齐了强非平稳态下边界层能量输送的实测拼图。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "痛点与动机：为什么台风预报总是“差点意思”？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "气象学家发现，现有的模型在预测台风近岸强度突变时常会失真。核心症结在于：我们对",
+        {
+          "tag": "strong",
+          "children": [
+            "空气-海洋/陆地能量交换系数（CK/CD）"
+          ]
+        },
+        "的理解主要基于平稳的季风环境，而在台风登陆这种“极限状态”下，传统的 Monin-Obukhov 相似理论（MOST）开始失效。作者的直觉是：台风特有的边界层结构和海喷过程彻底改变了热量传输的逻辑。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "方法论详解：拆解大气边界层的“黑匣子”"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者利用部署在内陆（DNCO）和海上平台（IOPMM）的超声风速仪、红外 CO2/H2O 分析仪，实时计算动量、感热和潜热通量。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "1. 架构解析：双站联动观测"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "\n观测系统涵盖了从海表到 40 米高度的多层温度、湿度和风速梯度，旨在验证 MOST 理论在非理想环境下的表现。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "模型架构图",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "2. 核心直觉：边界层滚轴与海喷的共舞"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者提出了一个关键的物理图像：在高风速和降雨条件下，海面会形成一层由海喷和破碎雨滴构成的“冷表面层”。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "滚轴结构"
+              ]
+            },
+            "：当边界层滚轴穿过深浅不一的冷表面层时，会产生方向相反的涡流，导致感热和潜热通量出现“反梯度”现象（即热量从低温区流向高温区）。这种相互抵消使得平均通量看起来变小了，但瞬时波动极强。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "物理机制示意图",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "实验与结果：数据的力量"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-8",
+      "children": [
+        "1. 通量异常与反梯度"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "实验表明，在台风 Doksuri 期间，由于没有降雨干扰，潜热通量测得 250.94 W/m² 的高值。而在台风中心掠过的案例（如 Kai-tak）中，潜热通量因为剧烈的垂直混合和海喷效应，呈现出复杂的象限分布（见原论文，象限 IV 出现了感热为正、潜热为负的异常区）。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "实验结果对比",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-9",
+      "children": [
+        "2. SST 的双重冷效应"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "研究对比了 Vicente 和 Kai-tak 两个案例，解释了为何路径相似但海水冷响应不同："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Vicente（上翻驱动）"
+              ]
+            },
+            "：由于西风持续时间长，通过 Ekman 效应驱动了离岸流，导致地下冷水上翻，SST 显著下降 4°C。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Kai-tak（混合驱动）"
+              ]
+            },
+            "：北风驱动入岸流，且由于风速极快，直接将浅海整层“暴力混合”，导致海水温度分布均匀，SST 仅下降 2°C。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-10",
+      "children": [
+        "深度洞察与总结"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-11",
+      "children": [
+        "结论 (Takeaway)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "这项工作证明了在台风强降水和极高风速下，空气-海洋界面表现得更像一个多相、非线性的混沌系统。简单增加交换系数的线性模型无法准确描述这种因“滚轴、海喷、雨滴”共同作用产生的能量抵消效应。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-12",
+      "children": [
+        "局限性与未来展望"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "论文客观指出，强降雨对开路式红外分析仪（LI-7500A）仍有不可避免的干扰，导致最核心的巅峰期潜热数据存在缺失。未来的研究需要更多依赖 airborne Doppler 探测设备，并进一步区分“近岸海喷”与“深海海喷”在能量反馈机制上的本质区别。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "背景定位",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "痛点与动机：为什么台风预报总是“差点意思”？",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "方法论详解：拆解大气边界层的“黑匣子”",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "1. 架构解析：双站联动观测",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "2. 核心直觉：边界层滚轴与海喷的共舞",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "实验与结果：数据的力量",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "1. 通量异常与反梯度",
+      "sub": true
+    },
+    {
+      "id": "section-9",
+      "title": "2. SST 的双重冷效应",
+      "sub": true
+    },
+    {
+      "id": "section-10",
+      "title": "深度洞察与总结",
+      "sub": false
+    },
+    {
+      "id": "section-11",
+      "title": "结论 (Takeaway)",
+      "sub": true
+    },
+    {
+      "id": "section-12",
+      "title": "局限性与未来展望",
+      "sub": true
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文通过对南海登陆的四个台风（Vicente, Kai-tak, Rammasun, Doksuri）进行观测研究，利用海岸带内陆（DNCO）和海上平台（IOPMM）的双站数据，对比分析了台风期间与季风期间的空气-陆地及空气-海洋能量交换特征。研究揭示了强台风登陆过程中湍流感热和潜热通量的异常变化，及其对海表温度（SST）降温机制的影响。"
+    },
+    {
+      "key": "problem",
+      "value": "现有数值天气预报模型在预测台风登陆的位置、时间和强度（尤其是近岸快速增强）方面仍存在显著困难。传统 Monin-Obukhov 相似理论（MOST）在复杂的海岸带非平稳及空间非均匀环境下适用性存疑。此外，强风和强降雨条件下的能量交换机制（如反梯度输送）尚未被充分观测和理解。"
+    },
+    {
+      "key": "method",
+      "value": "作者利用涡动相关法（Eddy Covariance）直接测量湍流通量，并结合梯度观测系统分析。创新性地提出了利用边界层滚轴（Boundary Layer Rolls）和海喷（Sea Spray）机制来解释台风期间感热通量均值微小及潜热通量剧烈波动（包括反梯度输送）的物理直觉。此外，通过对比试验分析了风驱动上升流（Upwelling）与垂直混合（Turbulent Mixing）在SST降温中的不同作用。"
+    },
+    {
+      "key": "results",
+      "value": "观测发现，强台风 Doksuri 的潜热通量峰值达 250.9 W/m²，约为季风期的 3.6 倍；但在台风中心靠近时，由于反梯度现象增加，平均潜热通量反而变小。MOST 理论仅在垂直和水平风速标度上符合较好，而温度和湿度梯度偏离较大。SST 降温实验显示，Vicente 因风驱动上升流致冷 4°C，而 Kai-tak 因强烈的全层垂直混合仅致冷 2°C。"
+    },
+    {
+      "key": "takeaways",
+      "value": "台风登陆期间的能量交换并非简单的风速线性增强关系，边界层子公里尺度结构（滚轴）和多相过程（海喷）对热量输送具有重要的调节作用，这为改进台风强度预报算法提供了关键的物理边界条件。"
+    },
+    {
+      "key": "abstract",
+      "value": "We examine landfall of four typhoons in the South China Sea to better understand their air-land and airsea energy exchanges at both an inland site and a nearby oversea observational site, comparing the exchanges to those during the monsoon period. We found the following: 1) Counter-gradient sensible heat fluxes could occur for all wind directions. For the latent heat, counter-gradient flux occurred at the inland site mainly with onshore winds. At the oversea site, such flux regularly occurred during the typhoons as well as during rainy periods in the monsoon. 2) Monin-Obukhov similarity theory (MOST) fits the inland and oversea cases well for only the vertical and horizontal wind speeds. Also, the nondimensional vertical gradient of wind speed had larger MOST parameter values over sea than inland. 3) Inland, when the wind speed increased, the downward heat flux from air to ground increased. 4) When the typhoon center was distant, the oversea latent heat flux was larger than that during the monsoon period. However, when the typhoon center was nearby, the latent heat flux was smaller. We suggest that the observed heat flux behavior over sea may arise from boundary layer rolls and sea spray during a typhoon with rainfall, but significant gaps exist in the latent heat flux data from the two stronger typhoons. 5) Detailed measurements of Typhoons Vicente and Kai-tak suggest two mechanisms for their SST decrease: Vicente had a wind-driven upwelling and mixing of the sea's upper layer, whereas Kai-tak had a much stronger wind-driven vertical turbulent mixing, resulting in whole-layer mixing and less cooling than Vicente. SIGNIFICANCE STATEMENT: The energy exchanges of air-land and air-sea during a typhoon landfall remain unclear. To investigate these exchanges, we studied four typhoons using two coastal observational sites (inland and over sea). When the site has no rainfall and is far away from the typhoon center, the latent heat flux is much larger than that in the monsoon period. However, when a typhoon is closer and has high winds and rainfall, a greater variation in heat fluxes occurs with larger negative and positive values. The variation results in a small average sensible heat flux and more uncertainty in the latent heat flux. Such complex heat flux transfer over sea may be due to boundary layer rolls and sea spray during a typhoon with rainfall."
+    }
+  ],
+  "examples": [
+    "查找最近关于海喷（Sea Spray）在高风速条件下对台风边界层焓通量影响的参数化改进研究。",
+    "哪篇论文最早描述了台风边界层滚轴（Boundary Layer Rolls）的结构特征，本文提出的变深度冷表面层解释是如何与之结合的？",
+    "针对海岸带复杂地形，有哪些最新的数值模拟研究整合了非平稳态下的 Monin-Obukhov 相似理论修正函数？"
+  ]
+}

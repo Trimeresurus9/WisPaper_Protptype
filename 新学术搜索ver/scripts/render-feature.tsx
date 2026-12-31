@@ -1,4 +1,5 @@
 import React from 'react';
+export { questionRoutes, renderQuestions, serveQuestions } from './render-questions';
 export { communityModel, communityPaths, renderCommunity, communitySitemap } from './render-community';
 import { renderToString } from 'react-dom/server';
 import FeatureSeoPage from '../src/components/feature-seo/FeatureSeoPage';

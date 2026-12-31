@@ -62,6 +62,7 @@
           app: 'index.html',
           qiewenSvgTool: 'qiewen-svg.html',
           htmlPreview: 'html-preview.html',
+          questionPage: 'src/components/questions/client.ts',
           featurePage: 'src/components/feature-seo/feature-client.tsx',
           featureComponents: 'feature-components.html',
         },

@@ -1,0 +1,489 @@
+{
+  "slug": "world-guidance-world-modeling-condition-space-action-generation-20260228/zho",
+  "title": "[2026] WoG：在条件空间重塑世界模型，实现高精度机器人动作生成",
+  "paper": "World Guidance: World Modeling in Condition Space for Action Generation",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "传统的离散化或全图预测模型或因冗余信息太多导致收敛慢，或因信息丢失导致动作粗糙。",
+        {
+          "tag": "strong",
+          "children": [
+            "WoG (World Guidance)"
+          ]
+        },
+        " 另辟蹊径，它不强求模型“画出”未来，而是要求模型“预测足以指导动作生成的特征条件”。通过两阶段训练，WoG 让 VLA 模型在推断时能“脑补”未来的动作指引，成功在仿真与实机任务中刷新了多项性能基准。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "背景定位"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在 Vision-Language-Action (VLA) 领域，如何让机器人拥有“远见”一直是研究核心。现有的路线要么是预测像素（太重、冗余多），要么是学习潜空间动作（太轻、精度差）。WoG 的核心价值在于：它定义了一个",
+        {
+          "tag": "strong",
+          "children": [
+            "任务相关且紧凑"
+          ]
+        },
+        "的“条件空间”，巧妙兼顾了建模效率与控制精度。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "痛点深挖：为什么“画图”不是世界模型的唯一解？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者指出，现有的世界模型（World Models）在机器人操控中存在一个显著错位："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "冗余之困"
+              ]
+            },
+            "：预测全图视频（如 Stable Video Diffusion 路线）虽然视觉信息丰富，但对于“如何抓起杯子”这个任务，背景的波动或光影的细微变化属于纯粹的干扰。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "精度失灵"
+              ]
+            },
+            "：早期的 Latent Action 模型类似于对动作做 PCA，虽然捕捉了大概轨迹，但在处理涉及精密碰撞、形变（如折叠毛巾）的任务时，缺乏必要的几何约束和语义细节。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "Methodology：两阶段“自引导”学习机制"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "WoG 的架构设计极为精巧，其核心在于如何从未来观测中萃取“精髓”。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "1. 架构解析"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "特征提取层"
+              ]
+            },
+            "：同时利用 DINOv2 的语义判别能力和 Wan VAE 的时空生成特征，确保特征既懂“是什么”又懂“怎么变”。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "条件压缩（Q-Former）"
+              ]
+            },
+            "：利用可学习的 Query 对未来特征进行交叉注意，将其压缩为极低维度的隐变量 ",
+            "O",
+            "c",
+            "。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "联合推断"
+              ]
+            },
+            "：在训练阶段，这些未来的 ",
+            "O",
+            "c",
+            " 直接注入到动作头（DiT）中作为额外的条件。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/wog-1.png",
+          "alt": "WoG 训练流程",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图 1：WoG 训练流程。左图为第一阶段的引导学习，右图为第二阶段的对齐推断。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "2. 两阶段演进"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Stage I (World Guidance)"
+              ]
+            },
+            "：建立“未来观测 ",
+            "→",
+            " 动作生成”的映射。此时模型已经知道如果未来长这样，动作该怎么做。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Stage II (World Inference)"
+              ]
+            },
+            "：这是点睛之笔。此时人类“撤走”了未来观测，要求 VLA 主干根据当前状态，预测出 Stage I 产生的那个压缩条件。通过 Cosine Similarity 损失函数，模型学会了在内部模拟未来的环境变迁，从而在测试时实现“自我引导”。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "实验与结果：全方位碾压基线"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-8",
+      "children": [
+        "仿真战绩：不仅快，而且准"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在 SIMPLER 环境下，WoG 展示了极强的轨迹规划能力。特别是在“Pick Coke”和“Move Near”任务中，它能够有效避障。\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/wog-table1.png",
+          "alt": "WoG 在 SimplerEnv 的 Google Robot 任务中与各基线的成功率对比",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "WoG 在 SimplerEnv 的 Google Robot 任务中与各基线的成功率对比。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-9",
+      "children": [
+        "真实世界：极强的 OOD 泛化能力"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "机器人研究最怕“见光死”。WoG 的优势在于其条件空间基于冻结的预训练特征（Frozen Foundation Models），这赋予了它天然的抗干扰能力。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "光照变化"
+              ]
+            },
+            "：即使在极端阴影下，WoG 依然能准确捕捉物体位置。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "柔性物体"
+              ]
+            },
+            "：在“折叠毛巾”任务中，得益于 VAE 提供的时空动态条件，模型对布料形变的感知远胜于单纯的动作序列预测。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-10",
+      "children": [
+        "扩展潜力：人类视频的巨大价值"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "WoG 的一个重要启示是：它非常擅长从",
+        {
+          "tag": "strong",
+          "children": [
+            "无标注人类视频"
+          ]
+        },
+        "中汲取知识。在 Stage II 中，即使视频没有动作标签，模型依然可以利用这些视频来训练“未来条件预测”分支。实验证明，加入 1900 小时人类操作视频后，机器人的泛化能力显著增强。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-11",
+      "children": [
+        "深度洞察与总结"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "学术价值"
+          ]
+        },
+        "：WoG 成功证明了“世界建模”不等于“视觉生成”。在具身智能中，世界模型的本质应当是动作生成的",
+        {
+          "tag": "strong",
+          "children": [
+            "条件提供者"
+          ]
+        },
+        "。通过将预测目标从高维像素降级为任务相关的紧凑条件，模型学习的难度大幅降低。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "局限性"
+          ]
+        },
+        "：尽管表现优异，但 WoG 在极细微的空间约束（如积木堆叠）上仍受限于 VLM 主干的分辨率能力。未来若能结合更强的视觉几何先验（Spatial Priors），其上线或将进一步拉高。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "结论"
+          ]
+        },
+        "：如果您正在寻找一种既能利用大规模视频、又能保持高性能控制的 VLA 路线，WoG 提供的“条件空间预测”范式无疑是当前最具启发性的方向之一。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "背景定位",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "痛点深挖：为什么“画图”不是世界模型的唯一解？",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "Methodology：两阶段“自引导”学习机制",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "1. 架构解析",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "2. 两阶段演进",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "实验与结果：全方位碾压基线",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "仿真战绩：不仅快，而且准",
+      "sub": true
+    },
+    {
+      "id": "section-9",
+      "title": "真实世界：极强的 OOD 泛化能力",
+      "sub": true
+    },
+    {
+      "id": "section-10",
+      "title": "扩展潜力：人类视频的巨大价值",
+      "sub": false
+    },
+    {
+      "id": "section-11",
+      "title": "深度洞察与总结",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文提出了 WoG (World Guidance)，一种新型的 Vision-Language-Action (VLA) 训练框架。该方法通过 Q-Former 机制将未来观测（Future Observations）压缩至紧凑的“条件空间（Condition Space）”，并在推断时让 VLA 模型自主预测这一空间，在保持推断效率的同时显著提升了动作生成的精度与泛化性，在 SIMPLER 仿真和真实机器人任务中均达到 SOTA。"
+    },
+    {
+      "key": "problem",
+      "value": "现有的具身智能世界模型面临“冗余”与“精度”的折衷：World Action Models 预测完整视频或高维特征，计算开销巨大且包含大量任务无关的干扰信息；而 Latent Action Models 虽紧凑，但往往只捕捉粗粒度的运动趋势，难以支持精细（Fine-grained）的操控任务。"
+    },
+    {
+      "key": "method",
+      "value": "WoG 采用两阶段训练方案：第一阶段通过可训练的 Q-Former 将 DINOv2 和 VAE 提取的未来多模态特征投影为“动作生成条件”；第二阶段冻结该编码器，通过辅助任务监督 VLA 主干在仅输入当前观测的情况下，同时预测未来动作和前述的“未来条件”，实现“由未来引导动作，从当前推断未来”的闭环。"
+    },
+    {
+      "key": "results",
+      "value": "在 SIMPLER 仿真测试中，WoG 在 Google Robot 任务上的平均成功率达 69.4%（远超 π0 的 56.8%）；在真实世界测试中，面对背景切换、光照变化等 OOD 场景，WoG 的性能跌落远小于基线。此外，引入大规模人类视频及 UMI 数据后，任务成功率进一步提升 30%-40% 以上。"
+    },
+    {
+      "key": "takeaways",
+      "value": "这项工作证明了将“预测未来”的任务从“生成图像”简化为“生成动作条件”是提升 VLA 效率和性能的最优路径之一，并为利用无标注人类视频强化机器人策略提供了稳健的表征对齐方案。"
+    }
+  ],
+  "examples": [
+    "查找最近其他尝试在条件空间（Condition Space）而非原始图像空间进行世界建模的具身智能论文。",
+    "哪篇论文最早将 Q-Former 结构应用于跨模态动作指引，本文在特征对其损失函数上做了哪些改进？",
+    "探究如何将 WoG 的这种未来条件预测机制应用到双臂协调或更复杂的全身移动操控（Whole-body Manipulation）任务中。"
+  ]
+}

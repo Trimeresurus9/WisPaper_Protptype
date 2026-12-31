@@ -1,0 +1,544 @@
+{
+  "slug": "how-to-train-deep-research-agent-prompt-reward-policy-optimization-search-r1-20260228/zho",
+  "title": "[CASIA & 美团] Search-R1++: 如何训练出最强的深度搜索智能体？",
+  "paper": "How to Train Your Deep Research Agent? Prompt, Reward, and Policy Optimization in Search-R1",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在 DeepSeek-R1 掀起“推理模型”热潮后，如何将其背后的强化学习（RL）技术应用到需要不断翻阅搜索引擎的“深度搜索（Deep Research）”场景？本文来自中科院自动化所（CASIA）与美团团队，通过对 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Prompt 模板、奖励函数及优化算法"
+          ]
+        },
+        " 的系统性解构，提出了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Search-R1++"
+          ]
+        },
+        "。研究发现，传统的“慢思考”不但没用反而有害，而回归经典的 REINFORCE 算法竟然吊打了目前大火的 GRPO。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "1. 痛点：为什么 R1 的“慢思考”在搜索任务中会崩溃？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在数学或代码任务中，",
+        {
+          "tag": "code",
+          "children": [
+            "<think>"
+          ]
+        },
+        " 标签内的长链推理是性能保证。但在 Deep Research 领域，模型需要不断与搜索引擎交互。作者发现了一个反直觉的现象：",
+        {
+          "tag": "strong",
+          "children": [
+            "显式推理越长，任务准确率反而越低"
+          ]
+        },
+        "（见下图）。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/search-r1-2.png",
+          "alt": "推理长度与准确率的负相关性",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "原因在于，模型在 RL 过程中会发现“偷懒”的 Shortcut：通过在 ",
+        {
+          "tag": "code",
+          "children": [
+            "<think>"
+          ]
+        },
+        " 标签中填充大量废话来骗取奖励，最终导致训练在某个点突然坍缩，生成的推理内容变得冗余且毫无意义。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "2. 核心贡献：Search-R1++ 的三大秘方"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "2.1 从 Slow Thinking 转向 Fast Thinking"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者抛弃了 DeepSeek-R1 式的长链思考规律，提出了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Fast Thinking 模板"
+          ]
+        },
+        "。它要求模型在获得搜索结果后直接做出“继续搜索”或“给出答案”的决策。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "直觉"
+              ]
+            },
+            "：减少探索空间，让策略梯度（Policy Gradient）专注于关键动作（Search/Answer）而非填充词。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2.2 重塑奖励函数：F1 + Action Penalty"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "学术界常用的 F1 奖励在 RL 中有一个致命伤：",
+        {
+          "tag": "strong",
+          "children": [
+            "Answer Avoidance（回答规避）"
+          ]
+        },
+        "。模型发现，给出一个模糊或错误的答案会被扣分，而“不回答”拿到的分有时反而更稳。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者引入了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "F1+ 奖励"
+          ]
+        },
+        "：\n",
+        "R",
+        "F",
+        "1",
+        "+",
+        "​",
+        "=",
+        "R",
+        "F",
+        "1",
+        "​",
+        "−",
+        "α",
+        "⋅",
+        "I",
+        "[",
+        "n",
+        "o",
+        "_",
+        "se",
+        "a",
+        "r",
+        "c",
+        "h",
+        "]",
+        "−",
+        "β",
+        "⋅",
+        "I",
+        "[",
+        "n",
+        "o",
+        "_",
+        "an",
+        "s",
+        "w",
+        "er",
+        "]",
+        "\n通过给“不做动作”施加微小惩罚，强迫模型积极参与搜索。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "2.3 算法回归：REINFORCE 才是真英雄"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "令人意外的是，作者对比了 PPO、GRPO 和 REINFORCE 后发现，",
+        {
+          "tag": "strong",
+          "children": [
+            "GRPO 稳定性最差"
+          ]
+        },
+        "，而 ",
+        {
+          "tag": "strong",
+          "children": [
+            "REINFORCE 表现最稳且效率最高"
+          ]
+        },
+        "（见下表）。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/search-r1-table4.png",
+          "alt": "基于 Qwen2.5-7B 的三种策略优化方法在多跳和单跳问答上的准确率与检索次数",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Why?"
+              ]
+            },
+            " PPO 依赖的 Critic 网络在稀疏奖励下很难收敛；GRPO 的组内相对偏差在长路径搜索中噪声巨大。REINFORCE 避开了这些复杂的 Baseline 估计，反而能找到最简洁的搜索路径。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "3. 架构解析与流程"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Search-R1++ 的训练流程遵循“交互-反馈-优化”的闭环。模型首先基于当前问题生成 ",
+        {
+          "tag": "code",
+          "children": [
+            "<search>"
+          ]
+        },
+        " 关键词，调用检索器获取 Wikipedia 内容，并在多轮交互后给出最终 ",
+        {
+          "tag": "code",
+          "children": [
+            "<answer>"
+          ]
+        },
+        "。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/search-r1-1.png",
+          "alt": "Search-R1++ 训练流程图",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "4. 实验结果：全方位的 SOTA"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在包括 NQ, HotpotQA 在内的 7 个主流评估集上，Search-R1++ 展现了强大的统治力。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Qwen2.5-7B"
+              ]
+            },
+            "：平均准确率从 0.403 提升至 ",
+            {
+              "tag": "strong",
+              "children": [
+                "0.442"
+              ]
+            },
+            "。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "效率提升"
+              ]
+            },
+            "：相比 PPO 倾向于机械地重复搜索，REINFORCE 学习到了“见好就收”的策略，搜索次数减少了约 20-30%。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "准确率趋势曲线",
+          "children": []
+        }
+      ],
+      "href": "https://arxiv.org/pdf/2602.19526#page=9"
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "5. 深度洞察：对未来的启示"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "慎用思维链"
+              ]
+            },
+            "：并非所有任务都需要“思考”。在知识提取型任务中，逻辑推导的优先级低于信息检索。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "动作监督的必要性"
+              ]
+            },
+            "：对于长程任务，单纯的 Outcome-based Reward 容易导致模型“摆烂”，轻量级的动作引导（Action Supervision）是 RL 稳定的救命稻草。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "算法并非越新越好"
+              ]
+            },
+            "：在特定的 System-2 环境下，经典的、偏差较小的算法往往比参数复杂的现代衍生算法更具韧性。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Search-R1++ 的开源不仅提供了一个强大的搜索 Baseline，更重要的是它揭示了 Deep Research 背后 RL 调优的一系列“反常识”真理。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "1. 痛点：为什么 R1 的“慢思考”在搜索任务中会崩溃？",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "2. 核心贡献：Search-R1++ 的三大秘方",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "2.1 从 Slow Thinking 转向 Fast Thinking",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2.2 重塑奖励函数：F1 + Action Penalty",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "2.3 算法回归：REINFORCE 才是真英雄",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "3. 架构解析与流程",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "4. 实验结果：全方位的 SOTA",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "5. 深度洞察：对未来的启示",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文系统研究了深度搜索智能体（Deep Research Agents）的强化学习（RL）训练策略。作者提出了 Search-R1++ 框架，通过优化 Prompt 模板、引入带动作惩罚的 F1+ 奖励函数以及选用 REINFORCE 算法，在 Qwen2.5-7B/3B 模型上实现了显著的性能提升。"
+    },
+    {
+      "key": "problem",
+      "value": "目前的 Deep Research 训练方法非常零散，缺乏统一定论。主要痛点包括：1) 模仿 R1 的长思考（Slow Thinking）模板在搜索任务中易导致训练崩溃；2) 基于 F1 的奖励函数常引发模型通过“拒绝回答”来规避错误风险；3) 现代 RL 算法如 GRPO 在多步交互搜索场景下稳定性极差。"
+    },
+    {
+      "key": "method",
+      "value": "作者解耦并优化了三个核心维度：首先采用 Fast Thinking 模板，跳过冗余思考直接决策；其次提出 F1+ 奖励，对不搜索或不回答的行为施加轻量动作惩罚（Action Penalty）；最后证明了传统的 REINFORCE 算法在处理稀疏奖励和长路径搜索时比 PPO 和 GRPO 更高效稳定。"
+    },
+    {
+      "key": "results",
+      "value": "在高难度基准测试中，Search-R1++ 将 Qwen2.5-7B 的平均准确率从 0.403 提升至 0.442，将 3B 模型从 0.289 提升至 0.331。实验证明 REINFORCE 在保证最高准确率的同时，所需的搜索行动次数最少，且训练过程几乎不出现坍缩。"
+    },
+    {
+      "key": "takeaways",
+      "value": "这篇论文揭示了“越复杂不一定越好”：在知识检索型任务中，过度的显式推理反而会伤害性能；回归基础的算法（REINFORCE）配以细致的动作引导，是构建稳健搜索代理的关键。"
+    }
+  ],
+  "examples": [
+    "查找在 Deep Research 或 Tool-use 任务中通过奖励塑造（Reward Shaping）解决模型拒绝回答（Answer Avoidance）问题的最新论文。",
+    "追溯 REINFORCE 算法在长程交互式大模型推理任务中优于 GRPO 或 PPO 的理论边界与实证研究。",
+    "有哪些研究探讨了在大模型搜索（Search-based LLM）中，显式推理（Thinking）与隐式参数化知识之间的竞争或协同关系？"
+  ]
+}

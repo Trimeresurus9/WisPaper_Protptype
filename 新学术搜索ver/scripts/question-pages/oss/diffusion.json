@@ -1,0 +1,155 @@
+{
+  "slug": "are-diffusion-language-models-better-than-autoregressive-models-for-text-generat",
+  "zh": {
+    "description": "在 TinyStories 实验中，扩散模型写出的故事开头更多样。推理准确率和生成速度则取决于任务、采样步数和对照模型。",
+    "keywords": [
+      "扩散语言模型",
+      "自回归模型",
+      "文本生成",
+      "采样速度"
+    ],
+    "answer": "没有一种模型在所有指标上都占优。在 TinyStories 上，每个模型生成 1,000 个样本，每个样本 128 个 token。五词开头的独特比例为 MDLM 93.4%、自回归模型 3.3% [3]。另一项研究报告的最高 128 倍采样提速，对照的是 1,024 步离散流模型，并非自回归模型 [4]。",
+    "sections": [
+      {
+        "id": "do-diffusion-models-produce-more-varied-text-than-autoregressive-models",
+        "heading": "哪个模型写出的故事开头更多样？",
+        "paragraphs": [
+          "这项实验用相同数据和计算预算训练掩码扩散语言模型（MDLM）与自回归模型（AR）。看前五个词，独特开头的比例分别为 93.4% 和 3.3%；只看第一个词，比例才是 36.1% 和 0.2%。扩散模型的故事偶尔出现语法不一致，因此开头更多样不代表全文更流畅 [3]。"
+        ]
+      },
+      {
+        "id": "can-diffusion-models-generate-text-faster-than-autoregressive-models",
+        "heading": "少步采样相对哪种基线提速？",
+        "paragraphs": [
+          "生成 1,024 个 token 时，FS-DFM 用 8 步采样达到相近规模、使用 1,024 步的离散流基线的困惑度水平。论文报告采样最高提速 128 倍。这项比较没有测出相对自回归模型的普遍速度优势，困惑度接近也不意味着文本质量完全相同 [4]。"
+        ]
+      },
+      {
+        "id": "which-model-type-is-better-for-reasoning-and-factual-accuracy",
+        "heading": "推理与事实核查的结果如何？",
+        "paragraphs": [
+          "在 AIME24 数学测试上，用扩散模型规划 128 或 256 个 token，再由自回归模型执行，准确率均为 14%。这低于 DeepSeek-R1 的 28.5%，高于 Qwen3-1.7B 的 8.5% 和 Llama-3.1-3B 的 3.5% [1]。另一项工作在 TriviaQA 和 HotpotQA 等任务上，用 OSCAR 比较多条去噪路径，找出答案中不确定的部分并进行修正。结果仅适用于所测模型与解码条件 [2]。在八项常识推理测试中，11 亿参数的 MDM-Prime-v2 在零样本平均准确率上超过了参数规模相近的 GPT-Neo、OPT 等模型；该指标不衡量采样速度 [5]。"
+        ]
+      }
+    ],
+    "papers": [
+      {
+        "number": 1,
+        "id": "8620f5fbd3031452167a88835ad5c87d34b873e2",
+        "finding": "表 2：在 AIME24 上，128 和 256 个 token 的规划方案均达到 14% 准确率。不同的纯自回归对照分别为 28.5%、8.5% 和 3.5%。",
+        "url": "https://arxiv.org/abs/2510.15244v1",
+        "reader": false
+      },
+      {
+        "number": 2,
+        "id": "3746995556596668417",
+        "finding": "OSCAR 对多条去噪路径的结果进行交叉核查。在 LLaDA-8B 和 Dream-7B 上，研究者用 TriviaQA、HotpotQA 等任务评估了这种纠错方法。",
+        "url": "https://arxiv.org/abs/2604.01624",
+        "reader": true
+      },
+      {
+        "number": 3,
+        "id": "a77486c6825576a867e4f516f5db180cee6d561d",
+        "finding": "表 4：TinyStories 上每个模型生成 1,000 个 128 token 的样本。MDLM 与 AR 的独特五词开头比例为 93.4% 与 3.3%；独特首词比例为 36.1% 与 0.2%。",
+        "url": "https://arxiv.org/abs/2603.22075v1",
+        "reader": false
+      },
+      {
+        "number": 4,
+        "id": "6d912401d21916139def914fb8b4984f99a7814e",
+        "finding": "生成 1,024 个 token，在模型规模和困惑度相近时，8 步 FS-DFM 相对 1,024 步离散流基线的采样速度最高提高 128 倍。",
+        "url": "https://arxiv.org/abs/2509.20624v4",
+        "reader": false
+      },
+      {
+        "number": 5,
+        "id": "3746995556344368385",
+        "finding": "第 4 版：11 亿参数的 MDM-Prime-v2 在八项常识推理基准上的零样本平均准确率高于规模相近的 GPT-Neo、OPT 等对照模型。",
+        "url": "https://arxiv.org/abs/2603.16077v4",
+        "reader": true,
+        "title": "MDM-Prime-v2：用二进制编码和索引混洗扩展扩散语言模型"
+      }
+    ],
+    "related": [
+      "can-chain-of-verification-techniques-reduce-hallucination-rates",
+      "are-larger-language-models-always-better-performers",
+      "is-knowledge-editing-in-large-language-models-practically-feasible"
+    ]
+  },
+  "en": {
+    "description": "Diffusion produced more varied story openings on TinyStories. Reasoning accuracy and generation speed depend on the task, sampling schedule and comparison model.",
+    "keywords": [
+      "diffusion language models",
+      "autoregressive models",
+      "text generation",
+      "sampling speed"
+    ],
+    "answer": "Neither approach wins across the board. On TinyStories, each model generated 1,000 samples of 128 tokens each. Unique five-word openings accounted for 93.4% of MDLM samples and 3.3% of autoregressive samples [3]. A separate study reported up to 128× faster sampling against a 1,024-step discrete flow baseline, not an autoregressive model [4].",
+    "sections": [
+      {
+        "id": "do-diffusion-models-produce-more-varied-text-than-autoregressive-models",
+        "heading": "Which model produced more varied story openings?",
+        "paragraphs": [
+          "The researchers trained a masked diffusion language model (MDLM) and an autoregressive model (AR) on the same data and compute budget. Unique five-word openings accounted for 93.4% and 3.3% of their respective samples. Looking at the first word alone changes those proportions to 36.1% and 0.2%. MDLM sometimes produced grammatical inconsistencies, so a greater variety of openings did not necessarily mean more fluent prose [3]."
+        ]
+      },
+      {
+        "id": "can-diffusion-models-generate-text-faster-than-autoregressive-models",
+        "heading": "What was the baseline for faster sampling?",
+        "paragraphs": [
+          "When generating 1,024 tokens, FS-DFM used eight sampling steps to match the perplexity of a similarly sized discrete flow model using 1,024 steps. The authors reported up to a 128× sampling speedup. This does not establish a general speed advantage over autoregressive models, and matching perplexity does not guarantee identical text quality [4]."
+        ]
+      },
+      {
+        "id": "which-model-type-is-better-for-reasoning-and-factual-accuracy",
+        "heading": "How did the models do on reasoning and fact-checking?",
+        "paragraphs": [
+          "On AIME24, a diffusion planner paired with an autoregressive executor reached 14% accuracy with either a 128- or 256-token plan. That was below DeepSeek-R1 (28.5%) but above Qwen3-1.7B (8.5%) and Llama-3.1-3B (3.5%) [1]. On tasks including TriviaQA and HotpotQA, OSCAR compared denoising paths to detect and revise uncertain answers under the tested decoding conditions [2]. In another study, the 1.1B-parameter MDM-Prime-v2 beat similarly sized models including GPT-Neo and OPT on average zero-shot accuracy across eight commonsense benchmarks. That comparison did not measure sampling speed [5]."
+        ]
+      }
+    ],
+    "papers": [
+      {
+        "number": 1,
+        "id": "8620f5fbd3031452167a88835ad5c87d34b873e2",
+        "finding": "Table 2: Both 128- and 256-token plans yielded 14% accuracy on AIME24, versus 28.5%, 8.5% and 3.5% for three different autoregressive baselines.",
+        "url": "https://arxiv.org/abs/2510.15244v1",
+        "reader": false
+      },
+      {
+        "number": 2,
+        "id": "3746995556596668417",
+        "finding": "OSCAR cross-checks parallel denoising paths. The authors evaluated this correction method with LLaDA-8B and Dream-7B on tasks including TriviaQA and HotpotQA.",
+        "url": "https://arxiv.org/abs/2604.01624",
+        "reader": true
+      },
+      {
+        "number": 3,
+        "id": "a77486c6825576a867e4f516f5db180cee6d561d",
+        "finding": "Table 4: Each model generated 1,000 samples of 128 tokens on TinyStories. Unique five-word openings: MDLM 93.4%, AR 3.3%. Unique first words: MDLM 36.1%, AR 0.2%.",
+        "url": "https://arxiv.org/abs/2603.22075v1",
+        "reader": false
+      },
+      {
+        "number": 4,
+        "id": "6d912401d21916139def914fb8b4984f99a7814e",
+        "finding": "For 1,024 tokens, eight-step FS-DFM achieved up to a 128× sampling speedup over a similarly sized 1,024-step discrete flow baseline at comparable perplexity.",
+        "url": "https://arxiv.org/abs/2509.20624v4",
+        "reader": false
+      },
+      {
+        "number": 5,
+        "id": "3746995556344368385",
+        "finding": "Version 4: The 1.1B-parameter MDM-Prime-v2 achieved higher average zero-shot accuracy than similarly sized models including GPT-Neo and OPT across eight commonsense reasoning benchmarks.",
+        "url": "https://arxiv.org/abs/2603.16077v4",
+        "reader": true,
+        "title": "MDM-Prime-v2: Binary Encoding and Index Shuffling Enable Scaling of Diffusion Language Models"
+      }
+    ],
+    "related": [
+      "are-larger-language-models-always-better-performers",
+      "can-chain-of-verification-techniques-reduce-hallucination-rates",
+      "is-knowledge-editing-in-large-language-models-practically-feasible"
+    ]
+  }
+}

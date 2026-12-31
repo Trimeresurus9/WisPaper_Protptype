@@ -1,13 +1,15 @@
 import React from 'react';
-import { ArrowRight, ChevronDown, Github, Linkedin, Search, Twitter } from 'lucide-react';
+import { ArrowRight, ChevronDown, Github, Linkedin, Menu, Search, Twitter } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { marketingFeatureLinks } from './feature-seo/routes';
+import { isWisPaperMarketing, marketingFeatureLinks } from './feature-seo/routes';
+import { academicResources } from './feature-seo/academicResources';
 import { CommunityLink } from './feature-seo/CommunityLink';
+import { WisPaperFooterLinks } from './feature-seo/WisPaperFooterLinks';
 import { HomeFaqSection } from './HomeFaqSection';
 import { HomeSearchLanding } from './HomeSearchLanding';
 import { LogoLoop } from './LogoLoop';
@@ -927,6 +929,52 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
     );
   }
 
+  const wisPaper = isWisPaperMarketing();
+  const resources = wisPaper ? academicResources(language) : [];
+  const socialIcons = <div className="mt-4 flex items-center gap-3 text-slate-500">
+    {[
+      { label: 'GitHub', icon: Github },
+      { label: 'LinkedIn', icon: Linkedin },
+      { label: 'X', icon: Twitter },
+    ].map(({ label, icon: Icon }) => (
+      <div key={label} aria-label={label} title={label}
+        className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white/80 text-slate-500 transition hover:border-slate-300 hover:text-slate-950">
+        <Icon className="h-4 w-4" />
+      </div>
+    ))}
+  </div>;
+  const legacyResources = resourceMenuItems.map(item => item.key === 'faq' && resources.length
+    ? { ...item, label: isZh ? '产品帮助' : 'Product help' } : item);
+  const productMenu = (mobile: boolean) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button"
+          className={mobile ? 'inline-flex p-2 md:hidden' : cn(navItemClass, isFeaturePage && "border-slate-200 bg-white text-slate-950 shadow-[0_14px_30px_-20px_rgba(15,23,42,0.45)]")}>
+          {mobile
+            ? <Menu size={20} aria-label={isZh ? '功能' : 'Features'}/>
+            : <><span>{wisPaper && isZh ? '功能' : 'Features'}</span>
+              <ChevronDown className="h-4 w-4 transition-transform duration-300 group-data-[state=open]:rotate-180"/></>}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" className="w-56 rounded-2xl border-slate-200/90 bg-white/95 p-2 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
+        {marketingFeatureLinks(language).map(({ href, label }) => (
+          <DropdownMenuItem key={href} asChild className="min-h-11 cursor-pointer md:min-h-0">
+            <a href={href}>{label}</a>
+          </DropdownMenuItem>
+        ))}
+        {featureMenuItems.map(item => (
+          <React.Fragment key={item.key}>
+            <DropdownMenuItem className="min-h-11 cursor-pointer md:min-h-0" onSelect={() => setActivePage(item.key)}>
+              {item.label}
+            </DropdownMenuItem>
+            {wisPaper && item.key === 'agent' && <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
+              <a href={'/' + language + '/desktop'}>Harness</a>
+            </DropdownMenuItem>}
+          </React.Fragment>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   const resourceMenu = (mobile: boolean) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -941,10 +989,15 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="min-w-52 rounded-2xl border-slate-200/90 bg-white/95 p-2 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
-        <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
+        {!wisPaper && <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
           <CommunityLink locale={language} />
-        </DropdownMenuItem>
-        {resourceMenuItems.map((item) => (
+        </DropdownMenuItem>}
+        {resources.map(({ href, label, published }) => (
+          <DropdownMenuItem key={href} asChild className="min-h-11 cursor-pointer md:min-h-0">
+            <a href={href} target={published ? '_blank' : undefined} rel={published ? 'noopener noreferrer' : undefined}>{label}</a>
+          </DropdownMenuItem>
+        ))}
+        {legacyResources.map((item) => (
           <DropdownMenuItem key={item.key} className="min-h-11 cursor-pointer md:min-h-0" onSelect={() => setActivePage(item.key)}>
             {item.label}
           </DropdownMenuItem>
@@ -994,6 +1047,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             </>}
           </button>
 
+          {wisPaper && productMenu(true)}
           {resourceMenu(true)}
           <nav className="hidden justify-center md:flex md:max-[1160px]:order-last md:max-[1160px]:w-full">
             <div className="relative flex items-center gap-2 rounded-[1.6rem] border border-slate-200/80 bg-white/75 p-1.5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
@@ -1007,29 +1061,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
                 Search
               </button>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(navItemClass, isFeaturePage && "border-slate-200 bg-white text-slate-950 shadow-[0_14px_30px_-20px_rgba(15,23,42,0.45)]")}
-                  >
-                    <span>Features</span>
-                    <ChevronDown className="h-4 w-4 transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" className="w-56 rounded-2xl border-slate-200/90 bg-white/95 p-2 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
-                  {marketingFeatureLinks(language).map(({ href, label }) => (
-                    <DropdownMenuItem key={href} asChild className="cursor-pointer">
-                      <a href={href}>{label}</a>
-                    </DropdownMenuItem>
-                  ))}
-                  {featureMenuItems.map((item) => (
-                    <DropdownMenuItem key={item.key} className="cursor-pointer" onSelect={() => setActivePage(item.key)}>
-                      {item.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {productMenu(false)}
 
               {resourceMenu(false)}
 
@@ -1099,6 +1131,7 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
       ) : null}
 
       <footer
+        id={wisPaper ? 'research-resources' : undefined}
         className={cn(
           "border-t px-6 py-10",
           isHomePage
@@ -1106,8 +1139,8 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
             : "border-slate-200 bg-white/70",
         )}
       >
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.2fr_2fr]">
-          <div>
+        <div className={wisPaper ? 'wp-footer-layout wp-footer-marketing mx-auto max-w-7xl' : 'mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.2fr_2fr]'}>
+          <div className="wp-footer-brand">
             <p className="text-base font-semibold text-slate-950">WisPaper</p>
             <p className="mt-2 max-w-xl text-sm leading-7 text-slate-500">
               {isZh
@@ -1122,9 +1155,10 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
               {isZh ? '免费开始搜索论文' : 'Start Searching'}
               <ArrowRight className="h-4 w-4" />
             </button>
+            {wisPaper && socialIcons}
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+          {wisPaper ? <WisPaperFooterLinks locale={language} /> : <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
             <div>
               <p className="text-sm font-semibold text-slate-950">Feature</p>
               <div className="mt-4 space-y-3 text-sm text-slate-500">
@@ -1150,7 +1184,8 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
               <p className="text-sm font-semibold text-slate-950">{isZh ? '资源' : 'Resources'}</p>
               <div className="mt-4 space-y-3 text-sm text-slate-500">
                 <CommunityLink locale={language} className="block transition hover:text-slate-950" />
-                {resourceMenuItems.map((item) => (
+                {resources.map(({ href, label }) => <a key={href} href={href} className="block transition hover:text-slate-950">{label}</a>)}
+                {legacyResources.map((item) => (
                   <button
                     key={item.key}
                     type="button"
@@ -1181,39 +1216,20 @@ export function HomePage({ onNavigateToWorkspace, onNavigate, onOpenPricing, onO
 
             <div>
               <p className="text-sm font-semibold text-slate-950">Contact</p>
-              <div className="mt-4 flex items-center gap-3 text-slate-500">
-                {[
-                  { label: 'GitHub', icon: Github },
-                  { label: 'LinkedIn', icon: Linkedin },
-                  { label: 'X', icon: Twitter },
-                ].map((item) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <div
-                      key={item.label}
-                      aria-label={item.label}
-                      title={item.label}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white/80 text-slate-500 transition hover:border-slate-300 hover:text-slate-950"
-                    >
-                      <Icon className="h-4 w-4" />
-                    </div>
-                  );
-                })}
-              </div>
+              {socialIcons}
             </div>
-          </div>
+          </div>}
         </div>
         <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-3 border-t border-slate-200/70 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>{isZh ? '© 2026 WisPaper. All rights reserved.' : '© 2026 WisPaper. All rights reserved.'}</p>
-          <div className="flex items-center gap-5">
+          {!wisPaper && <div className="flex items-center gap-5">
             <button type="button" onClick={() => setActivePage('privacy-policy')} className="transition hover:text-slate-950">
               Privacy Policy
             </button>
             <button type="button" onClick={() => setActivePage('terms-of-use')} className="transition hover:text-slate-950">
               Terms of Use
             </button>
-          </div>
+          </div>}
         </div>
       </footer>
     </div>

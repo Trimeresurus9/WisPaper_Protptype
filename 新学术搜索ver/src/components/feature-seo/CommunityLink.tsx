@@ -2,6 +2,16 @@ import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import { collection } from '../image-share/api';
 import type { Locale } from './content';
+import { academicResources } from './academicResources';
+
+export function ResourceLinks({ locale, active, className }: {
+  locale: Locale; active?: string; className?: string;
+}) {
+  return <>{academicResources(locale).map(({ slug, label, href, published }) =>
+    <a key={slug} href={href} className={className} aria-current={slug === active ? 'page' : undefined}
+      target={published ? '_blank' : undefined} rel={published ? 'noopener noreferrer' : undefined}>{label}</a>
+  )}</>;
+}
 
 type Props = React.ComponentPropsWithoutRef<'a'> & { locale: Locale; active?: boolean };
 
@@ -15,7 +25,7 @@ export const CommunityLink = React.forwardRef<HTMLAnchorElement, Props>(function
 
 // Keep all navigation links available in the prerendered HTML, even without JavaScript.
 export function NavDisclosure({ label, className, children }: React.PropsWithChildren<{
-  label: string;
+  label: React.ReactNode;
   className: string;
 }>) {
   return <details className={className} onKeyDown={event => {

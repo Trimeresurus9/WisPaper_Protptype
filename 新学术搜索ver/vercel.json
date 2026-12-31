@@ -59,9 +59,39 @@
       "destination": "/feature-pages/wispaper/:locale/:feature.html"
     },
     {
+      "source": "/:locale(en|zh)/:section(research|faq|user-blog|blog)",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }, { "type": "query", "key": "q" }, { "type": "query", "key": "page" }, { "type": "query", "key": "topic" }],
+      "destination": "/feature-pages/wispaper/:locale/:section.html"
+    },
+    {
+      "source": "/:locale(en|zh)/:section(research|faq|user-blog|blog)",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/api/resources?resource=/:locale/:section"
+    },
+    {
+      "source": "/:locale(en|zh)/:section(research|faq|user-blog|blog)/sitemap.xml",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/feature-pages/wispaper/:locale/:section/sitemap.xml"
+    },
+    {
+      "source": "/:locale(en|zh)/:section(blog)/:slug([a-z0-9-]+)/:language(zho|eng)",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/feature-pages/wispaper/:locale/:section/:slug/:language.html"
+    },
+    {
+      "source": "/:locale(en|zh)/:section(research|faq)/:slug([a-z0-9-]+)",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/api/resources?resource=/:locale/:section/:slug"
+    },
+    {
+      "source": "/:locale(en|zh)/:section(user-blog)/:slug([a-z0-9-]+)/:language(zho|eng)",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/api/resources?resource=/:locale/:section/:slug/:language"
+    },
+    {
       "source": "/:locale(en|zh)/desktop",
       "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
-      "destination": "/index.html"
+      "destination": "/source-pages/wispaper/:locale/desktop.html"
     },
     {
       "source": "/:locale(en|zh)/image-to-pptx",
@@ -150,6 +180,17 @@
       "destination": "/qiewen-svg.html"
     },
     { "source": "/app/:path*", "destination": "/index.html" },
+    {
+      "source": "/landing",
+      "has": [{ "type": "query", "key": "lang", "value": "en" }],
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/source-pages/wispaper/en/landing.html"
+    },
+    {
+      "source": "/landing",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?qiewenpaper\\.com" }],
+      "destination": "/source-pages/wispaper/zh/landing.html"
+    },
     { "source": "/landing", "destination": "/index.html" }
   ]
 }

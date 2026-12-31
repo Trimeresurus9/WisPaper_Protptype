@@ -1,0 +1,452 @@
+{
+  "slug": "skyreels-v4-multi-modal-video-audio-generation-20260228/zho",
+  "title": "[arXiv 2026] SkyReels-V4：如何联合生成、修复与编辑视频和音频？",
+  "paper": "SkyReels-V4: Multi-modal Video-Audio Generation, Inpainting and Editing model",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkyReels-V4 不仅仅是一个视频生成器，它是一个",
+        {
+          "tag": "strong",
+          "children": [
+            "全能型视频创作引擎"
+          ]
+        },
+        "。它在单一架构下完美融合了视频生成、音频对齐、局部修复（Inpainting）和视频编辑。它能理解文本、图片、视频剪辑等多种模态输入，生成长达 15 秒、分辨率高达 1080p 且自带同步音效的影院级内容。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "背景：从“默片时代”到“全能导演”"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "早期的 AI 视频生成像是电影史上的“默片时代”，音轨和画轨是割裂的。即使是后来的音画联合模型，在面对“改一下主角衣服”或者“根据这张图生成特定人物的对话”这种精细活儿时也显得捉襟见肘。SkyReels-V4 的定位非常清晰：它是",
+        {
+          "tag": "strong",
+          "children": [
+            "首个"
+          ]
+        },
+        "将多模态输入、音视频联合生成、以及生成/修复/编辑任务全部统一在一个框架下的基础模型。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "核心架构：双流 MMDiT 的交响乐"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkyReels-V4 的心脏是由两个对称的 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Multimodal Diffusion Transformer (MMDiT)"
+          ]
+        },
+        " 分支组成的。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "视频流与音频流"
+              ]
+            },
+            "：两个分支并行工作，分别处理视觉和听觉。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "双向同步（Bidirectional Cross-Attention）"
+              ]
+            },
+            "：为了解决“口型对齐”和“声画同步”的顽疾，模型在每一层都让音频特征去“询问”视频特征，反之亦然。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "共享 MLLM 编码器"
+              ]
+            },
+            "：使用强大的多模态大模型作为编码器，这意味着你可以输入类似“穿着 @image_1 衣服的人在 @video_1 的背景下说 ",
+            "<dialogue>",
+            "你好",
+            "</dialogue>",
+            "”这种复杂的混合指令。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skyreels-0.svg",
+          "alt": "SkyReels-V4 双流架构与多模态指令输入流程",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图 1：SkyReels-V4 双流架构与多模态指令输入流程"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "破解效率魔咒：联合关键帧生成"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "直接生成 1080p 的长视频在计算上是灾难性的。SkyReels-V4 采用了一套聪明的“套娃”策略："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "基础模型"
+              ]
+            },
+            "：同时预测一个“低分辨率的全序列”和若干个“高分辨率的关键帧”。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Refiner 模块"
+              ]
+            },
+            "：利用超分辨率和帧内插（Frame Interpolation）技术，将上述两者融合，补全细节和运动轨迹。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "VSA（Video Sparse Attention）"
+              ]
+            },
+            "：引入稀疏注意力机制，将注意力开销降低了 3 倍，使 15 秒长视频的生成变得触手可及。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "统一修复逻辑：万物皆可 Inpainting"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkyReels-V4 最令人惊叹的设计是其",
+        {
+          "tag": "strong",
+          "children": [
+            "通道拼接（Channel Concatenation）"
+          ]
+        },
+        "。它将不同的任务描述为特定的“遮罩（Mask）”配置："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "I2V（图生视频）"
+              ]
+            },
+            "：遮住第一帧以外的所有帧。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "视频编辑"
+              ]
+            },
+            "：遮住需要修改的局部区域。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "视频扩展"
+              ]
+            },
+            "：遮住已有的前几秒内容。\n这种“大一统”设计极大地简化了训练逻辑。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "有声文生视频榜与人工评估"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "据论文图 3，2026 年 2 月 24 日，SkyReels-V4 在 Artificial Analysis 有声文生视频榜排名第三，Elo 为 1089。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skyreels-2.png",
+          "alt": "2026 年 2 月 24 日有声文生视频榜，SkyReels-V4 以 1089 分位列第三。",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "论文图 3（第 1 版）：2026 年 2 月 24 日的有声文生视频榜。紫色箭头所指的 up-high 为 SkyReels-V4。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "研究者还请评审比较各模型的指令遵循、运动质量与音画同步等表现。这组评分来自论文中的人工评估，与上方榜单的 Elo 得分含义不同。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skyreels-3.png",
+          "alt": "SkyReels-V4 与其他模型的人工评分：总评、指令遵循、音画同步、视觉质量、运动质量与音频质量。",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图 4：SkyReels-V4 与其他模型的人工评分：总评、指令遵循、音画同步、视觉质量、运动质量与音频质量。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "总结与洞察"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkyReels-V4 的成功不仅在于它“大而全”，更在于它对",
+        {
+          "tag": "strong",
+          "children": [
+            "效率"
+          ]
+        },
+        "与",
+        {
+          "tag": "strong",
+          "children": [
+            "可控性"
+          ]
+        },
+        "的平衡。通过将极其复杂的编辑任务简化为 Inpainting，它为专业影视制作提供了一个极低门槛的工具。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "局限性"
+          ]
+        },
+        "：尽管模型表现强劲，但在空间音频的精细定位和极端动态下的结构保持上仍有提升空间。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "随着 Skywork AI 团队持续迭代，我们可以预见，未来的内容创作将真正实现“所写即所得，所画即所听”。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "背景：从“默片时代”到“全能导演”",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "核心架构：双流 MMDiT 的交响乐",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "破解效率魔咒：联合关键帧生成",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "统一修复逻辑：万物皆可 Inpainting",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "有声文生视频榜与人工评估",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "总结与洞察",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "SkyReels-V4 采用双流 MMDiT 架构，联合生成、修复和编辑视频与音频，最高支持 1080p、32 帧/秒和 15 秒时长。据论文图 3，2026 年 2 月 24 日，SkyReels-V4 在 Artificial Analysis 有声文生视频榜排名第三，Elo 为 1089。"
+    },
+    {
+      "key": "problem",
+      "value": "现有的视频生成模型大多存在模态碎片化问题：单模态模型无法实现音画同步，而现有的音画联合模型往往在精细化的视频编辑（如局部修复）和多模态指令遵循（如参考特定人物图像）方面表现不足。此外，高分辨率、长时序生成面临巨大的计算开销挑战。"
+    },
+    {
+      "key": "method",
+      "value": "SkyReels-V4 采用对称的双流 MMDiT 设计，通过双向交叉注意力机制实现音视频时间戳对齐，并共享基于 MLLM 的文本编码器以增强多模态理解。其核心创新在于将所有生成、扩展和编辑任务统一为“通道拼接（Channel-concatenation）”的修复任务，并引入了“低分辨率全序列+高分辨率关键帧”的联合生成策略及视频稀疏注意力（VSA）来提升效率。"
+    },
+    {
+      "key": "results",
+      "value": "据论文图 3，2026 年 2 月 24 日，SkyReels-V4 在 Artificial Analysis 有声文生视频榜排名第三，Elo 为 1089。研究者还在 SkyReels-VABench 上通过人工评分比较了指令遵循、运动质量和音画同步等指标。"
+    },
+    {
+      "key": "takeaways",
+      "value": "这篇论文证明了通过“万物皆可 Inpainting”的架构统一化思路，可以同时实现极高的创作灵活性与技术鲁棒性，预示着视频 foundation model 正在迈向音视频深度融合与精细化创作的新阶段。"
+    }
+  ],
+  "examples": [
+    "查找最近其他采用类似 MMDiT 架构并尝试解决视频与音频联合生成同步性问题的 SOTA 论文。",
+    "哪篇论文最早提出了视频稀疏注意力 (Video Sparse Attention, VSA) 机制，SkyReels-V4 在此基础上做了哪些针对性改进？",
+    "探讨将 SkyReels-V4 的 Channel-concatenation 统一修复框架应用到 3D 场景生成或实时虚拟直播任务中的相关研究。"
+  ]
+}

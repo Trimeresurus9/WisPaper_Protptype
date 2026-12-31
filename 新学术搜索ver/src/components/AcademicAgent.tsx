@@ -1,3 +1,5 @@
+import { useReadingDraft } from "./questions/useReadingDraft";
+import { questionDraft } from "./questions/draft";
 import { AgentSettingsLauncher } from "./agent-memory/AgentMemorySettings";
 import React, { useEffect, useState } from "react";
 import { htmlExamplePrompt } from "./browser-use/html/artifact";
@@ -5,6 +7,7 @@ import { agentCreditState } from "../utils/mockCredits";
 import { svgAgentPath } from "./image-to-svg/tasks";
 import { BrowserResearch } from "./browser-use/BrowserResearch";
 import {
+  ArrowLeft,
   ArrowUp,
   Ban,
   BarChart3,
@@ -49,7 +52,7 @@ import {
 } from "lucide-react";
 
 type WorkbenchTab = "files" | "search" | "plan" | "gpu" | "bio";
-type AgentTierId = "fast" | "balanced" | "primary" | "deep";
+export type AgentTierId = "fast" | "balanced" | "primary" | "deep";
 type AgentTodoStatus = "pending" | "active" | "waiting" | "blocked" | "done" | "skipped" | "failed";
 type AgentTodoType = "agent" | "approval" | "user";
 
@@ -350,6 +353,7 @@ function AgentComposer({
   selectedSkill,
   onSelectSkill,
   onClearSkill,
+  draft,
   disabled = false,
   compact = false,
 }: {
@@ -361,9 +365,12 @@ function AgentComposer({
   selectedSkill: string | null;
   onSelectSkill: (task: QuickTask, includePrompt: boolean) => void;
   onClearSkill: () => void;
+  draft: ReturnType<typeof useReadingDraft>;
   disabled?: boolean;
   compact?: boolean;
 }) {
+  const en = draft.entry?.locale === 'en';
+  const upload = React.useRef<HTMLInputElement>(null);
   const [showTools, setShowTools] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [showAgents, setShowAgents] = useState(false);
@@ -378,9 +385,10 @@ function AgentComposer({
         <div className="absolute bottom-[calc(100%+12px)] left-0 z-30 flex items-end gap-2">
           {showTools && (
             <div className="w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_22px_60px_-28px_rgba(15,23,42,0.42)]">
-              <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-slate-100">
+              <button type="button" onClick={() => { upload.current?.click(); setShowTools(false); }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-slate-100">
                 <Paperclip className="h-4 w-4 text-slate-500" />
-                上传附件
+                {en ? "Attach files" : "上传附件"}
               </button>
               <div className="my-1 border-t border-slate-100" />
               <a href={svgAgentPath('zh')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100"><Image size={16}/>图片转 SVG</a>
@@ -471,6 +479,19 @@ function AgentComposer({
           compact ? "p-2.5" : "p-3.5"
         }`}
       >
+        <input type="file" hidden multiple ref={upload} disabled={disabled} onChange={event => {
+          const additions = Array.from(event.currentTarget.files ?? [], file => ({ name: file.name, file }));
+          draft.setMaterials(items => [...items, ...additions]);
+          event.currentTarget.value = "";
+        }}/>
+        {draft.error && <p role="alert">{draft.error}</p>}
+        {draft.materials.map(({ name }, index) => (
+          <button key={index} type="button" className="inline-flex max-w-full items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm"
+            aria-label={(en ? 'Remove ' : '移除 ') + name}
+            onClick={() => draft.setMaterials(items => items.filter((_, i) => i !== index))}>
+            <span className="truncate">{name}</span><X size={14}/>
+          </button>
+        ))}
         <div className="flex items-start gap-2 px-2">
           {selectedTask && SelectedSkillIcon && (
             <button
@@ -487,18 +508,18 @@ function AgentComposer({
           )}
           <textarea
             data-onboarding-input="agent" data-onboarding-anchor="agent"
-            aria-label="Agent 研究任务"
+            aria-label={en ? "Research task" : "Agent 研究任务"}
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (!disabled && !event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 onSubmit();
               }
             }}
-            placeholder="描述你的研究目标，或输入 / 选择工具"
+            placeholder={en ? "Describe your research task" : "描述你的研究目标，或输入 / 选择工具"}
             className={`min-w-0 flex-1 resize-none bg-transparent text-[15px] leading-6 text-slate-900 outline-none placeholder:text-slate-400 ${
-              compact ? "h-16 py-1.5" : "h-28 py-2"
+              compact ? "h-16 py-1.5" : draft.entry ? "h-48 py-2" : "h-28 py-2"
             }`}
           />
         </div>
@@ -515,7 +536,7 @@ function AgentComposer({
                   ? "border-slate-950 bg-slate-950 text-white"
                   : "border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
               }`}
-              aria-label="添加附件或选择工具"
+              aria-label={en ? "Attach files or choose tools" : "添加附件或选择工具"}
               aria-expanded={showTools}
             >
               <Plus className={`h-5 w-5 transition-transform ${showTools ? "rotate-45" : ""}`} />
@@ -532,7 +553,7 @@ function AgentComposer({
                   ? "border-slate-300 bg-slate-100 text-slate-950"
                   : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
               }`}
-              aria-label="切换 Agent"
+              aria-label={en ? "Switch Agent" : "切换 Agent"}
               aria-expanded={showAgents}
             >
               <CurrentAgentIcon className="h-4 w-4" />
@@ -544,7 +565,7 @@ function AgentComposer({
             onClick={onSubmit}
             disabled={!prompt.trim() || disabled}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-950 text-white transition hover:bg-slate-800 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200"
-            aria-label="发送"
+            aria-label={en ? "Send" : "发送"}
           >
             {disabled ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-5 w-5" />}
           </button>
@@ -1150,9 +1171,9 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
     };
   });
   const [demoRun, setDemoRun] = useState(() => new URLSearchParams(location.search).get("contextDemo") === "1" ? 1 : 0);
-  const startingPrompt = initialPrompt.trim() || launchContext.prompt.trim();
+  const startingPrompt = questionDraft() ? "" : initialPrompt.trim() || launchContext.prompt.trim();
   const [prompt, setPrompt] = useState(startingPrompt || initialDraft);
-  const [selectedSkill, setSelectedSkill] = useState<string | null>(launchContext.skill);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(() => questionDraft()?.composer?.skill ?? launchContext.skill);
   const [taskSkill, setTaskSkill] = useState<string | null>(launchContext.skill);
   const [started, setStarted] = useState(() => demoRun > 0 || (launchContext.openWorkspace && Boolean(startingPrompt)));
   useEffect(() => { onTaskActiveChange?.(started); return () => onTaskActiveChange?.(false); }, [started, onTaskActiveChange]);
@@ -1164,7 +1185,9 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
   const [panelOpen, setPanelOpen] = useState(true);
   const [taskTitle, setTaskTitle] = useState("新研究任务");
   const [messages, setMessages] = useState<{ role: "user" | "agent"; text: string }[]>([]);
-  const [selectedAgent, setSelectedAgent] = useState<AgentTierId>("balanced");
+  const draft = useReadingDraft(prompt, selectedSkill, started, !!startingPrompt);
+  const { entry: fromQuestion, mode: selectedAgent, setMode: setSelectedAgent } = draft;
+  const t = (zh: string, en: string) => fromQuestion?.locale === 'en' ? en : zh;
   const [canvasContextCount, setCanvasContextCount] = useState(0);
   const taskCompleted = planAccepted && todos.every((todo) => todo.status === "done" || todo.status === "skipped");
   const taskNeedsAttention = planAccepted && todos.some((todo) => todo.status === "waiting" || todo.status === "blocked" || todo.status === "failed");
@@ -1318,26 +1341,35 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
 
   if (!started) {
     return (
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#f7f9fc] text-slate-950">
-        <header className="flex h-16 shrink-0 items-center justify-between px-7">
+      <div data-question-draft={!!fromQuestion || undefined} lang={fromQuestion?.locale} className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#f7f9fc] text-slate-950">
+        <header className="flex h-16 shrink-0 items-center justify-between px-3 sm:px-7">
           <div className="flex items-center gap-2.5 text-sm font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-950 text-white">
+            {fromQuestion ? <>
+              <button type="button" aria-label={t('返回问题', 'Back to question')} onClick={() => history.back()}
+                className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white">
+                <ArrowLeft size={18}/>
+              </button>
+              <img src="/feature-seo/wispaper.webp" alt="" className="h-7 w-7 rounded-lg" />
+            </> : <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-950 text-white">
               <Bot className="h-4 w-4" />
-            </span>
-            学术 Agent
+            </span>}
+            {fromQuestion ? 'WisPaper Agent' : '学术 Agent'}
           </div>
           <button
             onClick={onOpenProjects}
             className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-950"
           >
             <FolderKanban className="h-4 w-4" />
-            研究项目
+            {fromQuestion ? t('研究项目', 'Projects') : '研究项目'}
           </button>
         </header>
 
         <main className="flex flex-1 items-start overflow-y-auto px-6 pb-14 pt-12">
-          <div className="mx-auto w-full max-w-4xl">
+          <div className="mx-auto min-w-0 w-full max-w-4xl">
             <div className="mx-auto max-w-3xl text-center">
+              {fromQuestion ? <h1 className="text-[32px] font-semibold tracking-tight">
+                {t('确认你的研究任务', 'Review your research task')}
+              </h1> : <>
               <p className="text-sm font-medium text-slate-500">从一个研究问题开始</p>
               <h1 className="mt-3 text-[42px] font-semibold leading-[1.08] tracking-[-0.04em] text-slate-950">
                 今天想推进哪项研究？
@@ -1345,9 +1377,12 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
               <p className="mx-auto mt-4 max-w-xl text-[15px] leading-7 text-slate-500">
                 描述目标，Agent 会拆解步骤、调用研究工具，并把论文、计划与实验产物集中保存。
               </p>
-              <div className="mt-5"><AgentSettingsLauncher projectId={projectContext?.id} projectName={projectContext?.title}/></div>
+              </>}
+              {!fromQuestion && <div className="mt-5"><AgentSettingsLauncher projectId={projectContext?.id} projectName={projectContext?.title}/></div>}
               <div className="mt-4">
                 <AgentComposer
+                  draft={draft}
+                  disabled={draft.restoring}
                   prompt={prompt}
                   setPrompt={setPrompt}
                   onSubmit={() => submit()}
@@ -1358,10 +1393,10 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
                   onClearSkill={clearSkill}
                 />
               </div>
-              <button type="button" onClick={() => submit(htmlExamplePrompt, "HTML 交互报告")}
+              {!fromQuestion && <button type="button" onClick={() => submit(htmlExamplePrompt, "HTML 交互报告")}
                 className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:border-blue-200 hover:text-blue-700">
                 <Code2 className="h-4 w-4" />试用 HTML 交互报告<ChevronRight className="h-3.5 w-3.5" />
-              </button>
+              </button>}
               {projectContext && (
                 <div className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">
                   <FolderKanban className="h-3.5 w-3.5" />
@@ -1370,7 +1405,7 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
               )}
             </div>
 
-            <section className="mx-auto mt-8 max-w-3xl" aria-label="快捷开始">
+            {!fromQuestion && <section className="mx-auto mt-8 max-w-3xl" aria-label="快捷开始">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-slate-900">快捷开始</h2>
                 <span className="text-xs text-slate-400">选择后立即创建任务</span>
@@ -1411,7 +1446,7 @@ export function AcademicAgent({ onOpenProjects, initialPrompt = "", initialSkill
                 <button type="button" onClick={() => onNavigate?.("figure-to-pptx")} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:border-slate-300 hover:text-slate-950"><Image className="h-3.5 w-3.5" />Fig2PPT</button>
                 <button type="button" onClick={() => onNavigate?.("figure-to-excel")} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:border-slate-300 hover:text-slate-950"><BarChart3 className="h-3.5 w-3.5" />Fig2Excel</button>
               </div>
-            </section>
+            </section>}
           </div>
         </main>
       </div>

@@ -1,0 +1,409 @@
+{
+  "slug": "low-volatility-anomaly-adaptive-multi-factor-model-20260225/eng",
+  "title": "[Finance & ML] Cracking the Low-Volatility Anomaly: Why \"Low Risk\" Is Just Different Risk",
+  "paper": "The Low-Volatility Anomaly and the Adaptive Multi-Factor Model",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "Executive Summary"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Low-volatility stocks sometimes earn higher returns than high-volatility stocks. The authors ask whether the difference persists when the two portfolios are compared using a broader set of risk factors."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The Adaptive Multi-Factor (AMF) model uses the GIBS algorithm to select representative assets from a large set of exchange-traded funds."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The \"Anomaly\" That Wouldn't Die"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "According to the Capital Asset Pricing Model (CAPM), if you want more return, you must take more risk (",
+        "β",
+        "). However, empirical data since the 1970s shows the opposite: low-volatility portfolios often outperform."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The failure isn't necessarily in the market, but in our ",
+        {
+          "tag": "strong",
+          "children": [
+            "measurement tools"
+          ]
+        },
+        ". Traditional models like the Fama-French 5-factor (FF5) assume every stock responds to the ",
+        {
+          "tag": "em",
+          "children": [
+            "same"
+          ]
+        },
+        " five factors. This \"one-size-fits-all\" approach leaves behind massive residuals—essentially admitting the model can't explain what's happening."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: High-Dimensional Precision with GIBS"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The core innovation lies in the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Groupwise Interpretable Basis Selection (GIBS)"
+          ]
+        },
+        " algorithm."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Beyond PCA: Prototype Clustering"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "While most researchers use Principal Component Analysis (PCA) to reduce variables, PCA creates \"eigen-factors\" that are weighted averages of everything—making them impossible to trade or interpret. GIBS uses ",
+        {
+          "tag": "strong",
+          "children": [
+            "Prototype Clustering"
+          ]
+        },
+        ", which picks a real, tradable ETF as the \"center\" of a cluster."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Adaptive Feature Selection"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The AMF model allows different portfolios to load on different factors. In a high-dimensional environment (where the number of potential ETF factors ",
+        "p",
+        " exceeds the number of observations ",
+        "n",
+        "), the authors use a modified ",
+        {
+          "tag": "strong",
+          "children": [
+            "LASSO"
+          ]
+        },
+        " regression with a \"1-standard-error rule\" to select the most relevant risk drivers for each specific portfolio."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:page_4_block_0.png",
+          "alt": "Count of basis assets in the investment universe over time.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Figure 1: Number of basis assets available over time."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "The Smoking Gun: Different Loadings"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In the sample examined, the return difference was no longer statistically significant after the AMF adjustment."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Low-Volatility Portfolios"
+              ]
+            },
+            ": Load heavily on ",
+            {
+              "tag": "strong",
+              "children": [
+                "Bonds, Consumer Staples, and Real Estate"
+              ]
+            },
+            ". During the study period (2008-2018), these sectors performed exceptionally well in equilibrium."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "High-Volatility Portfolios"
+              ]
+            },
+            ": Load on ",
+            {
+              "tag": "strong",
+              "children": [
+                "Materials, Precious Metals, and Biotech"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The low-volatility portfolio had greater exposure to bonds and real estate. The high-volatility portfolio had greater exposure to materials and biotechnology."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:page_16_block_1.png",
+          "alt": "Factor Selection Heatmap",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 2: Heatmap showing that Low-Volatility and High-Volatility portfolios live in different \"factor neighborhoods.\""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Experimental Results"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The statistical evidence is overwhelming:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "The difference between the portfolios’ residual returns was statistically significant under FF5 but not under AMF in this sample."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "Table 7 reports out-of-sample R² for AMF versus the Fama–French five-factor model (FF5): 0.973 versus 0.951 for the low-volatility portfolio and 0.982 versus 0.973 for the high-volatility portfolio."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:page_14_block_3.png",
+          "alt": "Cumulative AMF residuals for low- and high-volatility portfolios.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Figure 3: Cumulative residuals of the low- and high-volatility portfolios under AMF."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Critical Insight & Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors attribute the return difference in this sample to the portfolios’ distinct risk exposures. These results do not rule out overfitting or establish how well the model will perform in other markets."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": The model relies on a liquid ETF universe. Its effectiveness in markets with fewer \"basis assets\" (like emerging markets or specific small-caps) remains a secondary area for research. Furthermore, the selection of the 3-year rolling window assumes \"local stationarity,\" which may break during extreme tail events."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In the world of Modern Portfolio Theory, this paper acts as a bridge: validating that markets are more efficient than they look, provided your \"microscope\" (the AMF model) has enough resolution."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "Executive Summary",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The \"Anomaly\" That Wouldn't Die",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: High-Dimensional Precision with GIBS",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Beyond PCA: Prototype Clustering",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Adaptive Feature Selection",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "The Smoking Gun: Different Loadings",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Experimental Results",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Critical Insight & Conclusion",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "The authors examine whether different exposures to risk factors explain the return gap between low- and high-volatility stocks. After they adjusted for ETF-based factors with the AMF model, the residual return gap was not statistically significant in their sample."
+    },
+    {
+      "key": "problem",
+      "value": "The \"low-volatility anomaly\"—where low-risk stocks yield higher returns than high-risk stocks—contradicts classical theories like CAPM. Existing explanations rely on leverage constraints or behavioral biases, while traditional asset pricing models like the Fama-French 5-factor (FF5) model fail to capture this anomaly, leaving significant residual \"alpha\" that suggests market inefficiency."
+    },
+    {
+      "key": "method",
+      "value": "The authors utilize the AMF model combined with the GIBS algorithm, which employs prototype clustering and LASSO in a high-dimensional regime to select representative \"basis assets\" from hundreds of ETFs. Unlike PCA, which mixes factors, GIBS selects interpretable, traded prototypes that allow the model to adaptively assign different risk factor loadings to different portfolios, effectively \"pricing out\" the anomaly."
+    },
+    {
+      "key": "results",
+      "value": "Table 7 reports out-of-sample R² for AMF versus the Fama–French five-factor model (FF5): 0.973 versus 0.951 for the low-volatility portfolio and 0.982 versus 0.973 for the high-volatility portfolio."
+    },
+    {
+      "key": "takeaways",
+      "value": "The low-volatility anomaly is likely a \"proxy\" for specific industry and asset-class risk factors; using high-dimensional, adaptive selection methods can reconcile empirical anomalies with equilibrium theory."
+    },
+    {
+      "key": "abstract",
+      "value": "The paper provides a new explanation of the low-volatility anomaly. We use the Adaptive Multi-Factor (AMF) model estimated by the Groupwise Interpretable Basis Selection (GIBS) algorithm to find those basis assets significantly related to low and high volatility portfolios. These two portfolios load on very different factors, indicating that volatility is not an independent risk, but that it's related to existing risk factors. The out-performance of the low-volatility portfolio is due to the (equilibrium) performance of these loaded risk factors. The AMF model outperforms the Fama-French 5-factor model both in-sample and out-of-sample."
+    }
+  ],
+  "examples": [
+    "Search for recent papers published after 2021 that use high-dimensional machine learning methods or LASSO-based selection to explain the low-beta or idiosyncratic volatility puzzle in equity markets.",
+    "Which original study first introduced the Groupwise Interpretable Basis Selection (GIBS) algorithm, and how have subsequent works applied it to multi-asset class factor modeling?",
+    "Examine research that applies Adaptive Multi-Factor (AMF) or similar prototype-clustering frameworks to international markets or alternative asset classes like crypto-assets to validate the generality of the factor loading explanation."
+  ]
+}

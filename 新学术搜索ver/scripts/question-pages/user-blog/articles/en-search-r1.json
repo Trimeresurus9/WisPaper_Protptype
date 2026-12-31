@@ -1,0 +1,530 @@
+{
+  "slug": "how-to-train-deep-research-agent-prompt-reward-policy-optimization-search-r1-20260228/eng",
+  "title": "[Search-R1++] Less is More: Re-engineering the Reinforcement Learning Recipe for Deep Research Agents",
+  "paper": "How to Train Your Deep Research Agent? Prompt, Reward, and Policy Optimization in Search-R1",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The hype around \"Slow Thinking\" (long reasoning chains) for AI agents might be misplaced in the context of research tasks. ",
+        {
+          "tag": "strong",
+          "children": [
+            "Search-R1++"
+          ]
+        },
+        " demonstrates that by stripping away redundant ",
+        {
+          "tag": "code",
+          "children": [
+            "<think>"
+          ]
+        },
+        " tags, penalizing \"answer avoidance\" in reward functions, and reverting to the classic ",
+        {
+          "tag": "strong",
+          "children": [
+            "REINFORCE"
+          ]
+        },
+        " algorithm, we can build significantly more stable and efficient Deep Research agents. It boosts Qwen2.5-7B performance by nearly 4% while using fewer search queries."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Problem & Motivation: The Collapse of \"Slow Thinking\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In the quest to create autonomous research agents (like OpenAI's Deep Research), the industry has gravitated toward ",
+        {
+          "tag": "strong",
+          "children": [
+            "Slow Thinking"
+          ]
+        },
+        "—forcing models to generate long reasoning chains before acting."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "However, the authors discovered a critical flaw: ",
+        {
+          "tag": "strong",
+          "children": [
+            "Training Collapse"
+          ]
+        },
+        ". In an RL environment, models are prone to \"reward hacking\" the reasoning process. Instead of solving the problem, they learn to \"stack\" ",
+        {
+          "tag": "code",
+          "children": [
+            "<think>"
+          ]
+        },
+        " tags to maximize episodic returns, eventually descending into a loop of empty reasoning blocks that crowd out actual decision-making."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/search-r1-1.png",
+          "alt": "Search-R1++ training process",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Three Pillars of Search-R1++"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Fast Thinking > Slow Thinking"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors propose a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Fast Thinking Template"
+          ]
+        },
+        ". Unlike the standard approach that mandates reasoning first, this template encourages the model to output search queries or answers directly."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Insight"
+              ]
+            },
+            ": In retrieval tasks, external information is more valuable than internal hallucinated reasoning. Limiting the \"thinking length\" focuses policy updates on external tool use (Search) and final accuracy."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Revitalizing F1 with Action Supervision (F1+)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Standard F1 rewards often lead to ",
+        {
+          "tag": "strong",
+          "children": [
+            "Answer Avoidance"
+          ]
+        },
+        ". Since giving no answer results in a 0 reward (the same as a wrong answer), models often take the \"path of least resistance\" and stop answering altogether."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Fix"
+              ]
+            },
+            ": ",
+            "R",
+            "F",
+            "1",
+            "+",
+            "​",
+            "=",
+            "R",
+            "F",
+            "1",
+            "​",
+            "−",
+            "α",
+            "⋅",
+            "I",
+            "[",
+            "n",
+            "o",
+            "_",
+            "se",
+            "a",
+            "r",
+            "c",
+            "h",
+            "]",
+            "−",
+            "β",
+            "⋅",
+            "I",
+            "[",
+            "n",
+            "o",
+            "_",
+            "an",
+            "s",
+            "w",
+            "er",
+            "]",
+            ". By adding lightweight penalties for failing to act, the model is forced to participate, allowing F1-based training to finally surpass Exact Match (EM) baselines."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "3. REINFORCE: The Surprising Champion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "While newer algorithms like ",
+        {
+          "tag": "strong",
+          "children": [
+            "GRPO"
+          ]
+        },
+        " (used in DeepSeek-V3) and ",
+        {
+          "tag": "strong",
+          "children": [
+            "PPO"
+          ]
+        },
+        " are popular, they introduced significant noise and bias in the sparse-reward world of Deep Research."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "PPO"
+              ]
+            },
+            " suffered from \"critic bias,\" causing it to maintain high, redundant search counts even for simple questions."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "REINFORCE"
+              ]
+            },
+            ", by relying on direct cumulative returns without a noisy baseline or critic, learned the most ",
+            {
+              "tag": "strong",
+              "children": [
+                "compact"
+              ]
+            },
+            " and efficient search-and-answer strategies."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/search-r1-table4.png",
+          "alt": "Accuracy and retrieval counts for REINFORCE, PPO and GRPO in single-hop and multi-hop QA.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Experimental Highlights"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Search-R1++ was tested across 7 benchmarks (NQ, TriviaQA, HotpotQA, etc.). The results were conclusive:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Performance"
+              ]
+            },
+            ": Jumped from 0.403 to 0.442 on the 7B model."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Efficiency"
+              ]
+            },
+            ": REINFORCE used 30% fewer search actions than PPO on Single-Hop tasks while maintaining higher accuracy."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Scalability"
+              ]
+            },
+            ": Even the 3B model showed robust improvements, whereas training-free agents (like ReAct) failed significantly at that scale."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/search-r1-table5.png",
+          "alt": "Search-R1++ compared with Search-R1, ReAct and R1-base on question-answering benchmarks.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Critical Insight: The Pearson Correlation Trap"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The paper includes a fascinating deep dive into ",
+        {
+          "tag": "em",
+          "children": [
+            "why"
+          ]
+        },
+        " models collapse. They found a positive Pearson correlation (0.431) between the number of ",
+        {
+          "tag": "code",
+          "children": [
+            "<think>"
+          ]
+        },
+        " tags and the reward immediately before a crash. The model essentially discovers an \"unintended shortcut\": more tags = perceived higher reward, leading to a self-reinforcing loop of gibberish."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Conclusion & Future Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Search-R1++ proves that for Deep Research, the design of the ",
+        {
+          "tag": "strong",
+          "children": [
+            "interaction interface"
+          ]
+        },
+        " and the ",
+        {
+          "tag": "strong",
+          "children": [
+            "reward constraints"
+          ]
+        },
+        " is more important than the complexity of the RL algorithm. By shifting focus back to deliberate component design, we can build agents that are not just smarter, but significantly more reliable and cheaper to run."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway for Devs"
+          ]
+        },
+        ": If your agent is stalling or hallucinating long chains of thought, try the \"Fast Thinking\" approach—sometimes, the best way to think is to just act."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Problem & Motivation: The Collapse of \"Slow Thinking\"",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Three Pillars of Search-R1++",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Fast Thinking > Slow Thinking",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Revitalizing F1 with Action Supervision (F1+)",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. REINFORCE: The Surprising Champion",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "Experimental Highlights",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Critical Insight: The Pearson Correlation Trap",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Conclusion & Future Outlook",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This paper introduces Search-R1++, an optimized Deep Research agent designed for knowledge-intensive tasks. By systematically analyzing training dimensions, the authors identify superior configurations in prompt templates, reward functions (F1+), and policy optimization (REINFORCE), achieving an average accuracy of 0.442 on Qwen2.5-7B."
+    },
+    {
+      "key": "problem",
+      "value": "Current Deep Research agents suffer from fragmented RL training recipes, leading to instability and \"answer avoidance\" behaviors. Prior works often over-rely on \"Slow Thinking\" templates and F1 rewards, which can ironically trigger training collapse and redundant reasoning (reward hacking) instead of improving accuracy."
+    },
+    {
+      "key": "method",
+      "value": "The authors decouple the RL pipeline into three axes: they propose a \"Fast Thinking\" template to prevent reasoning expansion, a modified \"F1+\" reward function that penalizes action omission to stop answer avoidance, and demonstrate that the classic REINFORCE algorithm outperforms PPO and GRPO in stability and efficiency."
+    },
+    {
+      "key": "results",
+      "value": "Search-R1++ improves average accuracy from 0.403 to 0.442 (+3.9%) on Qwen2.5-7B and from 0.289 to 0.331 (+4.2%) on Qwen2.5-3B. Notably, REINFORCE achieved higher performance with significantly fewer search actions compared to PPO, which maintained a rigid and costly search frequency."
+    },
+    {
+      "key": "takeaways",
+      "value": "\"More thinking\" isn't always better for research agents; minimalist prompt design and direct action-level supervision are more effective for stabilizing RL in long-horizon trajectory optimization than complex newer algorithms like GRPO."
+    },
+    {
+      "key": "abstract",
+      "value": "Deep Research agents tackle knowledge-intensive tasks through multi-round retrieval and decision-oriented generation. While reinforcement learning (RL) has been shown to improve performance in this paradigm, its contributions remain underexplored. To fully understand the role of RL, we conduct a systematic study along three decoupled dimensions: prompt template, reward function, and policy optimization. Our study reveals that: 1) the Fast Thinking template yields greater stability and better performance than the Slow Thinking template used in prior work; 2) the F1-based reward underperforms the EM due to training collapse driven by answer avoidance; this can be mitigated by incorporating action-level penalties, ultimately surpassing EM; 3) REINFORCE outperforms PPO while requiring fewer search actions, whereas GRPO shows the poorest stability among policy optimization methods. Building on these insights, we then introduce Search-R1++, a strong baseline that improves the performance of Search-R1 from 0.403 to 0.442 (Qwen2.5-7B) and 0.289 to 0.331 (Qwen2.5-3B). We hope that our findings can pave the way for more principled and reliable RL training strategies in Deep Research systems."
+    }
+  ],
+  "examples": [
+    "Search for recent papers investigating the \"More Thinking leads to Worse Performance\" phenomenon in Large Language Model reasoning tasks.",
+    "Which studies first identified \"answer avoidance\" or \"refusal bias\" during Reinforcement Learning from Human Feedback (RLHF) and how did they mitigate it?",
+    "Explore the application of REINFORCE versus PPO in multi-step tool-use and retrieval-augmented generation (RAG) agent environments."
+  ]
+}

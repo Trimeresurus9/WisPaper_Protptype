@@ -1,0 +1,129 @@
+{
+  "title": "用户分享",
+  "lead": {
+    "href": "/zh/user-blog/aigc-watermarking-role-future-gen-ai-era-20260225/zho",
+    "deck": "一张生成图像的水印，从哪一步开始留下痕迹？这篇综述沿着生成式 AI 的供应链，比较文本、图像、音频和视频中的水印技术。",
+    "theme": "内容溯源",
+    "image": "watermark",
+    "headline": [
+      "[SoK] AIGC 水印：",
+      "Gen-AI 时代的",
+      "数字指纹",
+      "与供应链安全"
+    ]
+  },
+  "topics": [
+    {
+      "id": "picks",
+      "label": "综合",
+      "stories": [
+        {
+          "href": "/zh/user-blog/foundation-model-plant-single-cell-genomics-20260319/zho",
+          "deck": "在植物单细胞数据上预训练的模型，能否跨物种识别细胞类型？",
+          "image": "leaf-cell"
+        },
+        {
+          "href": "/zh/user-blog/relative-wind-speed-estimating-air-sea-turbulent-heat-fluxes-bohai-sea-20260311/zho",
+          "deck": "渤海浮标记录揭示了一个容易忽略的变量：风吹过海面时，海水本身也在移动。",
+          "image": "buoy"
+        },
+        {
+          "href": "/zh/user-blog/machine-learning-optical-identification-2d-materials-20260322/zho",
+          "deck": "显微图像里的颜色差异，如何帮助模型区分单层和多层纳米薄片？",
+          "image": "optical-flakes"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "语言模型",
+      "stories": [
+        {
+          "href": "/zh/user-blog/why-language-models-hallucinate-20260309/zho",
+          "deck": "当评估体系奖励猜测、惩罚不确定性时，模型会如何回答？",
+          "image": "hallucination"
+        },
+        {
+          "href": "/zh/user-blog/extractbench-benchmark-evaluation-methodology-complex-structured-extraction-20260311/zho",
+          "deck": "把一份 PDF 拆成几十甚至上百个字段，怎样评估提取的准确性？",
+          "image": "extraction"
+        },
+        {
+          "href": "/zh/user-blog/bea-2025-shared-task-pedagogical-ability-assessment-ai-powered-tutors-20260312/zho",
+          "deck": "发现学生的错误后，模型给出的提示能否真正帮助学生修正思路？",
+          "image": "tutor"
+        }
+      ]
+    },
+    {
+      "id": "ocean",
+      "label": "海洋与气候",
+      "stories": [
+        {
+          "href": "/zh/user-blog/mwr-2022-turbulent-fluxes-and-surface-meteorology-during-the-landfall-of-four-typhoons-in-the-south-china-sea-20260312/zho",
+          "deck": "以海上和陆地观测站为对照，追踪台风登陆前后的能量交换。",
+          "image": "typhoon"
+        },
+        {
+          "href": "/zh/user-blog/marine-cold-air-outbreaks-cloud-development-20260312/zho",
+          "deck": "从层状云到积状云，追踪气溶胶和大气稳定性如何影响北极云层。",
+          "image": "cold-air"
+        },
+        {
+          "href": "/zh/user-blog/south-china-sea-summer-monsoon-2021-air-sea-turbulent-heat-flux-anomalies-20260311/zho",
+          "deck": "浮标和船舶记录显示，海气湿度差在特定条件下比风速更能解释潜热通量异常。",
+          "image": "monsoon"
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "label": "二维材料",
+      "stories": [
+        {
+          "href": "/zh/user-blog/optical-image-analysis-wse2-thresholding-layer-detection-20260311/zho",
+          "deck": "比较显微图像中的三种颜色通道，寻找区分不同层数的线索。",
+          "image": "channels"
+        },
+        {
+          "href": "/zh/user-blog/novel-method-determine-layer-number-2d-tmd-materials-optical-microscopy-image-processing-20260325/zho",
+          "deck": "从光学显微图像中提取颜色信息，再用随机森林判断材料厚度。",
+          "image": "crystal-layers"
+        },
+        {
+          "href": "/zh/user-blog/machine-learning-optical-microscopy-2d-nanostructures-20260322/zho",
+          "deck": "厚度、杂质和堆叠顺序，哪些信息可以从光学图像中读出来？",
+          "image": "lattice"
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "智能体",
+      "stories": [
+        {
+          "href": "/zh/user-blog/2602-19000v1-20260225/zho",
+          "deck": "从合成数据到强化学习，分析 MagicAgent 如何训练通用规划能力。",
+          "image": "planning"
+        },
+        {
+          "href": "/zh/user-blog/repository-intelligence-graph-deterministic-architectural-map-llm-code-assistants-20260312/zho",
+          "deck": "把构建系统和测试结构转换为代码助手能够读取的架构图。",
+          "image": "repo-graph"
+        },
+        {
+          "href": "/zh/user-blog/codeagent-tool-integrated-agent-systems-repo-level-coding-challenges-20260312/zho",
+          "deck": "将编程工具引入智能体，观察它怎样检索信息、实现代码并完成测试。",
+          "image": "code-tools"
+        }
+      ]
+    }
+  ],
+  "archive": [
+    {
+      "href": "/zh/user-blog/low-volatility-anomaly-adaptive-multi-factor-model-20260225/zho",
+      "image": "factors",
+      "deck": "低波动率股票有时比高波动率股票回报更高。论文用自适应多因子模型（AMF）检验，不同的风险敞口能否解释样本中的收益差异。"
+    }
+  ]
+}

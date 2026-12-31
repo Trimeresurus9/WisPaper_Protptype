@@ -1,0 +1,143 @@
+{
+  "title": "研究问题",
+  "lead": {
+    "href": "/zh/research/are-diffusion-language-models-better-than-autoregressive-models-for-text-generat",
+    "deck": "在 TinyStories 实验中，扩散模型写出的故事开头更多样。推理准确率和生成速度则取决于任务、采样步数和对照模型。",
+    "theme": "人工智能",
+    "image": "diffusion",
+    "headline": [
+      "扩散语言模型",
+      "在文本生成上",
+      "是否优于",
+      "自回归模型？"
+    ]
+  },
+  "topics": [
+    {
+      "id": "picks",
+      "label": "综合",
+      "stories": [
+        {
+          "href": "/zh/research/can-coral-reefs-recover-from-increasingly-frequent-mass-bleaching-events",
+          "deck": "有的珊瑚礁能在热浪过后重新生长。下一轮高温来得越快，留给它们的恢复时间就越短。",
+          "image": "coral-reef"
+        },
+        {
+          "href": "/zh/research/can-brain-computer-interfaces-restore-movement-in-paralysis",
+          "deck": "从大脑发出的运动信号，如何经由解码器传给外骨骼，或直接用来刺激肌肉？",
+          "image": "brain-interface"
+        },
+        {
+          "href": "/zh/research/can-3d-printed-concrete-replace-traditional-construction-methods",
+          "deck": "打印混凝土能缩短工期，但怎样在逐层打印的过程中加入钢筋，仍是一道难题。",
+          "image": "concrete-printing"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "人工智能",
+      "stories": [
+        {
+          "href": "/zh/research/are-larger-language-models-always-better-performers",
+          "deck": "参数更多的模型也可能更自信地犯错。设计精巧的小模型，在哪些任务上能与它们匹敌？",
+          "image": "model-size"
+        },
+        {
+          "href": "/zh/research/can-ai-agents-autonomously-complete-complex-real-world-tasks",
+          "deck": "从数据分析到真实的物理环境，任务中的不确定性改变了智能体的表现。",
+          "image": "robot-tools"
+        },
+        {
+          "href": "/zh/research/can-chain-of-verification-techniques-reduce-hallucination-rates",
+          "deck": "先起草答案，再独立回答一组核查问题。把验证和写作拆开，能发现哪些错误？",
+          "image": "verification"
+        }
+      ]
+    },
+    {
+      "id": "climate",
+      "label": "气候与环境",
+      "stories": [
+        {
+          "href": "/zh/research/can-direct-air-capture-remove-enough-carbon-dioxide-to-matter",
+          "deck": "从空气里直接提取二氧化碳，成本和能耗会怎样限制它的应用规模？",
+          "image": "carbon-capture"
+        },
+        {
+          "href": "/zh/research/can-biodegradable-plastics-solve-the-global-plastic-pollution-crisis",
+          "deck": "一种塑料能否彻底降解，取决于它最终进入的环境。条件不合适时，它仍可能碎成微塑料。",
+          "image": "bioplastics"
+        },
+        {
+          "href": "/zh/research/can-coral-algal-symbiosis-explain-reef-resilience-to-climate-change",
+          "deck": "适度压力下，共生藻能帮助珊瑚恢复。水温越过一定限度，这段关系就会发生变化。",
+          "image": "symbiosis"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "label": "身心健康",
+      "stories": [
+        {
+          "href": "/zh/research/can-exposure-to-nature-restore-depleted-attention",
+          "deck": "同样是短暂休息，真正走进自然和观看风景照片，对注意力的影响有什么差别？",
+          "image": "forest"
+        },
+        {
+          "href": "/zh/research/can-cognitive-training-prevent-age-related-cognitive-decline",
+          "deck": "研究比较了单独训练认知能力，以及把认知训练与运动结合起来的效果。",
+          "image": "memory"
+        },
+        {
+          "href": "/zh/research/can-expressive-writing-improve-mental-and-physical-health",
+          "deck": "把感受写下来，对某些群体的焦虑和压力有所帮助。放到更广泛的人群中，证据并不一致。",
+          "image": "writing"
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "材料与工程",
+      "stories": [
+        {
+          "href": "/zh/research/can-electrochromic-materials-create-energy-efficient-smart-windows",
+          "deck": "实验室里的节能表现能否延续到真实建筑中？成本与耐久性是两道难题。",
+          "image": "smart-glass"
+        },
+        {
+          "href": "/zh/research/can-bio-inspired-materials-outperform-traditional-synthetic-materials",
+          "deck": "从潮湿表面的黏合到抵抗冲击，仿生材料各有所长，规模化生产却并不容易。",
+          "image": "butterfly"
+        },
+        {
+          "href": "/zh/research/can-autonomous-vehicles-significantly-reduce-traffic-accident-fatalities",
+          "deck": "减少人为失误并不意味着可以避免所有碰撞。物理条件怎样限制自动驾驶系统？",
+          "image": "car-sensing"
+        }
+      ]
+    },
+    {
+      "id": "society",
+      "label": "社会科学",
+      "stories": [
+        {
+          "href": "/zh/research/can-art-change-deeply-held-political-attitudes",
+          "deck": "当作品唤起情感共鸣，或直接挑战核心信念时，观众的政治态度可能发生怎样的变化？",
+          "image": "political-art"
+        },
+        {
+          "href": "/zh/research/can-behavioral-economics-principles-improve-personal-finance-decisions",
+          "deck": "人们为何对损失格外敏感，又为何偏爱眼前的回报？两种偏见都会影响财务选择。",
+          "image": "finance"
+        },
+        {
+          "href": "/zh/research/can-citizen-journalism-replace-traditional-news-media",
+          "deck": "更多目击者能让报道更快、覆盖更广，但如何核实消息仍是难题。",
+          "image": "journalism"
+        }
+      ]
+    }
+  ]
+}

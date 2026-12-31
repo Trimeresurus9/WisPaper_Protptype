@@ -1,0 +1,140 @@
+{
+  "title": "Research Questions",
+  "lead": {
+    "href": "/en/research/are-diffusion-language-models-better-than-autoregressive-models-for-text-generat",
+    "deck": "Diffusion produced more varied story openings on TinyStories. Reasoning accuracy and generation speed depend on the task, sampling schedule and comparison model.",
+    "theme": "Artificial intelligence",
+    "image": "diffusion",
+    "headline": [
+      "Are diffusion language models better than autoregressive models for text generation?"
+    ]
+  },
+  "topics": [
+    {
+      "id": "picks",
+      "label": "Highlights",
+      "stories": [
+        {
+          "href": "/en/research/can-coral-reefs-recover-from-increasingly-frequent-mass-bleaching-events",
+          "deck": "Some reefs grow back after a heatwave. With less time between events, the species present and their history of stress matter more.",
+          "image": "coral-reef"
+        },
+        {
+          "href": "/en/research/can-brain-computer-interfaces-restore-movement-in-paralysis",
+          "deck": "A decoder can translate a movement signal into a command for an exoskeleton, or use it to stimulate muscles directly.",
+          "image": "brain-interface"
+        },
+        {
+          "href": "/en/research/can-3d-printed-concrete-replace-traditional-construction-methods",
+          "deck": "Printing concrete can save time and money on some projects. How much of the construction process can it replace?",
+          "image": "concrete-printing"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "Artificial intelligence",
+      "stories": [
+        {
+          "href": "/en/research/are-larger-language-models-always-better-performers",
+          "deck": "Larger models can be more confident in their mistakes. When can a smaller model with a better design keep up?",
+          "image": "model-size"
+        },
+        {
+          "href": "/en/research/can-ai-agents-autonomously-complete-complex-real-world-tasks",
+          "deck": "A controlled simulation and an unpredictable physical setting ask different things of an autonomous agent.",
+          "image": "robot-tools"
+        },
+        {
+          "href": "/en/research/can-chain-of-verification-techniques-reduce-hallucination-rates",
+          "deck": "Draft an answer, then check it with a separate set of questions. Which mistakes can that extra step catch?",
+          "image": "verification"
+        }
+      ]
+    },
+    {
+      "id": "climate",
+      "label": "Climate & environment",
+      "stories": [
+        {
+          "href": "/en/research/can-direct-air-capture-remove-enough-carbon-dioxide-to-matter",
+          "deck": "Capturing carbon dioxide from the air takes energy and money. How far do those constraints limit its use?",
+          "image": "carbon-capture"
+        },
+        {
+          "href": "/en/research/can-biodegradable-plastics-solve-the-global-plastic-pollution-crisis",
+          "deck": "Conditions matter. In the wrong environment, even biodegradable plastics can break down into microplastics.",
+          "image": "bioplastics"
+        },
+        {
+          "href": "/en/research/can-coral-algal-symbiosis-explain-reef-resilience-to-climate-change",
+          "deck": "Algae can help corals recover from moderate stress. Above a temperature threshold, the relationship changes.",
+          "image": "symbiosis"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "label": "Health",
+      "stories": [
+        {
+          "href": "/en/research/can-exposure-to-nature-restore-depleted-attention",
+          "deck": "A short break outdoors and a photo of a landscape can have different effects on attention.",
+          "image": "forest"
+        },
+        {
+          "href": "/en/research/can-cognitive-training-prevent-age-related-cognitive-decline",
+          "deck": "Studies compare cognitive exercises alone with programs that combine them with physical activity.",
+          "image": "memory"
+        },
+        {
+          "href": "/en/research/can-expressive-writing-improve-mental-and-physical-health",
+          "deck": "Writing about feelings can ease distress in some groups. Evidence for the general population is mixed.",
+          "image": "writing"
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "stories": [
+        {
+          "href": "/en/research/can-electrochromic-materials-create-energy-efficient-smart-windows",
+          "deck": "Promising energy savings in the lab face two tests in buildings: cost and durability.",
+          "image": "smart-glass"
+        },
+        {
+          "href": "/en/research/can-bio-inspired-materials-outperform-traditional-synthetic-materials",
+          "deck": "Wet adhesion and impact resistance are two promising uses. Scaling up production is harder.",
+          "image": "butterfly"
+        },
+        {
+          "href": "/en/research/can-autonomous-vehicles-significantly-reduce-traffic-accident-fatalities",
+          "deck": "Removing human error leaves physical limits that even an autonomous vehicle cannot escape.",
+          "image": "car-sensing"
+        }
+      ]
+    },
+    {
+      "id": "society",
+      "label": "Social sciences",
+      "stories": [
+        {
+          "href": "/en/research/can-art-change-deeply-held-political-attitudes",
+          "deck": "Emotional resonance can shift political views, but the effect depends on the viewer and the work.",
+          "image": "political-art"
+        },
+        {
+          "href": "/en/research/can-behavioral-economics-principles-improve-personal-finance-decisions",
+          "deck": "Loss aversion and a preference for immediate rewards shape the way people make financial choices.",
+          "image": "finance"
+        },
+        {
+          "href": "/en/research/can-citizen-journalism-replace-traditional-news-media",
+          "deck": "Eyewitnesses can broaden coverage and get news out faster. Verifying their accounts remains a challenge.",
+          "image": "journalism"
+        }
+      ]
+    }
+  ]
+}

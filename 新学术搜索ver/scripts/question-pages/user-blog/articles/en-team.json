@@ -1,0 +1,626 @@
+{
+  "slug": "large-language-model-intelligent-agents-20260309/eng",
+  "title": "[Survey Analysis] The Rise of LLM-Agents: From Text Gen to Autonomous Controllers",
+  "paper": "Exploring large language model based intelligent agents: Definitions, methods, and prospects",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "Executive Summary"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "TL;DR"
+          ]
+        },
+        ": This seminal survey explores the evolution of AI from rule-based systems and Reinforcement Learning (RL) to the current frontier: ",
+        {
+          "tag": "strong",
+          "children": [
+            "LLM-based Intelligent Agents"
+          ]
+        },
+        ". By utilizing LLMs as the \"brain\" for reasoning and planning, these agents overcome the sample inefficiency of RL and the passivity of traditional LLMs. They are no longer just chatbots; they are autonomous entities capable of planning, remembering, and utilizing external tools to achieve complex goals."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Positioning"
+          ]
+        },
+        ": This work serves as a foundational taxonomy, mapping the chaotic landscape of LLM-agent research into a rigorous framework of Single-Agent and Multi-Agent Systems (MAS)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Problem & Motivation: Why Models Need \"Agency\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Traditional AI agents (RL-based) are \"brittle\"—they require millions of trials to learn a single task and fail when the environment shifts slightly. On the other hand, LLMs are brilliant but \"handicapped.\" They know how to solve a problem but cannot \"act\" on it due to:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Static Knowledge"
+              ]
+            },
+            ": They are frozen in their last training date."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Lack of Tools"
+              ]
+            },
+            ": They can describe a calculation but cannot use a calculator accurately."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Short-term Focus"
+              ]
+            },
+            ": They forget the beginning of a long conversation."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors argue that by wrapping LLMs in an ",
+        {
+          "tag": "strong",
+          "children": [
+            "Agent Framework"
+          ]
+        },
+        ", we provide the model with \"hands\" (Tools), \"memory\" (Vector Databases), and \"critical thinking\" (Reflection)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Anatomy of an Agent"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The paper deconstructs an LLM-based agent into five vital organs:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Planning (The Strategy)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "LLMs use ",
+        {
+          "tag": "strong",
+          "children": [
+            "In-Context Learning"
+          ]
+        },
+        " (like Chain-of-Thought) or ",
+        {
+          "tag": "strong",
+          "children": [
+            "External Planners"
+          ]
+        },
+        " (like PDDL) to break down a massive goal (e.g., \"Build a house in Minecraft\") into granular, executable steps.\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/team-fig4.png",
+          "alt": "Typology of Planning",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Memory (The State)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Short-term"
+              ]
+            },
+            ": Handled by the context window."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Long-term"
+              ]
+            },
+            ": Powered by RAG (Retrieval-Augmented Generation) and vector databases, allowing agents to recall \"experiences\" from days or weeks ago."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "3. Rethinking (The Self-Correction)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "This is the \"closed-loop\" part of the system. If an agent tries to run code and fails, the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Rethink"
+          ]
+        },
+        " module analyzes the error message and re-plans."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "4. Action (The Interaction)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Agents perform actions through ",
+        {
+          "tag": "strong",
+          "children": [
+            "API calls"
+          ]
+        },
+        ", code execution, or controlling physical robotic arms.\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/team-fig8.png",
+          "alt": "Action Framework",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Multi-Agent Systems (MAS): The Power of Crowds"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "One agent is powerful; a \"society\" of agents is transformative. The paper highlights models like ",
+        {
+          "tag": "strong",
+          "children": [
+            "ChatDev"
+          ]
+        },
+        ", where agents take on roles (CEO, Programmer, Reviewer) to build software."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Cooperative"
+              ]
+            },
+            ": Agents share a global memory pool."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Competitive"
+              ]
+            },
+            ": Agents debate to find the best answer (Multi-agent Debate)."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/team-2.png",
+          "alt": "Multi-Agent Relationships",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Experimental Analysis & Benchmarks"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The survey reviews benchmarks like ",
+        {
+          "tag": "strong",
+          "children": [
+            "ToolBench"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "AgentBench"
+          ]
+        },
+        ". Key finding: LLM-based agents are beginning to show \"human-like\" behavior in social simulations (Generative Agents) and are solving university-level math problems by writing their own Python scripts to verify steps."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Key Performance Metrics:"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Generalization"
+              ]
+            },
+            ": High success in zero-shot tasks."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Robustness"
+              ]
+            },
+            ": Agents using \"Self-Reflection\" (Reflexion) show significantly higher accuracy than basic LLMs on reasoning tasks."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-10",
+      "children": [
+        "Critical Insight & Future Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "While the progress is staggering, the paper identifies ",
+        {
+          "tag": "strong",
+          "children": [
+            "\"Intrinsic Constraints\""
+          ]
+        },
+        " as the primary bottleneck:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Hallucination"
+              ]
+            },
+            ": If the \"brain\" hallucinates, the \"hands\" perform the wrong action, leading to potentially dangerous real-world outcomes."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Security"
+              ]
+            },
+            ": Giving an agent access to your terminal or bank account requires a degree of trust and \"permission management\" that does not yet exist."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-11",
+      "children": [
+        "The Next Frontier: Multimodality"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The integration of ",
+        {
+          "tag": "strong",
+          "children": [
+            "LMMs (Large Multimodal Models)"
+          ]
+        },
+        " like GPT-4V will allow agents to \"see\" the environment directly rather than relying on text descriptions, making them truly embodied participants in the physical world."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway"
+          ]
+        },
+        ": We are witnessing the birth of the ",
+        {
+          "tag": "strong",
+          "children": [
+            "\"AI Operating System,\""
+          ]
+        },
+        "where the LLM is the CPU and the Agent Framework is the OS managing memory and peripherals."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "Executive Summary",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Problem & Motivation: Why Models Need \"Agency\"",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Anatomy of an Agent",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Planning (The Strategy)",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Memory (The State)",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. Rethinking (The Self-Correction)",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "4. Action (The Interaction)",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "Multi-Agent Systems (MAS): The Power of Crowds",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Experimental Analysis & Benchmarks",
+      "sub": false
+    },
+    {
+      "id": "section-10",
+      "title": "Critical Insight & Future Outlook",
+      "sub": false
+    },
+    {
+      "id": "section-11",
+      "title": "The Next Frontier: Multimodality",
+      "sub": true
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This paper provides a comprehensive survey of Large Language Model (LLM) based intelligent agents, defining a unified framework for single-agent and multi-agent systems. It categorizes the core components—Planning, Memory, Rethinking, and Action—and highlights how these agents achieve state-of-the-art generalization across natural sciences, social sciences, and engineering domains."
+    },
+    {
+      "key": "problem",
+      "value": "Traditional Reinforcement Learning (RL) agents suffer from low sample efficiency, poor generalizability, and long training times. Conversely, vanilla LLMs face \"context length constraints,\" \"static knowledge bases,\" and an \"inability to use tools directly,\" which prevents them from effectively solving complex, multi-step real-world tasks autonomously."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose a structural decomposition of LLM-based agents: shifting the LLM from a simple text generator to a \"cerebral core\" that manages sophisticated cognitive processes. This is achieved through mechanisms like Chain-of-Thought (CoT) for planning, vector-database-driven long-term memory for state retention, and self-reflection loops (Rethink) to iteratively correct errors based on environmental feedback."
+    },
+    {
+      "key": "results",
+      "value": "The survey synthesizes results from dozens of recent works, noting that LLM-based agents can achieve zero-shot success in complex environments like Minecraft (Voyager) and automate end-to-end software development (ChatDev). Quantitative benchmarks like ToolBench show LLMs mastering over 16,000 real-world APIs, while multi-agent coordination (MetaGPT) significantly reduces human intervention in engineering workflows."
+    },
+    {
+      "key": "takeaways",
+      "value": "The shift from \"Large Language Models\" to \"Large Language Agents\" marks a transition toward Artificial General Intelligence (AGI), where the model acts as an autonomous controller of tools and environments rather than a passive information retreiver."
+    },
+    {
+      "key": "abstract",
+      "value": "Intelligent agents stand out as a potential path toward artificial general intelligence (AGI). Thus, researchers have dedicated significant effort to diverse implementations for them. Benefiting from recent progress in large language models (LLMs), LLM-based agents that use universal natural language as an interface exhibit robust generalization capabilities across various applications-from serving as autonomous general-purpose task assistants to applications in coding, social, and economic domains, LLM-based agents offer extensive exploration opportunities. This paper surveys current research to provide an in-depth overview of LLM-based intelligent agents within single-agent and multi-agent systems. It covers their definitions, research frameworks, and foundational components such as their composition, cognitive and planning methods, tool utilization, and responses to environmental feedback. We also delve into the mechanisms of deploying LLMbased agents in multi-agent systems, including multi-role collaboration, message passing, and strategies to alleviate communication issues between agents. The discussions also shed light on popular datasets and application scenarios. We conclude by envisioning prospects for LLM-based agents, considering the evolving landscape of AI and natural language processing. Keywords Large Language Model • Agent • Multi-Agent System We define AI as the study of agents that receive percepts from the environment and perform actions."
+    }
+  ],
+  "examples": [
+    "Search for the latest 2024-2025 papers that address the \"Lost in the Middle\" phenomenon in long-context LLM agent memory architectures.",
+    "Which research first introduced the \"Generative Agents\" architecture for social simulation, and how do current Multi-Agent Systems (MAS) like MetaGPT improve upon its communication efficiency?",
+    "Explore recent studies applying LLM-based autonomous agents to real-time industrial control systems and hardware-in-the-loop (HIL) testing."
+  ]
+}
