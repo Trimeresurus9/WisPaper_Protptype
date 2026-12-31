@@ -1,0 +1,467 @@
+{
+  "slug": "identifying-influential-users-mobile-device-to-device-social-networks-promote-offline-multimedia-content-propagation-20260310/eng",
+  "title": "[Tech Insights] WLRN: Boosting Offline Multimedia Propagation in D2D Networks",
+  "paper": "Identifying Influential Users in Mobile Device-to-Device Social Networks to Promote Offline Multimedia Content Propagation",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The explosion of mobile video traffic has strained cellular infrastructures. This paper presents ",
+        {
+          "tag": "strong",
+          "children": [
+            "Weighted LeaderRank with Neighbors (WLRN)"
+          ]
+        },
+        ", a scalable algorithm optimized for offline ",
+        {
+          "tag": "strong",
+          "children": [
+            "Device-to-Device (D2D)"
+          ]
+        },
+        " sharing. By analyzing a massive 3.6TB dataset, the authors demonstrate that selecting seed users based on weighted link frequency and 2-hop neighborhood influence can increase content coverage by over ",
+        {
+          "tag": "strong",
+          "children": [
+            "34%"
+          ]
+        },
+        " compared to traditional PageRank."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Problem & Motivation: The Challenge of the \"Offline\" Social Web"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "While online social networks (like Twitter or Facebook) are well-mapped, ",
+        {
+          "tag": "strong",
+          "children": [
+            "offline mobile social networks (MSNs)"
+          ]
+        },
+        " are ephemeral and opportunistic. People share files face-to-face via technologies like Wi-Fi Direct or Bluetooth, creating a \"dark\" social graph that is difficult to optimize."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Current seed selection strategies face two major hurdles:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Scale Disconnect"
+              ]
+            },
+            ": Most research uses synthetic data or small groups (< 100 users). Real-world D2D data is massive and messy."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Structural Weakness"
+              ]
+            },
+            ": Offline graphs are often weakly connected. Algorithms like PageRank rely on a \"damping factor\" that doesn't accurately reflect the trust-based, direct-sharing nature of D2D interactions."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors' insight is simple: ",
+        {
+          "tag": "strong",
+          "children": [
+            "Influential users aren't just those who share a lot, but those whose immediate social circles are also active."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: Beyond Simple Hubs"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The core of the proposed solution is the ",
+        {
+          "tag": "strong",
+          "children": [
+            "WLRN (Weighted LeaderRank with Neighbors)"
+          ]
+        },
+        " algorithm. It builds upon the original LeaderRank but adds two critical layers of \"intelligence\":"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Weighted Links (",
+                "W",
+                "):"
+              ]
+            },
+            " Unlike standard graphs where every connection is equal, WLRN uses sharing frequency as a weight. If Alice shares files with Bob ten times, that link is prioritized over a one-time interaction."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Neighbor Scoring (",
+                "L",
+                "-hop):"
+              ]
+            },
+            " The algorithm calculates an influence score not just for the node, but as a weighted sum of its neighbors' scores. The authors found that ",
+            {
+              "tag": "strong",
+              "children": [
+                "L=2 (2-hop neighbors)"
+              ]
+            },
+            " provides the optimal balance between accuracy and computational cost."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "The \"Virtual User\" Trick"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To solve the connectivity problem, WLRN adds a \"virtual node\" connected bidirectionally to every user. This acts as a ground for the \"influence flow,\" allowing the algorithm to converge even in fragmented networks."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "The conceptual model of D2D sharing where seed users act as local distributors.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Fig 1. The conceptual model of D2D sharing where seed users act as local distributors."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "Experiments & Results: Real-World Big Data"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The study utilized a dataset from ",
+        {
+          "tag": "strong",
+          "children": [
+            "Xender"
+          ]
+        },
+        ", comprising ",
+        {
+          "tag": "strong",
+          "children": [
+            "900 million sharing activities"
+          ]
+        },
+        " over 13 weeks. Processing this required a high-performance Spark cluster (304 cores, 680GB RAM)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "SOTA Comparison"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "WLRN was pitted against five major baselines: PageRank, HITS, Closeness Centrality, Greedy, and Weighted SeedRank."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Performance"
+              ]
+            },
+            ": WLRN 2nd-hop achieved the highest coverage. With just 4 seed users, it significantly outperformed the Greedy algorithm, which is usually the theoretical gold standard but is too slow for large networks."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Efficiency"
+              ]
+            },
+            ": Despite its complexity, WLRN’s runtime is nearly identical to PageRank, making it viable for real-time deployment in mobile apps."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "Comparative analysis showing WLRN (green bar) leading in user coverage across different seed counts.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Fig 2. Comparative analysis showing WLRN (green bar) leading in user coverage across different seed counts."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Critical Analysis & Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-8",
+      "children": [
+        "Takeaway"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The success of WLRN proves that in local, short-range networks, ",
+        {
+          "tag": "strong",
+          "children": [
+            "local structure (2-hop neighbors) is more predictive of influence than global graph position."
+          ]
+        },
+        " This is a critical insight for edge computing and decentralized content delivery networks (CDNs)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-9",
+      "children": [
+        "Limitations & Future Work"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "One limitation is the assumption of user willingness. While the algorithm identifies ",
+        {
+          "tag": "em",
+          "children": [
+            "potential"
+          ]
+        },
+        " influence, it doesn't account for user incentives or battery constraints, which are vital in real-world D2D scenarios. Future research could integrate ",
+        {
+          "tag": "strong",
+          "children": [
+            "incentive mechanisms"
+          ]
+        },
+        " to ensure that identified \"seeds\" actually participate in the propagation."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Ultimately, this work moves us closer to a more efficient mobile internet where \"popular\" content doesn't need to clog cellular towers but instead flows naturally through the devices around us."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Problem & Motivation: The Challenge of the \"Offline\" Social Web",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: Beyond Simple Hubs",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "The \"Virtual User\" Trick",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "Experiments & Results: Real-World Big Data",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "SOTA Comparison",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "Critical Analysis & Conclusion",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Takeaway",
+      "sub": true
+    },
+    {
+      "id": "section-9",
+      "title": "Limitations & Future Work",
+      "sub": true
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This paper introduces Weighted LeaderRank with Neighbors (WLRN), a novel seed user selection algorithm designed for large-scale offline Device-to-Device (D2D) mobile social networks. By leveraging a massive 3.6TB real-world dataset from Xender, the study focuses on maximizing multimedia content propagation through influential \"seed\" nodes."
+    },
+    {
+      "key": "problem",
+      "value": "Traditional influence maximization methods often rely on synthetic or small-scale datasets and ignore the unique spatial-temporal constraints of offline D2D sharing. Existing algorithms like PageRank use fixed damping coefficients and perform poorly in the weakly connected graphs typical of mobile social networks."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose WLRN, which enhances the parameter-free LeaderRank by introducing edge weights based on sharing frequency and a 2-hop neighbor scoring mechanism. A virtual node is added to ensure connectivity, and influential spreaders are identified by aggregating scores from their immediate and secondary neighbors to better capture local social dynamics."
+    },
+    {
+      "key": "results",
+      "value": "Experiments on an Apache Spark cluster show that WLRN with 2-hop neighbors increases content coverage by 34.22% compared to PageRank and 31.41% over the Greedy algorithm with one seed user. Furthermore, it maintains high efficiency, with execution times nearly as low as PageRank despite the increased structural analysis."
+    },
+    {
+      "key": "takeaways",
+      "value": "Accounting for 2-hop local influence and actual interaction frequency significantly outperforms global ranking metrics in sparse, opportunistic networks, providing a scalable blueprint for reducing cellular traffic via D2D offloading."
+    },
+    {
+      "key": "abstract",
+      "value": "In recent years, due to the rapid development of mobile multimedia services integrated with online social networks, how to select influential users (seed users) to promote multimedia content propagation has attracted more and more attention. However, little work has been done for large-scale offline face-to-face (Device-to-Device, D2D) content propagation. Previous studies have much limitations in this scenario due to their small-scale or synthetic data sets. In this paper, we propose the algorithm of Weighted LeaderRank with Neighbors (WLRN) to select seed users in D2D mobile social networks with accuracy to promote offline multimedia content propagation. We consider the importance of users' 2-hop neighbors. The evaluation of our algorithm is carried out on a realistic large-scale D2D data set based on the high performance computing platform of Apache Spark. The experiment results show the efficiency of the algorithm both in terms of content propagation coverage and time cost."
+    }
+  ],
+  "examples": [
+    "Search for recent studies on influence maximization in Device-to-Device (D2D) networks using graph neural networks (GNNs) instead of ranking heuristics.",
+    "Examine the original LeaderRank paper by Linyuan Lü et al. to understand how the \"virtual node\" concept addresses the limitations of the PageRank damping factor.",
+    "Investigate how offline content propagation protocols handle user privacy and data security during the \"seed user\" identification and sharing process."
+  ]
+}

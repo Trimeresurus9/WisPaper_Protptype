@@ -1,0 +1,483 @@
+{
+  "slug": "clinical-decision-support-platform-coronary-artery-disease-20260310/eng",
+  "title": "SMARTool: A Multimodal Cloud Platform for Predictive Coronary Artery Disease Management",
+  "paper": "A Clinical Decision Support Platform for the Risk Stratification, Diagnosis, and Prediction of Coronary Artery Disease Evolution.",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The SMARTool project introduces a holistic cloud-based platform that transitions Coronary Artery Disease (CAD) management from simple diagnosis to a predictive \"Diagnosis-Prognosis-Treatment\" pipeline. By combining ",
+        {
+          "tag": "strong",
+          "children": [
+            "multimodal machine learning"
+          ]
+        },
+        " (clinical/omics data) with ",
+        {
+          "tag": "strong",
+          "children": [
+            "biomechanical simulations"
+          ]
+        },
+        " (CTCA-based blood flow and plaque growth), the system achieves 85.1% risk stratification accuracy and a 0.90 correlation with invasive diagnostic standards."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Problem & Motivation: Beyond Fragmented Cardiac Care"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Coronary Artery Disease is a leading cause of death globally, driven by a complex marriage of systemic triggers (hypertension, diabetes, inflammation) and local mechanical factors (hemodynamics, low endothelial shear stress)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Historically, clinicians faced two major hurdles:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Data Silos"
+              ]
+            },
+            ": Clinical records, molecular \"omics,\" and imaging data are rarely integrated into a single longitudinal view."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Invasive Risks"
+              ]
+            },
+            ": Confirming the severity of a blockage (stenosis) often requires invasive Fractional Flow Reserve (FFR) procedures, which carry risks and high costs."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The SMARTool researchers hypothesized that by capturing data at two time-points (5 years apart) and applying computational modeling, they could \"digitally twin\" the atherosclerotic process to predict disease evolution before it becomes critical."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Integrated \"Digital Heart\" Pipeline"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Risk Stratification (Systemic Level)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The process begins with a non-invasive screening. Using demographics, symptoms, and molecular data (lipids, mRNA, monocytes), the platform employs a late-integration strategy. Deep Neural Networks and Support Vector Machines (SVM) classify patients into No-CAD, Obstructive, or Non-obstructive classes."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Diagnosis & Prognosis (Local Biomechanics)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "For medium-to-high-risk patients, the platform triggers a sophisticated imaging workflow:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "3D Reconstruction"
+              ]
+            },
+            ": An automated pipeline extracts the coronary tree from CTCA images using Frangi filters and active contour models."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "SmartFFR"
+              ]
+            },
+            ": A non-invasive diagnostic index calculated by simulating blood flow at 1 and 3 ml/s to estimate pressure gradients without a catheter."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Plaque Growth Modeling"
+              ]
+            },
+            ": Using Navier-Stokes equations for blood flow and convection-diffusion for LDL transport, the system simulates how foam cells and macrophages accumulate in the arterial wall over time."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "The overall concept of SMARTool platform.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experiments & Results: Validating the Digital Twin"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The platform was validated using a retrospective dataset of 101 patients. The findings demonstrate that high-fidelity modeling matches invasive clinical reality:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Diagnostic Accuracy"
+              ]
+            },
+            ": The SVM-based risk stratification achieved a ",
+            {
+              "tag": "strong",
+              "children": [
+                "98.7% specificity"
+              ]
+            },
+            ", significantly reducing \"false alarms\" that lead to unnecessary imaging."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Clinical Correlation"
+              ]
+            },
+            ": The ",
+            {
+              "tag": "strong",
+              "children": [
+                "SmartFFR"
+              ]
+            },
+            " index achieved a ",
+            {
+              "tag": "strong",
+              "children": [
+                "0.90 correlation coefficient"
+              ]
+            },
+            " with invasive FFR measurements, suggesting that digital simulations are nearly ready to replace pressure wires in certain scenarios."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Prognostic Power"
+              ]
+            },
+            ": By incorporating macrophages and foam cell concentrations into the mass transport models, the prediction of \"vulnerable\" plaque regions reached ",
+            {
+              "tag": "strong",
+              "children": [
+                "75% accuracy"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "Relation of smartFFR with invasive measured FFR.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Treatment Planning: Virtual Stenting"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The platform doesn't stop at diagnosis. It includes a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Treatment DSS"
+          ]
+        },
+        " module that simulates stent deployment using structural mechanics. It assumes the arterial wall is a Mooney-Rivlin hyperelastic material, allowing surgeons to visualize stress distribution (Von Mises stress) before the actual procedure to optimize interventional planning."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "Stent Stress Distribution",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Critical Analysis & Future Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Summarizing the Impact"
+          ]
+        },
+        ": SMARTool represents a shift toward \"Bio-Digital Twins\" in cardiology. Its strength lies in its ",
+        {
+          "tag": "strong",
+          "children": [
+            "multimodal nature"
+          ]
+        },
+        "—it doesn't just look at an image; it looks at the patient's biological profile to understand ",
+        {
+          "tag": "em",
+          "children": [
+            "why"
+          ]
+        },
+        " the image looks that way."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ":"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "The sensitivity for risk stratification (44%) indicates that while the system is great at identifying healthy patients (high specificity), it may still miss some CAD cases in the initial ML screening layer."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "The current study is based on a relatively small cohort (263 patients), requiring larger multi-center validation to ensure the \"SmartFFR\" holds up across diverse populations."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Conclusion"
+          ]
+        },
+        ": This work paves the way for a cloud-based cardiologist's assistant, where complex physical simulations of plaque growth—once reserved for academia—become accessible in daily clinical practice."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Problem & Motivation: Beyond Fragmented Cardiac Care",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Integrated \"Digital Heart\" Pipeline",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Risk Stratification (Systemic Level)",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Diagnosis & Prognosis (Local Biomechanics)",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Experiments & Results: Validating the Digital Twin",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Treatment Planning: Virtual Stenting",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Critical Analysis & Future Outlook",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "The SMARTool platform is a comprehensive cloud-based clinical decision support system (CDSS) for Coronary Artery Disease (CAD). It integrates multimodal data—including CTCA imaging, omics, and clinical factors—to perform risk stratification, 3D arterial reconstruction, and computational modeling of plaque progression and hemodynamics (SmartFFR)."
+    },
+    {
+      "key": "problem",
+      "value": "Traditional CAD management often relies on fragmented data and invasive procedures for diagnosis (e.g., invasive FFR). Existing computational models frequently overlook the complex interplay between systemic factors (genetics, inflammation) and local hemodynamics (shear stress) over long-term disease evolution (5+ years)."
+    },
+    {
+      "key": "method",
+      "value": "The authors utilize a two-step approach: first, machine learning (SVM/Random Forests) on clinical and molecular data for initial risk stratification; second, for high-risk patients, CTCA-based 3D reconstruction combined with finite element analysis (Navier-Stokes and convection-diffusion equations) to simulate plaque growth, LDL accumulation, and non-invasive SmartFFR."
+    },
+    {
+      "key": "results",
+      "value": "Preliminary results on 101 patients achieved 85.1% accuracy and 98.7% specificity in CAD risk stratification. The SmartFFR diagnostic index showed a high correlation (r=0.90) with invasive measures, and plaque growth modeling reached 75% accuracy in predicting regions prone to formation."
+    },
+    {
+      "key": "takeaways",
+      "value": "By combining systemic biological markers with local biomechanical modeling, clinical practitioners can move from reactive diagnosis to predictive, non-invasive prognosis and personalized stenting strategies."
+    },
+    {
+      "key": "abstract",
+      "value": "SMARTool aims to perform accurate risk stratification of coronary artery disease patients as well as to provide early diagnosis and prediction of disease progression. This is achieved by the acquisition of data from about 263 patients including computed tomography angiographic images, clinical, molecular, biohumoral, exposome, inflammatory and omics data. Data are collected in two time points with a followup period of approximately 5 years. In the first step, data mining techniques are implemented for the estimation of risk stratification. In the next step, patients, who are classified as medium to high risk are considered for coronary imaging and computational modelling of blood flow, plaque growth and stenosis severity assessment. Additionally, patients with increased stenosis are selected for stent deployment. All the above modules are integrated in a cloud-based platform for the clinical decision support (CDSS) of patients with coronary artery disease. The work presents preliminary results employing the SMARTool dataset as well as the concept and architecture of the under development platform."
+    }
+  ],
+  "examples": [
+    "Search for recent studies that integrate omics and machine learning for longitudinal coronary artery disease risk prediction beyond 5 years.",
+    "What are the current SOTA methods for non-invasive Fractional Flow Reserve (FFR) calculation compared to the SmartFFR approach presented here?",
+    "Explore how multi-physics modeling of LDL transport and plaque oxidation has been improved by deep learning-based image segmentation in recent years."
+  ]
+}

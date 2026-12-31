@@ -2,7 +2,9 @@ import React from 'react';
 import { getContent, type Brand, type Locale } from './content';
 import { featureLabels, featureOrigins, featureSlugs } from './routes';
 import { sourceSlugs, type Source, type SourceRoute } from './sourceRoutes';
-import { CommunityLink, NavDisclosure } from './CommunityLink';
+import { NavDisclosure, ResourceLinks } from './CommunityLink';
+import { WisPaperFooterLinks } from './WisPaperFooterLinks';
+import footerStyles from './wispaper-footer.css?inline';
 
 const labels: Record<Source, [string, string]> = {
   search: ['学术搜索', 'Scholar Search'],
@@ -21,7 +23,8 @@ const sourceStyles = `
 .source-resources summary{display:flex;align-items:center;gap:4px;cursor:pointer;list-style:none;min-height:40px;color:#155e72}
 .source-resources summary::-webkit-details-marker{display:none}
 .source-resources[open] summary svg{transform:rotate(180deg)}
-.source-resources a{position:absolute;left:0;top:100%;width:max-content;min-width:150px;padding:12px 16px;border:1px solid #e5e7eb;border-radius:12px;background:white;box-shadow:0 10px 24px rgb(20 40 61 / 10%);font-size:14px;text-decoration:none}
+.source-resources div{position:absolute;left:50%;transform:translateX(-50%);top:100%;width:max-content;padding:6px;border:1px solid #e5e7eb;border-radius:12px;background:white;box-shadow:0 10px 24px rgb(20 40 61 / 10%)}
+.source-resources a{display:block;padding:10px 12px;border-radius:8px;font-size:14px;text-decoration:none}
 .source-resources a:hover{background:#edf5ff}
 .source-page .source-brand{display:inline-flex;align-items:center;gap:9px;font-size:19px;font-weight:700;color:#162d39;text-decoration:none}
 .source-brand img{border-radius:8px;width:30px;height:30px}
@@ -31,7 +34,8 @@ const sourceStyles = `
 .source-content aside{margin-top:34px;padding-top:20px;border-top:1px solid #d4dfe5}.source-content aside h2{margin-top:0}
 .source-content ul{padding-left:22px}.source-content li+li{margin-top:8px}
 @media(max-width:600px){.source-content{padding-top:36px}.source-page{font-size:15px}}
-@media(max-width:470px){.source-head:has(nav){flex-wrap:wrap;gap:8px;padding-block:12px}.source-head nav{width:100%;justify-content:space-between;font-size:14px}}
+@media(max-width:660px){.source-head:has(nav){flex-wrap:wrap;gap:8px;padding-block:12px}.source-head nav{width:100%;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px}}
+@media(max-width:450px){.source-head:lang(en) nav{display:grid;grid-template-columns:1fr 1fr}.source-head:lang(en) .source-resources div{left:0;transform:none}}
 `;
 
 export function sourceName(source: Source, locale: Locale) { return labels[source][locale === 'zh' ? 0 : 1]; }
@@ -40,19 +44,21 @@ function Frame({ brand, locale, homeHref, isHome, children }: React.PropsWithChi
   const name = brand === 'qiewen' ? '切问学术' : 'WisPaper';
   const official = <a href={featureOrigins[brand] + '/' + locale + '/home'}>{locale === 'zh' ? '官网首页' : 'Official site'} ↗</a>;
   return <div className="source-page">
-    <style dangerouslySetInnerHTML={{ __html: sourceStyles }}/>
+    <style dangerouslySetInnerHTML={{ __html: brand === 'wispaper' ? sourceStyles + footerStyles : sourceStyles }}/>
     <header className="source-head"><a className="source-brand" href={homeHref}><img src={'/feature-seo/' + brand + '.webp'} alt=""/>{name}</a>
       {brand === 'wispaper' ? <nav>
-        {isHome && <a href="./desktop" aria-label="WisPaper Harness">Harness</a>}
+        <a href={isHome ? './desktop' : '/' + locale + '/desktop'} aria-label="WisPaper Harness">Harness</a>
+        <a href={'/' + locale + '/literature-review'}>{featureLabels['literature-review'][locale]}</a>
         <NavDisclosure className="source-resources" label={locale === 'zh' ? '资源' : 'Resources'}>
-          <CommunityLink locale={locale} />
+          <div><ResourceLinks locale={locale} /></div>
         </NavDisclosure>
         {official}
       </nav> : official}
     </header>
-    <main className="source-content">{children}
-      {brand === 'wispaper' && <footer><CommunityLink locale={locale} /></footer>}
-    </main>
+    <main className="source-content">{children}</main>
+    {brand === 'wispaper' && <footer className="wp-footer-layout" id="research-resources">
+      <WisPaperFooterLinks locale={locale} />
+    </footer>}
   </div>;
 }
 

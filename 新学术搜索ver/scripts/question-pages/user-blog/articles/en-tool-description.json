@@ -1,0 +1,501 @@
+{
+  "slug": "rewriting-tool-descriptions-reliable-llm-agent-tool-use-20260228/eng",
+  "title": "Trace-Free+: Solving the \"Cold-Start\" Bottleneck in LLM-Agent Tool Use",
+  "paper": "Learning to Rewrite Tool Descriptions for Reliable LLM-Agent Tool Use",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "While the industry has obsessed over making agents \"smarter\" through fine-tuning, ",
+        {
+          "tag": "strong",
+          "children": [
+            "Trace-Free+"
+          ]
+        },
+        " shifts the focus to the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Tool Interface"
+          ]
+        },
+        ". By training a model to rewrite cryptic, human-oriented API descriptions into agent-optimized instructions via curriculum learning, this framework enables reliable tool use even when no execution traces are available. It effectively bridges the gap between trace-heavy optimization and real-world \"cold-start\" deployments."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The Motivation: The \"Useless Manual\" Problem"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Imagine giving an expert craftsman a tool manual written in a language they barely understand. No matter how skilled the craftsman (the LLM Agent), the job will fail. Currently, API descriptions in datasets like ToolBench are often:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Inconsistent"
+              ]
+            },
+            ": Different terminologies for the same concepts."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Incomplete"
+              ]
+            },
+            ": Missing critical constraints (e.g., \"only accepts IPv6\")."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Human-Centric"
+              ]
+            },
+            ": Fluff text that confuses an LLM's attention mechanism."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Previous SOTA methods (like DRAFT or Play2Prompt) tried to fix this by \"playing\" with the tools first, seeing what breaks, and then fixing the description. But what if you can't run the tool? In privacy-restricted or new API environments, you don't have the luxury of \"failure traces.\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: Teaching the Model to \"Anticipate\" Failure"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors introduce ",
+        {
+          "tag": "strong",
+          "children": [
+            "Trace-Free+"
+          ]
+        },
+        ", a learning-based approach that doesn't just fix one tool, but learns ",
+        {
+          "tag": "em",
+          "children": [
+            "how"
+          ]
+        },
+        " tools generally break."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. The Data Synthesis Pipeline"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To train a generalizable rewriter, they built a massive dataset:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Agentic Annotation"
+              ]
+            },
+            ": Used ",
+            {
+              "tag": "code",
+              "children": [
+                "Smolagents"
+              ]
+            },
+            " to probe 9,640 API providers to find \"healthy\" tools and collect real response examples."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Dependency-Aware Synthesis"
+              ]
+            },
+            ": Instead of simple queries, they forced the synthesis of multi-hop tasks where API-B ",
+            {
+              "tag": "em",
+              "children": [
+                "must"
+              ]
+            },
+            " follow API-A based on real calling patterns."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Curriculum Learning"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "This is the \"secret sauce.\" The model is trained in stages:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Stage 1 (Trace-Rich)"
+              ]
+            },
+            ": The model sees the original description + execution traces (failure logs) and learns to generate a \"perfect\" description (D2)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Stage 2 (Trace-Free Transition)"
+              ]
+            },
+            ": The traces are gradually removed. Because the model was \"primed\" with traces, it learns to ",
+            {
+              "tag": "em",
+              "children": [
+                "infer"
+              ]
+            },
+            " potential failure points just by looking at the raw schema."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/tool-description-1.png",
+          "alt": "The SFT Data Synthesis Pipeline",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experiments: Does it Scale?"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The researchers tested the model on ",
+        {
+          "tag": "strong",
+          "children": [
+            "StableToolBench"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "RestBench"
+          ]
+        },
+        ". The results were telling:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Superior Generalization"
+              ]
+            },
+            ": On unseen tools, Trace-Free+ improved subtask-level success significantly. For the most complex multi-hop queries (G3), it nearly ",
+            {
+              "tag": "strong",
+              "children": [
+                "doubled"
+              ]
+            },
+            " the success rate of the original descriptions."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Scaling Challenge"
+              ]
+            },
+            ": In real-world apps, an agent might see 100+ tools. Most agents \"hallucinate\" or lose track as the tool list grows. Trace-Free+ descriptions proved much more robust, maintaining a higher Query-Level (QL) success rate as the \"distractor\" tools increased."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/tool-description-2.png",
+          "alt": "Scaling Experiment Results",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Critical Insights & Takeaways"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Interface > Reasoning"
+              ]
+            },
+            ": Sometimes the \"reasoning\" failure of an agent is actually a \"documentation\" failure."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Power of SFT"
+              ]
+            },
+            ": Unlike prompt-based optimizers (EasyTool) which can be brittle across different LLM versions, a fine-tuned description generator (like the Qwen3-4B used here) internalizes the \"physics\" of API interaction."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Limitation"
+              ]
+            },
+            ": The model still relies on the quality of the base schema. If the JSON schema itself is fundamentally lying about the API's existence, even the best rewrite can only do so much."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-8",
+      "children": [
+        "Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Trace-Free+ proves that we can \"learn to describe.\" By moving away from iterative trial-and-error at inference time and toward a robust, pre-trained interface optimizer, we make LLM agents truly deployable in complex, enterprise-grade environments."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "Technical Review by Senior Academic Tech Editor"
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The Motivation: The \"Useless Manual\" Problem",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: Teaching the Model to \"Anticipate\" Failure",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. The Data Synthesis Pipeline",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Curriculum Learning",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Experiments: Does it Scale?",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Critical Insights & Takeaways",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Conclusion",
+      "sub": true
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "Trace-Free+ is a curriculum learning framework designed to improve LLM-agent tool use by automatically rewriting tool descriptions and parameter schemas. It utilizes a novel training approach that transfers knowledge from trace-rich environments to trace-free deployment, achieving SFT-level performance on unseen tools in Benchmarks like StableToolBench and RestBench."
+    },
+    {
+      "key": "problem",
+      "value": "Current tool-using agents struggle with poor-quality, human-centric tool descriptions and schemas, which become major bottlenecks in large-scale tool selection. Existing interface optimization methods rely on execution traces (success/failure logs) which are often unavailable in \"cold-start\" or privacy-sensitive scenarios, and they fail to learn generalizable patterns across different tools."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose Trace-Free+, which uses an agentic workflow to synthesize a large-scale dataset of high-quality interfaces from real-world APIs. The core mechanism is a curriculum learning strategy: the model is first trained with execution traces to understand tool-usage constraints and then progressively transitions to generating optimized descriptions without traces, internalizing \"trace-awareness\" into a zero-shot generator."
+    },
+    {
+      "key": "results",
+      "value": "Trace-Free+ significantly outperformed baselines on StableToolBench, particularly in multi-hop (G3) tasks where it achieved 46.4% Query-Level success compared to D0's 24.6%. It also showed superior robustness as the candidate tool set scaled to 100+, maintaining higher performance stability than prompt-based methods like EasyTool."
+    },
+    {
+      "key": "takeaways",
+      "value": "Optimizing the \"interface\" (the language the tool speaks to the AI) is as critical as fine-tuning the agent itself; curriculum learning effectively allows models to anticipate execution failures even when no trial runs are permitted."
+    },
+    {
+      "key": "abstract",
+      "value": "The performance of LLM-based agents depends not only on the agent itself but also on the quality of the tool interfaces it consumes. While prior work has focused heavily on agent fine-tuning, tool interfaces-including natural language descriptions and parameter schemas-remain largely human-oriented and often become a bottleneck, especially when agents must select from large candidate tool sets. Existing approaches to improving tool interfaces rely on execution traces, which are frequently unavailable in cold-start or privacy-constrained settings, and typically optimize each tool independently, limiting scalability and generalization to unseen tools. We propose Trace-Free+, a curriculum learning framework that progressively transfers supervision from trace-rich settings to trace-free deployment, encouraging the model to abstract reusable interface-usage patterns and tool usage outcomes. To support this approach, we construct a large-scale dataset of high-quality tool interfaces using a structured workflow over a diverse collection of tools. Experiments on StableToolBench and RestBench show consistent gains on unseen tools, strong cross-domain generalization, and robustness as the number of candidate tools scales to over 100, demonstrating that tool interface optimization is a practical and deployable complement to agent fine-tuning."
+    }
+  ],
+  "examples": [
+    "Find recent papers from 2024-2025 that focus specifically on optimizing API documentation or JSON schemas for Large Language Model consumption.",
+    "Which paper first formally defined the \"Tool-using Agent\" paradigm, and how has the focus shifted from agent reasoning to tool interface quality over time?",
+    "Are there any studies exploring the application of Trace-Free curriculum learning to robotic process automation (RPA) or multi-modal agent environments?"
+  ]
+}

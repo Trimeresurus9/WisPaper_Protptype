@@ -1,0 +1,276 @@
+{
+  "slug": "jwst-data-fusion-practical-feasibility-20260308/eng",
+  "title": "How JWST combines sharp images with detailed spectra",
+  "paper": "Fusion of JWST data: Demonstrating practical feasibility",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "A disk in silhouette"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The protoplanetary disk d203-506 appears as a dark lane against the bright Orion Nebula. An observer might want to know both where the lane ends and how the light near the base of a jet varies with wavelength. Answering those questions takes two kinds of measurement."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "What each instrument misses"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The James Webb Space Telescope’s NIRCam camera shows fine spatial structure, but each filter combines light over a band of wavelengths. NIRSpec’s integral field unit measures a detailed spectrum across a coarser spatial grid."
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "A useful way to organize these measurements is a cube. A slice at one wavelength gives an image. A cut through one sky position gives a spectrum. Enlarging the original NIRSpec image alone cannot reveal how light was distributed within each spatial sample."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "How SyFu reconstructs the cube"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The researchers start with a candidate scene and predict what each instrument would have measured. They seek a cube that agrees with both the images and the spectra."
+      ]
+    },
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "Modeling the observations"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The camera model accounts for blur and integrates light over the response of each filter. The spectrograph model accounts for wavelength-dependent blur and spatial sampling. The two observations also need to be aligned and put on compatible flux scales."
+      ]
+    },
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "Constraining the solution"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Many scenes can reproduce nearly the same measurements. Principal component analysis of NIRSpec data supplies a small set of spectral building blocks. A separate penalty on sharp spatial changes helps keep noise from turning into false structure."
+      ]
+    },
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "alt": "NIRSpec image slices and spectra at marked positions on the disk and on Titan.",
+          "src": "local:figures/jwst-fig3.png",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Paper figure 3. NIRSpec data before fusion. Compare the image slices on the left with the spectra on the right."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Two tests on Webb observations"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The team tried the reconstruction on a disk in Orion and on Titan, Saturn’s largest moon. Comparing the same wavelengths before and after fusion shows what changes."
+      ]
+    },
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "The disk d203-506"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Near 1.98 micrometers, the dark lane and the bright base of a jet stand out. Near 2.12 micrometers, emission from molecular hydrogen traces warm gas flowing around the disk."
+      ]
+    },
+    {
+      "tag": "h3",
+      "id": "section-8",
+      "children": [
+        "Titan’s atmosphere and surface"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Near 1.98 micrometers, the images show atmospheric haze and clouds. At about 2.07 micrometers, the Belet region on the surface is visible in the southern hemisphere."
+      ]
+    },
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "alt": "Reconstructed images of d203-506 above and Titan below, paired with spectra from two marked positions.",
+          "src": "local:figures/jwst-fig4.png",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Paper figure 4. The fused cubes at selected wavelengths. The dotted lines in the spectra mark the wavelengths of the image slices."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Checking the reconstruction"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Finer sampling does not change the telescope’s optics. To check the result, the researchers projected the reconstructed cube back through each instrument model. They also compared predictions with two NIRCam images of Titan that were left out of the fit. Appendix D reports those tests."
+      ]
+    },
+    {
+      "tag": "h3",
+      "id": "section-10",
+      "children": [
+        "Where the method applies"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Symmetric fusion requires overlapping coverage in both position and wavelength. Outside that shared range, the instruments no longer supply the same pair of constraints."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-11",
+      "children": [
+        "What the combined view adds"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "A spectral feature can now be examined alongside a small structure in the camera image. The strength of that interpretation depends on how well both original observations are reproduced."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "A disk in silhouette",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "What each instrument misses",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "How SyFu reconstructs the cube",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "Modeling the observations",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "Constraining the solution",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Two tests on Webb observations",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "The disk d203-506",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "Titan’s atmosphere and surface",
+      "sub": true
+    },
+    {
+      "id": "section-9",
+      "title": "Checking the reconstruction",
+      "sub": false
+    },
+    {
+      "id": "section-10",
+      "title": "Where the method applies",
+      "sub": true
+    },
+    {
+      "id": "section-11",
+      "title": "What the combined view adds",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "Webb’s near-infrared camera resolves fine structures. Its spectrograph separates closely spaced wavelengths. The SyFu algorithm estimates a detailed spectrum at each position by using both observations."
+    },
+    {
+      "key": "problem",
+      "value": "Can observers map the dark lane of a disk and also distinguish the spectra of neighboring structures?"
+    },
+    {
+      "key": "method",
+      "value": "The researchers predict how each instrument would record the same scene, then look for a reconstruction that fits both sets of measurements."
+    },
+    {
+      "key": "results",
+      "value": "The reconstructed views reveal the disk silhouette and the base of a jet in Orion. Different wavelengths trace haze and surface features on Titan."
+    },
+    {
+      "key": "takeaways",
+      "value": "The output is a reconstruction, not a third observation. Checks against the original inputs and withheld images help assess which details to trust."
+    },
+    {
+      "key": "abstract",
+      "value": "The study combines NIRCam images taken through multiple filters with NIRSpec integral field spectroscopy. Two applications show how a single data cube can retain spatial detail from the camera and spectral information from the spectrograph."
+    }
+  ],
+  "examples": [
+    "JWST data fusion with NIRCam and NIRSpec"
+  ]
+}

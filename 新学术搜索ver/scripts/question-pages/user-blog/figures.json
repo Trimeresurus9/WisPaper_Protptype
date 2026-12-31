@@ -1,0 +1,679 @@
+{
+  "local:page_1_block_2.png": {
+    "file": "page_1_block_2.png",
+    "w": 1014,
+    "h": 350
+  },
+  "local:page_7_block_0.png": {
+    "file": "page_7_block_0.png",
+    "w": 873,
+    "h": 701
+  },
+  "local:figures/41598_2024_79386_Fig2_HTML.jpg": {
+    "file": "figures/41598_2024_79386_Fig2_HTML.jpg",
+    "w": 668,
+    "h": 370,
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11560962/#Fig2"
+  },
+  "local:figures/41598_2024_79386_Fig5_HTML.jpg": {
+    "file": "figures/41598_2024_79386_Fig5_HTML.jpg",
+    "w": 645,
+    "h": 846,
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11560962/#Fig5"
+  },
+  "local:figures/hallucination-0.svg": {
+    "file": "figures/hallucination-0.svg",
+    "w": 1041,
+    "h": 277,
+    "source": "https://arxiv.org/html/2509.04664v1/halluc.svg"
+  },
+  "local:figures/zh-tutor-page_20_block_0.png": {
+    "file": "figures/zh-tutor-page_20_block_0.png",
+    "w": 435,
+    "h": 267
+  },
+  "local:figures/zh-planning-page_0_block_1.png": {
+    "file": "figures/zh-planning-page_0_block_1.png",
+    "w": 1523,
+    "h": 768
+  },
+  "local:figures/zh-planning-page_10_block_0.png": {
+    "file": "figures/zh-planning-page_10_block_0.png",
+    "w": 1917,
+    "h": 1064
+  },
+  "local:figures/zh-planning-page_21_block_2.png": {
+    "file": "figures/zh-planning-page_21_block_2.png",
+    "w": 926,
+    "h": 692
+  },
+  "local:figures/repo-graph-0.png": {
+    "file": "figures/repo-graph-0.png",
+    "w": 3570,
+    "h": 2370,
+    "source": "https://arxiv.org/html/2601.10112v1/analysis_images/time_vs_score_scatter.png"
+  },
+  "local:figures/code-tools-2.png": {
+    "file": "figures/code-tools-2.png",
+    "w": 989,
+    "h": 892,
+    "source": "https://arxiv.org/html/2401.07339v1/codeagent.png"
+  },
+  "local:figures/skyreels-0.svg": {
+    "file": "figures/skyreels-0.svg",
+    "w": 9220,
+    "h": 3939,
+    "source": "https://arxiv.org/html/2602.21818v1/model_archtecture.svg"
+  },
+  "local:figures/skyreels-2.png": {
+    "file": "figures/skyreels-2.png",
+    "w": 1794,
+    "h": 1118,
+    "source": "https://arxiv.org/html/2602.21818v1/figures/AAT2VA.png"
+  },
+  "local:figures/skyreels-3.png": {
+    "file": "figures/skyreels-3.png",
+    "w": 3300,
+    "h": 980,
+    "source": "https://arxiv.org/html/2602.21818v1/figures/evaluation/Absolute-all.png"
+  },
+  "local:figures/lessmimic-4.png": {
+    "file": "figures/lessmimic-4.png",
+    "w": 1276,
+    "h": 659,
+    "source": "https://arxiv.org/html/2602.21723v1/model.png"
+  },
+  "local:figures/lessmimic-2.png": {
+    "file": "figures/lessmimic-2.png",
+    "w": 2043,
+    "h": 599,
+    "source": "https://arxiv.org/html/2602.21723v1/teaser3_long.png"
+  },
+  "local:figures/search-r1-2.png": {
+    "file": "figures/search-r1-2.png",
+    "w": 2194,
+    "h": 3051,
+    "source": "https://arxiv.org/html/2602.19526v1/images/prompt-1.png"
+  },
+  "local:figures/search-r1-1.png": {
+    "file": "figures/search-r1-1.png",
+    "w": 1189,
+    "h": 559,
+    "source": "https://arxiv.org/html/2602.19526v1/overview.png"
+  },
+  "local:figures/skillorchestra-1.png": {
+    "file": "figures/skillorchestra-1.png",
+    "w": 1104,
+    "h": 482,
+    "source": "https://arxiv.org/html/2602.19672v1/route_orch_skill_comp.png"
+  },
+  "local:figures/skillorchestra-2.png": {
+    "file": "figures/skillorchestra-2.png",
+    "w": 1338,
+    "h": 628,
+    "source": "https://arxiv.org/html/2602.19672v1/skillorchestra_overview_final_v8.png"
+  },
+  "local:figures/skillorchestra-5.png": {
+    "file": "figures/skillorchestra-5.png",
+    "w": 1297,
+    "h": 427,
+    "source": "https://arxiv.org/html/2602.19672v1/model_sel_transfer_v2.png"
+  },
+  "local:figures/tool-description-1.png": {
+    "file": "figures/tool-description-1.png",
+    "w": 5876,
+    "h": 7872,
+    "source": "https://arxiv.org/html/2602.20426v1/figs/data_syn_better.png"
+  },
+  "local:figures/tool-description-2.png": {
+    "file": "figures/tool-description-2.png",
+    "w": 2369,
+    "h": 1510,
+    "source": "https://arxiv.org/html/2602.20426v1/figs/G2_category__query_level_success_rate.png"
+  },
+  "local:figures/geoworld-2.png": {
+    "file": "figures/geoworld-2.png",
+    "w": 1982,
+    "h": 522,
+    "source": "https://arxiv.org/html/2602.23058v1/architecture.png"
+  },
+  "local:figures/wog-1.png": {
+    "file": "figures/wog-1.png",
+    "w": 793,
+    "h": 283,
+    "source": "https://arxiv.org/html/2602.22010v1/x2.png"
+  },
+  "local:figures/consistency-0.png": {
+    "file": "figures/consistency-0.png",
+    "w": 1564,
+    "h": 884,
+    "source": "https://arxiv.org/html/2602.23152v1/fig_teaser_compressed.png"
+  },
+  "local:figures/consistency-8.png": {
+    "file": "figures/consistency-8.png",
+    "w": 1376,
+    "h": 768,
+    "source": "https://arxiv.org/html/2602.23152v1/images/Spatial_Consistency/2D-based_to_Multi-View_3D_Consistency.png"
+  },
+  "local:figures/vgg-16.png": {
+    "file": "figures/vgg-16.png",
+    "w": 2000,
+    "h": 1018,
+    "source": "https://arxiv.org/html/2602.23361v1/figures/sup/visloc/kitti.png"
+  },
+  "local:figures/physicedit-0.png": {
+    "file": "figures/physicedit-0.png",
+    "w": 1492,
+    "h": 916,
+    "source": "https://arxiv.org/html/2602.21778v1/teasor.png"
+  },
+  "local:figures/physicedit-2.png": {
+    "file": "figures/physicedit-2.png",
+    "w": 2170,
+    "h": 892,
+    "source": "https://arxiv.org/html/2602.21778v1/physical_edit.png"
+  },
+  "local:figures/imagination-1.png": {
+    "file": "figures/imagination-1.png",
+    "w": 2023,
+    "h": 1152,
+    "source": "https://arxiv.org/html/2602.22766v1/image2.png"
+  },
+  "local:figures/imagination-2.png": {
+    "file": "figures/imagination-2.png",
+    "w": 2038,
+    "h": 934,
+    "source": "https://arxiv.org/html/2602.22766v1/image3.png"
+  },
+  "local:figures/dualpath-0.png": {
+    "file": "figures/dualpath-0.png",
+    "w": 719,
+    "h": 287,
+    "source": "https://arxiv.org/html/2602.21548v1/teaser.png"
+  },
+  "local:figures/dualpath-7.svg": {
+    "file": "figures/dualpath-7.svg",
+    "w": 1603,
+    "h": 952,
+    "source": "https://arxiv.org/html/2602.21548v1/rollout_combined.svg"
+  },
+  "local:figures/distributed-3.png": {
+    "file": "figures/distributed-3.png",
+    "w": 598,
+    "h": 454,
+    "source": "https://arxiv.org/html/2602.22437v1/x4.png"
+  },
+  "local:figures/distributed-6.png": {
+    "file": "figures/distributed-6.png",
+    "w": 449,
+    "h": 401,
+    "source": "https://arxiv.org/html/2602.22437v1/x7.png"
+  },
+  "local:figures/distributed-7.png": {
+    "file": "figures/distributed-7.png",
+    "w": 997,
+    "h": 446,
+    "source": "https://arxiv.org/html/2602.22437v1/x8.png"
+  },
+  "local:figures/interleaved-0.png": {
+    "file": "figures/interleaved-0.png",
+    "w": 2866,
+    "h": 1266,
+    "source": "https://arxiv.org/html/2602.21371v1/figures/IHA.png"
+  },
+  "local:figures/interleaved-1.svg": {
+    "file": "figures/interleaved-1.svg",
+    "w": 816,
+    "h": 367,
+    "source": "https://arxiv.org/html/2602.21371v1/fig_multikey.svg"
+  },
+  "local:page_4_block_0.png": {
+    "file": "page_4_block_0.png",
+    "w": 1172,
+    "h": 944
+  },
+  "local:page_16_block_1.png": {
+    "file": "page_16_block_1.png",
+    "w": 1399,
+    "h": 1087
+  },
+  "local:page_14_block_3.png": {
+    "file": "page_14_block_3.png",
+    "w": 1365,
+    "h": 1003
+  },
+  "local:figures/hallucination-1.png": {
+    "file": "figures/hallucination-1.png",
+    "w": 393,
+    "h": 337,
+    "source": "https://arxiv.org/html/2509.04664v1/gpt4_calibration_pretrain.png"
+  },
+  "local:figures/tokens-3.svg": {
+    "file": "figures/tokens-3.svg",
+    "w": 794,
+    "h": 493,
+    "source": "https://arxiv.org/html/2506.13216v1/main.svg"
+  },
+  "local:figures/tokens-14.svg": {
+    "file": "figures/tokens-14.svg",
+    "w": 408,
+    "h": 314,
+    "source": "https://arxiv.org/html/2506.13216v1/case.svg"
+  },
+  "local:figures/team-2.png": {
+    "file": "figures/team-2.png",
+    "w": 2396,
+    "h": 1626,
+    "source": "https://arxiv.org/html/2401.03428v1/imgs/multi_agent.png"
+  },
+  "local:figures/skyreels-1.png": {
+    "file": "figures/skyreels-1.png",
+    "w": 407,
+    "h": 152,
+    "source": "https://arxiv.org/html/2602.21818v1/VSR-architecture-new.png"
+  },
+  "local:figures/lessmimic-3.png": {
+    "file": "figures/lessmimic-3.png",
+    "w": 567,
+    "h": 237,
+    "source": "https://arxiv.org/html/2602.21723v1/overview.png"
+  },
+  "local:figures/skillorchestra-4.svg": {
+    "file": "figures/skillorchestra-4.svg",
+    "w": 993,
+    "h": 426,
+    "source": "https://arxiv.org/html/2602.19672v1/perf_cost_style.svg"
+  },
+  "local:figures/geoworld-1.png": {
+    "file": "figures/geoworld-1.png",
+    "w": 605,
+    "h": 464,
+    "source": "https://arxiv.org/html/2602.23058v1/hyperbolic_ax.png",
+    "before": {
+      "file": "figures/geoworld-0.png",
+      "w": 615,
+      "h": 464,
+      "source": "https://arxiv.org/html/2602.23058v1/euclidean_ax.png",
+      "label": "V-JEPA 2"
+    },
+    "label": "GeoWorld"
+  },
+  "local:figures/physicedit-3.png": {
+    "file": "figures/physicedit-3.png",
+    "w": 1425,
+    "h": 486,
+    "source": "https://arxiv.org/html/2602.21778v1/small_qualitative.png"
+  },
+  "local:figures/imagination-0.png": {
+    "file": "figures/imagination-0.png",
+    "w": 1645,
+    "h": 1141,
+    "source": "https://arxiv.org/html/2602.22766v1/image1.png"
+  },
+  "local:figures/vgg-1.png": {
+    "file": "figures/vgg-1.png",
+    "w": 2000,
+    "h": 1413,
+    "source": "https://arxiv.org/html/2602.23361v1/figures/method/ttt_optim.png",
+    "before": {
+      "file": "figures/vgg-0.png",
+      "w": 1682,
+      "h": 1975,
+      "source": "https://arxiv.org/html/2602.23361v1/figures/method/vggt_workings.png",
+      "label": "VGGT"
+    },
+    "label": "VGG-T3"
+  },
+  "local:figures/dualpath-4.svg": {
+    "file": "figures/dualpath-4.svg",
+    "w": 357,
+    "h": 196,
+    "source": "https://arxiv.org/html/2602.21548v1/dataflow_ceread.svg",
+    "before": {
+      "file": "figures/dualpath-3.svg",
+      "w": 355,
+      "h": 197,
+      "source": "https://arxiv.org/html/2602.21548v1/dataflow_peread.svg",
+      "label": "PE"
+    },
+    "label": "DE"
+  },
+  "local:figures/tokens-4.svg": {
+    "file": "figures/tokens-4.svg",
+    "w": 1152,
+    "h": 768,
+    "source": "https://arxiv.org/html/2506.13216v1/loss-performance-open.svg"
+  },
+  "local:figures/aletheia-0.png": {
+    "file": "figures/aletheia-0.png",
+    "w": 1423,
+    "h": 846,
+    "source": "https://arxiv.org/html/2602.21201v1/FP_compute.png"
+  },
+  "local:figures/hallucination-table2.png": {
+    "file": "figures/hallucination-table2.png",
+    "w": 1380,
+    "h": 808,
+    "source": "https://arxiv.org/pdf/2509.04664#page=14",
+    "label": "Table 2"
+  },
+  "local:figures/extraction-table4.png": {
+    "file": "figures/extraction-table4.png",
+    "w": 1004,
+    "h": 592,
+    "source": "https://arxiv.org/pdf/2602.12247#page=5",
+    "label": "Table 4"
+  },
+  "local:figures/extraction-fig2.png": {
+    "file": "figures/extraction-fig2.png",
+    "w": 1380,
+    "h": 510,
+    "source": "https://arxiv.org/pdf/2602.12247#page=4",
+    "label": "Figure 2"
+  },
+  "local:figures/cold-air-fig1.png": {
+    "file": "figures/cold-air-fig1.png",
+    "w": 1380,
+    "h": 1052,
+    "source": "https://acp.copernicus.org/articles/23/9365/2023/acp-23-9365-2023.pdf#page=3",
+    "label": "Figure 1"
+  },
+  "local:figures/cold-air-fig4.png": {
+    "file": "figures/cold-air-fig4.png",
+    "w": 1380,
+    "h": 409,
+    "source": "https://acp.copernicus.org/articles/23/9365/2023/acp-23-9365-2023.pdf#page=6",
+    "label": "Figure 4"
+  },
+  "local:figures/cold-air-fig8.png": {
+    "file": "figures/cold-air-fig8.png",
+    "w": 1380,
+    "h": 1310,
+    "source": "https://acp.copernicus.org/articles/23/9365/2023/acp-23-9365-2023.pdf#page=11",
+    "label": "Figure 8"
+  },
+  "local:figures/crystal-layers-fig2.png": {
+    "file": "figures/crystal-layers-fig2.png",
+    "w": 1380,
+    "h": 911,
+    "source": "https://arxiv.org/pdf/2502.11970#page=4",
+    "label": "Figure 2"
+  },
+  "local:figures/crystal-layers-fig5.png": {
+    "file": "figures/crystal-layers-fig5.png",
+    "w": 1380,
+    "h": 375,
+    "source": "https://arxiv.org/pdf/2502.11970#page=9",
+    "label": "Figure 5"
+  },
+  "local:figures/lattice-fig1.png": {
+    "file": "figures/lattice-fig1.png",
+    "w": 1380,
+    "h": 1063,
+    "source": "https://arxiv.org/pdf/1803.02062#page=18",
+    "label": "Figure 1"
+  },
+  "local:figures/lattice-fig3.png": {
+    "file": "figures/lattice-fig3.png",
+    "w": 1380,
+    "h": 1053,
+    "source": "https://arxiv.org/pdf/1803.02062#page=20",
+    "label": "Figure 3"
+  },
+  "local:figures/lattice-fig4.png": {
+    "file": "figures/lattice-fig4.png",
+    "w": 1340,
+    "h": 1036,
+    "source": "https://arxiv.org/pdf/1803.02062#page=21",
+    "label": "Figure 4"
+  },
+  "local:figures/code-tools-table3.png": {
+    "file": "figures/code-tools-table3.png",
+    "w": 1380,
+    "h": 424,
+    "source": "https://arxiv.org/pdf/2401.07339#page=8",
+    "label": "Table 3"
+  },
+  "local:figures/chaos-fig21.png": {
+    "file": "figures/chaos-fig21.png",
+    "w": 1380,
+    "h": 612,
+    "source": "https://arxiv.org/pdf/2602.20021#page=59",
+    "label": "Figure 21"
+  },
+  "local:figures/lessmimic-table2.png": {
+    "file": "figures/lessmimic-table2.png",
+    "w": 1380,
+    "h": 601,
+    "source": "https://arxiv.org/pdf/2602.21723#page=6",
+    "label": "Table 2"
+  },
+  "local:figures/aletheia-workflow.png": {
+    "file": "figures/aletheia-workflow.png",
+    "w": 1380,
+    "h": 578,
+    "source": "https://arxiv.org/pdf/2602.21201#page=3",
+    "label": "§3, p. 3"
+  },
+  "local:figures/search-r1-table4.png": {
+    "file": "figures/search-r1-table4.png",
+    "w": 1380,
+    "h": 626,
+    "source": "https://arxiv.org/pdf/2602.19526#page=8",
+    "label": "Table 4"
+  },
+  "local:figures/geoworld-table1.png": {
+    "file": "figures/geoworld-table1.png",
+    "w": 1380,
+    "h": 1154,
+    "source": "https://arxiv.org/pdf/2602.23058#page=7",
+    "label": "Table 1"
+  },
+  "local:figures/wog-table1.png": {
+    "file": "figures/wog-table1.png",
+    "w": 1380,
+    "h": 413,
+    "source": "https://arxiv.org/pdf/2602.22010#page=6",
+    "label": "Table 1"
+  },
+  "local:figures/consistency-fig2.png": {
+    "file": "figures/consistency-fig2.png",
+    "w": 1380,
+    "h": 1149,
+    "source": "https://arxiv.org/pdf/2602.23152#page=5",
+    "label": "Figure 2"
+  },
+  "local:figures/vgg-table2.png": {
+    "file": "figures/vgg-table2.png",
+    "w": 984,
+    "h": 256,
+    "source": "https://arxiv.org/pdf/2602.23361#page=7",
+    "label": "Table 2",
+    "en": {
+      "file": "figures/vgg-table4.png",
+      "w": 984,
+      "h": 224,
+      "source": "https://arxiv.org/pdf/2602.23361#page=7",
+      "label": "Table 4"
+    }
+  },
+  "local:figures/physicedit-table1.png": {
+    "file": "figures/physicedit-table1.png",
+    "w": 1380,
+    "h": 785,
+    "source": "https://arxiv.org/pdf/2602.21778#page=6",
+    "label": "Table 1"
+  },
+  "local:figures/imagination-table1.png": {
+    "file": "figures/imagination-table1.png",
+    "w": 1380,
+    "h": 638,
+    "source": "https://arxiv.org/pdf/2602.22766#page=7",
+    "label": "Table 1"
+  },
+  "local:figures/team-fig4.png": {
+    "file": "figures/team-fig4.png",
+    "w": 1380,
+    "h": 1205,
+    "source": "https://arxiv.org/pdf/2401.03428#page=11",
+    "label": "Figure 4"
+  },
+  "local:figures/team-fig8.png": {
+    "file": "figures/team-fig8.png",
+    "w": 1380,
+    "h": 1182,
+    "source": "https://arxiv.org/pdf/2401.03428#page=19",
+    "label": "Figure 8"
+  },
+  "local:figures/lesion-2.jpg": {
+    "file": "figures/lesion-2.jpg",
+    "w": 800,
+    "h": 248,
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7616255/#F2",
+    "label": "Figure 2"
+  },
+  "local:figures/lesion-4.jpg": {
+    "file": "figures/lesion-4.jpg",
+    "w": 800,
+    "h": 407,
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7616255/#F4",
+    "label": "Figure 4"
+  },
+  "local:figures/influence-fig2.png": {
+    "file": "figures/influence-fig2.png",
+    "w": 1380,
+    "h": 701,
+    "source": "https://saedr.github.io/papers/asonam18-TwitterElite.pdf#page=5",
+    "label": "Figure 2"
+  },
+  "local:figures/influence-fig7.png": {
+    "file": "figures/influence-fig7.png",
+    "w": 1052,
+    "h": 480,
+    "source": "https://saedr.github.io/papers/asonam18-TwitterElite.pdf#page=8",
+    "label": "Figure 7"
+  },
+  "local:figures/literacy-table1.png": {
+    "file": "figures/literacy-table1.png",
+    "w": 1380,
+    "h": 1200,
+    "source": "https://journal.ku.ac.ke/index.php/msingi/article/download/764/322#page=9",
+    "label": "Table 1"
+  },
+  "local:figures/literacy-table4.png": {
+    "file": "figures/literacy-table4.png",
+    "w": 1380,
+    "h": 825,
+    "source": "https://journal.ku.ac.ke/index.php/msingi/article/download/764/322#page=12",
+    "label": "Table 4 · pp. 12–13"
+  },
+  "local:figures/literacy-table6.png": {
+    "file": "figures/literacy-table6.png",
+    "w": 1380,
+    "h": 964,
+    "source": "https://journal.ku.ac.ke/index.php/msingi/article/download/764/322#page=14",
+    "label": "Table 6"
+  },
+  "local:figures/library-fig1.png": {
+    "file": "figures/library-fig1.png",
+    "w": 1380,
+    "h": 843,
+    "source": "https://www.ijssr.com/papers/volume-3/issue-1/ijssr30763/ijssr30763.pdf#page=6",
+    "label": "Figure 1"
+  },
+  "local:figures/library-fig2.png": {
+    "file": "figures/library-fig2.png",
+    "w": 1380,
+    "h": 716,
+    "source": "https://www.ijssr.com/papers/volume-3/issue-1/ijssr30763/ijssr30763.pdf#page=11",
+    "label": "Figure 2"
+  },
+  "local:figures/chaos-fig1.png": {
+    "file": "figures/chaos-fig1.png",
+    "w": 1380,
+    "h": 732,
+    "source": "https://arxiv.org/pdf/2602.20021#page=8",
+    "label": "Figure 1"
+  },
+  "local:figures/search-r1-table5.png": {
+    "file": "figures/search-r1-table5.png",
+    "w": 1380,
+    "h": 473,
+    "source": "https://arxiv.org/pdf/2602.19526#page=9",
+    "label": "Table 5"
+  },
+  "local:figures/wog-table7.png": {
+    "file": "figures/wog-table7.png",
+    "w": 1380,
+    "h": 355,
+    "source": "https://arxiv.org/pdf/2602.22010#page=10",
+    "label": "Table 7"
+  },
+  "local:figures/consistency-fig49.png": {
+    "file": "figures/consistency-fig49.png",
+    "w": 1380,
+    "h": 1146,
+    "source": "https://arxiv.org/pdf/2602.23152#page=96",
+    "label": "Figure 49"
+  },
+  "local:figures/vgg-fig6.png": {
+    "file": "figures/vgg-fig6.png",
+    "w": 1380,
+    "h": 2023,
+    "source": "https://arxiv.org/pdf/2602.23361#page=17",
+    "label": "Figure 6"
+  },
+  "local:figures/low-volatility-capital.png": {
+    "file": "figures/low-volatility-capital.png",
+    "w": 1339,
+    "h": 879
+  },
+  "local:figures/jwst-fig1.png": {
+    "file": "figures/jwst-fig1.png",
+    "w": 1322,
+    "h": 508,
+    "source": "https://arxiv.org/html/2603.05014v1#S1.F1"
+  },
+  "local:figures/jwst-fig3.png": {
+    "file": "figures/jwst-fig3.png",
+    "w": 1140,
+    "h": 507,
+    "source": "https://arxiv.org/html/2603.05014v1#S2.F3"
+  },
+  "local:figures/jwst-fig4.png": {
+    "file": "figures/jwst-fig4.png",
+    "w": 1140,
+    "h": 507,
+    "source": "https://arxiv.org/html/2603.05014v1#S3.F4"
+  },
+  "local:figures/black-hole-fig1.png": {
+    "file": "figures/black-hole-fig1.png",
+    "w": 567,
+    "h": 1047,
+    "source": "https://arxiv.org/html/2605.03922v1#S2.F1"
+  },
+  "local:figures/black-hole-fig2.png": {
+    "file": "figures/black-hole-fig2.png",
+    "w": 1042,
+    "h": 827,
+    "source": "https://arxiv.org/html/2605.03922v1#S5.F2"
+  },
+  "local:figures/black-hole-fig3.png": {
+    "file": "figures/black-hole-fig3.png",
+    "w": 1446,
+    "h": 814,
+    "source": "https://arxiv.org/html/2605.03922v1#S5.F3"
+  },
+  "local:figures/lensing-fig1.png": {
+    "file": "figures/lensing-fig1.png",
+    "w": 1245,
+    "h": 736,
+    "source": "https://arxiv.org/html/2605.06321v1#S2.F1"
+  },
+  "local:figures/lensing-fig3.png": {
+    "file": "figures/lensing-fig3.png",
+    "w": 766,
+    "h": 573,
+    "source": "https://arxiv.org/html/2605.06321v1#S2.F3"
+  }
+}

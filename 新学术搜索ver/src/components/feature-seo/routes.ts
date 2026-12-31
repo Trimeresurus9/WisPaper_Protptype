@@ -75,9 +75,18 @@ export const featureLabels: Record<PublicFeatureRoute['feature'], Record<Locale,
   'image-to-svg': { en: 'Image to SVG', zh: '图片转 SVG' },
 };
 
+export const navigationFeatures: Feature[] = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
+
+export function navigationLabel(feature: PublicFeatureRoute['feature'], locale: Locale, brand: Brand) {
+  if (brand === 'wispaper' && feature === 'paper-review') return locale === 'zh' ? '同行评审' : 'Peer Review';
+  return featureLabels[feature][locale];
+}
+
 export function marketingFeatureLinks(locale: Locale) {
-  const links = featureSlugs.map(feature => ({ label: featureLabels[feature][locale], href: marketingFeatureHref(feature, locale) }));
-  if (isWisPaperMarketing()) {
+  const brand = isWisPaperMarketing() ? 'wispaper' : 'qiewen';
+  const order = brand === 'wispaper' ? navigationFeatures : featureSlugs;
+  const links = order.map(feature => ({ label: navigationLabel(feature, locale, brand), href: marketingFeatureHref(feature, locale) }));
+  if (brand === 'wispaper') {
     links.push({ label: locale === 'zh' ? '图片转 PPTX' : 'Image to PPTX', href: '/' + locale + '/image-to-pptx' });
   }
   links.push({ label: featureLabels['image-to-svg'][locale], href: marketingFeatureHref('image-to-svg', locale) });

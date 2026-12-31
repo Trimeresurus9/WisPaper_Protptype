@@ -1,0 +1,509 @@
+{
+  "slug": "ve-scale-fsdps-flexible-high-performance-fsdps-at-scale-20260228/eng",
+  "title": "[arXiv 2026] veScale-FSDP: Breaking the Rigidity of Large-Scale Distributed Training",
+  "paper": "veScale-FSDP: Flexible and High-Performance FSDP at Scale",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "Executive Summary"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "TL;DR"
+          ]
+        },
+        ": veScale-FSDP is a next-generation training framework from ByteDance that solves the \"sharding misalignment\" problem in FSDP. By replacing rigid row-wise sharding with a novel ",
+        {
+          "tag": "strong",
+          "children": [
+            "RaggedShard"
+          ]
+        },
+        " format and a structure-aware planning algorithm, it achieves a 5-66% throughput boost and 30% memory savings, supporting advanced optimizers like Muon and block-wise quantization out-of-the-box."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Background"
+          ]
+        },
+        ": In the landscape of Large Language Model (LLM) training, FSDP (Fully Sharded Data Parallel) is the industry standard. However, as models move toward complex structures (MoE) and advanced numerical methods (8-bit quantization), the \"one-size-fits-all\" sharding of existing systems (DeepSpeed, PyTorch FSDP2) has become a bottleneck for both developer velocity and hardware efficiency."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The Core Conflict: Math vs. Memory Layout"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Modern SOTA models are moving away from simple element-wise operations. Techniques like ",
+        {
+          "tag": "strong",
+          "children": [
+            "8-bit Adam"
+          ]
+        },
+        " or ",
+        {
+          "tag": "strong",
+          "children": [
+            "Muon optimizers"
+          ]
+        },
+        " operate on specific 2D blocks (e.g., 32x32 or 128x128 tiles)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Conventional FSDP systems shard tensors based on the number of GPUs. If you have a tensor that doesn't divide perfectly into your GPU count, the system either:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Shards mid-block"
+              ]
+            },
+            ": This forces extra communication to \"re-assemble\" the block for the optimizer."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Pads excessively"
+              ]
+            },
+            ": This wastes memory and inflates collective communication volume."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Existing systems like ",
+        {
+          "tag": "strong",
+          "children": [
+            "PyTorch FSDP2"
+          ]
+        },
+        " also suffer from \"interleaved copy\" overhead, where tensors must be copied out of a contiguous communication buffer into fragmented per-parameter memory addresses, wasting up to 14% of training time."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: Flexibility Meets Performance"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. RaggedShard: The Flexible Foundation"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "veScale-FSDP introduces ",
+        {
+          "tag": "strong",
+          "children": [
+            "RaggedShard"
+          ]
+        },
+        ", a new placement for PyTorch DTensors. Unlike standard sharding, RaggedShard allows:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Custom Granularity"
+              ]
+            },
+            ": Define a \"non-shardable\" atomic unit (e.g., a quantization block)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Uneven Distribution"
+              ]
+            },
+            ": Tensors can be distributed across GPUs in different counts to accommodate prime-numbered dimensions or specific load-balancing needs."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/distributed-3.png",
+          "alt": "RaggedShard Flexibility",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Structure-Aware Planning"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To maximize network utilization, veScale-FSDP treats the arrangement of these \"ragged\" tensors in the communication buffer as an optimization problem. The goal is to minimize padding while ensuring that every shard boundary aligns with a block boundary. The authors formulate this as an NP-hard problem and solve it using a highly efficient ",
+        {
+          "tag": "strong",
+          "children": [
+            "polynomial-time heuristic"
+          ]
+        },
+        " based on Dynamic Programming (DP)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "3. Distributed Buffer (DBuffer)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To eliminate the \"interleaved copy\" tax, the system introduces ",
+        {
+          "tag": "strong",
+          "children": [
+            "DBuffer"
+          ]
+        },
+        ". It provides a persistent address mapping between the global collective buffer and the individual parameters. This enables ",
+        {
+          "tag": "strong",
+          "children": [
+            "zero-copy"
+          ]
+        },
+        " access—the data stays in the buffer for computation, and kernels are fused to reduce CUDA overhead."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/distributed-6.png",
+          "alt": "Distributed Buffer Architecture",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Experimental Validation"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The system was evaluated against DeepSpeed and Megatron-FSDP on massive benchmarks, including LLaMA-3-70B and MoE models."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Throughput"
+              ]
+            },
+            ": veScale-FSDP achieves significantly higher tokens/sec, particularly on MoE models where it outpaces baselines by up to 66% due to better handling of sparse expert communication."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Memory Usage"
+              ]
+            },
+            ": Peak memory is reduced by up to 30%, which is critical for training trillion-parameter models on shared clusters where \"Out of Memory\" (OOM) errors are the primary cause of job failure."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Scalability"
+              ]
+            },
+            ": The system demonstrated linear scaling up to ",
+            {
+              "tag": "strong",
+              "children": [
+                "10,000 GPUs"
+              ]
+            },
+            ", maintaining over 47% Model FLOPS Utilization (MFU) even with complex optimizers like Muon."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/distributed-7.png",
+          "alt": "Throughput and memory per GPU as GPU count increases across three models.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Deep Insight: Why it Matters"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The real value of veScale-FSDP isn't just the raw speed—it's the ",
+        {
+          "tag": "strong",
+          "children": [
+            "decoupling of model code from system code"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In previous high-performance setups (like Megatron-LM), researchers had to \"hack\" the model architecture to fit the parallelization strategy. veScale-FSDP allows a researcher to write standard PyTorch code and use advanced optimizers like ",
+        {
+          "tag": "strong",
+          "children": [
+            "Muon"
+          ]
+        },
+        " with just a few lines of code, while the underlying system handles the complex NP-hard layout logic and zero-copy communication."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Critical Analysis & Future Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway"
+          ]
+        },
+        ": veScale-FSDP proves that we don't need to choose between the flexibility of PyTorch-style FSDP and the performance of specialized Megatron-style setups."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": The current implementation relies on a heuristic for the NP-hard planning problem. While it works for standard Transformers, extremely heterogeneous architectures might still see sub-optimal padding spikes."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Future Work"
+          ]
+        },
+        ": As the industry moves toward mixed-precision (FP8/INT8) and post-training quantization, the ability of the training system to \"understand\" block structures will be the defining factor of SOTA efficiency. veScale-FSDP has set the blueprint for this transition."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "Executive Summary",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The Core Conflict: Math vs. Memory Layout",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: Flexibility Meets Performance",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. RaggedShard: The Flexible Foundation",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Structure-Aware Planning",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. Distributed Buffer (DBuffer)",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "Experimental Validation",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Deep Insight: Why it Matters",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Critical Analysis & Future Outlook",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "veScale-FSDP is a redesigned Fully Sharded Data Parallel system that introduces the RaggedShard abstraction and a structure-aware planning algorithm. It enables high-performance training of LLMs up to 10K GPUs while natively supporting block-wise quantization and non-element-wise optimizers (e.g., Muon, Shampoo)."
+    },
+    {
+      "key": "problem",
+      "value": "Existing FSDP/ZeRO systems use fixed element-wise or row-wise sharding, which creates sharding boundaries that misalign with the 2D blocks required by modern matrix optimizers and quantization methods (e.g., DeepSeek-V3). Prior works often suffer from high memory fragmentation, inefficient tensor copying during collectives, and poor scalability due to unaligned communication buffers."
+    },
+    {
+      "key": "method",
+      "value": "The system introduces RaggedShard, a flexible DTensor placement that allows arbitrary sharding granularity and uneven distribution across devices. It utilizes a DP-based heuristic planning algorithm to minimize buffer padding and maps these tensors to a Distributed Buffer (DBuffer) primitive, which enables zero-copy collectives and fused kernel execution."
+    },
+    {
+      "key": "results",
+      "value": "Evaluations show 5–66% higher throughput and 16–30% lower memory usage compared to PyTorch FSDP2 and DeepSpeed. veScale-FSDP maintains near-linear weak and strong scaling on clusters of up to 10,000 GPUs for models with up to 2.4 trillion parameters."
+    },
+    {
+      "key": "takeaways",
+      "value": "By decoupling sharding granularity from hardware device boundaries through a flexible abstraction, systems can support advanced training algorithms (quantization/matrix optimizers) without sacrificing large-scale hardware efficiency."
+    },
+    {
+      "key": "abstract",
+      "value": "Fully Sharded Data Parallel (FSDP), also known as ZeRO, is widely used for training large-scale models, featuring its flexibility and minimal intrusion on model code. However, current FSDP systems struggle with structure-aware training methods (e.g., block-wise quantized training) and with non-element-wise optimizers (e.g., Shampoo and Muon) used in cutting-edge models (e.g., Gemini, Kimi K2). FSDP's fixed element- or row-wise sharding formats conflict with the block-structured computations. In addition, today's implementations fall short in communication and memory efficiency, limiting scaling to tens of thousands of GPUs. We introduce veScale-FSDP, a redesigned FSDP system that couples a flexible sharding format, RaggedShard, with a structure-aware planning algorithm to deliver both flexibility and performance at scale. veScale-FSDP natively supports efficient data placement required by FSDP, empowering block-wise quantization and non-element-wise optimizers. As a result, veScale-FSDP achieves 5~66% higher throughput and 16~30% lower memory usage than existing FSDP systems, while scaling efficiently to tens of thousands of GPUs."
+    }
+  ],
+  "examples": [
+    "Search for recent papers on structure-aware training and block-wise quantization methods similar to DeepSeek-V3 that impose specific requirements on distributed sharding.",
+    "Which paper first introduced the PyTorch DTensor abstraction, and how have subsequent works like veScale-FSDP modified its placement logic for specialized hardware layouts?",
+    "Explore how non-element-wise optimizers like Shampoo or Muon are being adapted for large-scale distributed training in frameworks other than veScale."
+  ]
+}

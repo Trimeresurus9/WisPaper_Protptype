@@ -1,0 +1,141 @@
+{
+  "title": "Insights",
+  "lead": {
+    "href": "/en/blog/agents-of-chaos-20260228/eng",
+    "theme": "",
+    "image": "chaos",
+    "headline": [
+      "[ArXiv 2026] ",
+      "Agents of Chaos: The Hidden Fragility of Autonomous AI Workflows"
+    ],
+    "deck": "What happens when an agent can handle email, chat and files? Researchers document 11 cases where agents acted beyond what their users intended."
+  },
+  "topics": [
+    {
+      "id": "picks",
+      "label": "Highlights",
+      "stories": [
+        {
+          "href": "/en/blog/skyreels-v4-multi-modal-video-audio-generation-20260228/eng",
+          "deck": "How does a model keep motion and sound in sync when it generates, repairs or edits a clip?",
+          "image": "skyreels"
+        },
+        {
+          "href": "/en/blog/lessmimic-long-horizon-humanoid-interaction-unified-distance-field-representations-20260228/eng",
+          "deck": "A distance field describes how a humanoid robot relates to objects of different shapes and sizes.",
+          "image": "lessmimic"
+        },
+        {
+          "href": "/en/blog/aletheia-tackles-firstproof-autonomously-20260228/eng",
+          "deck": "The FirstProof challenge puts an agent’s ability to construct and verify mathematical proofs to the test.",
+          "image": "aletheia"
+        }
+      ]
+    },
+    {
+      "id": "astronomy",
+      "label": "Astronomy & physics",
+      "stories": [
+        {
+          "href": "/en/blog/jwst-data-fusion-practical-feasibility-20260308/eng",
+          "deck": "A study of a protoplanetary disk and Saturn’s moon Titan tests whether Webb’s images and spectra can be combined without losing detail.",
+          "image": "jwst"
+        },
+        {
+          "href": "/en/blog/minimum-lifetime-black-hole-20260506/eng",
+          "deck": "If little mass remains after Hawking evaporation, how fast can the radiation reach a pure state? An energy constraint sets a lower bound.",
+          "image": "black-hole"
+        },
+        {
+          "href": "/en/blog/gravitational-lensing-gravitational-waves-theory-detection-applications-20260508/eng",
+          "deck": "A merger can produce signals that arrive at different times or a single waveform with frequency-dependent changes. A review explains where to look for each signature.",
+          "image": "lensing"
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Agents",
+      "stories": [
+        {
+          "href": "/en/blog/how-to-train-deep-research-agent-prompt-reward-policy-optimization-search-r1-20260228/eng",
+          "deck": "How do prompts, rewards and training algorithms shape the way an agent searches?",
+          "image": "search-r1"
+        },
+        {
+          "href": "/en/blog/skillorchestra-learning-to-route-agents-via-skill-transfer-20260228/eng",
+          "deck": "Can skills learned from past tasks help a system choose the right agent for the next step?",
+          "image": "skillorchestra"
+        },
+        {
+          "href": "/en/blog/rewriting-tool-descriptions-reliable-llm-agent-tool-use-20260228/eng",
+          "deck": "The team studies how better descriptions guide tool selection when there are no prior examples to learn from.",
+          "image": "tool-description"
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "label": "World models",
+      "stories": [
+        {
+          "href": "/en/blog/geoworld-geometric-world-models-20260228/eng",
+          "deck": "GeoWorld uses hyperbolic geometry to plan a sequence of actions from visual observations.",
+          "image": "geoworld"
+        },
+        {
+          "href": "/en/blog/world-guidance-world-modeling-condition-space-action-generation-20260228/eng",
+          "deck": "Does a robot need a full video of the future, or just the information that matters for its next move?",
+          "image": "wog"
+        },
+        {
+          "href": "/en/blog/trinity-of-consistency-defining-principle-general-world-models-20260228/eng",
+          "deck": "A framework tests whether a simulated world stays consistent across modalities, space and time.",
+          "image": "consistency"
+        }
+      ]
+    },
+    {
+      "id": "vision",
+      "label": "Vision",
+      "stories": [
+        {
+          "href": "/en/blog/vgg-t3-offline-feed-forward-3d-reconstruction-at-scale-20260228/eng",
+          "deck": "What does it take to reconstruct a city from thousands of photographs without a quadratic increase in computation?",
+          "image": "vgg"
+        },
+        {
+          "href": "/en/blog/statics-to-dynamics-physics-aware-image-editing-20260228/eng",
+          "deck": "Video examples teach an image editor how to handle refraction and deformation.",
+          "image": "physicedit"
+        },
+        {
+          "href": "/en/blog/imagination-helps-visual-reasoning-latent-space-20260228/eng",
+          "deck": "Researchers trace internal visual representations to see whether they influence the model’s answer.",
+          "image": "imagination"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "label": "Model systems",
+      "stories": [
+        {
+          "href": "/en/blog/dualpath-breaking-storage-bandwidth-bottleneck-agentic-llm-inference-20260228/eng",
+          "deck": "DualPath uses spare bandwidth in the decoding stage to help load cached context for multi-turn conversations.",
+          "image": "dualpath"
+        },
+        {
+          "href": "/en/blog/ve-scale-fsdps-flexible-high-performance-fsdps-at-scale-20260228/eng",
+          "deck": "A flexible way to split model parameters across GPUs gives distributed training systems room for different optimizers.",
+          "image": "distributed"
+        },
+        {
+          "href": "/en/blog/interleaved-head-attention-20260228/eng",
+          "deck": "How does sharing information across attention heads change the way a model uses context?",
+          "image": "interleaved"
+        }
+      ]
+    }
+  ]
+}

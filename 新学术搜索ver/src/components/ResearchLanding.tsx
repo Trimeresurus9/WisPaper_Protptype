@@ -13,8 +13,9 @@ import {
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { isWisPaperMarketing, marketingFeatureLinks } from './feature-seo/routes';
-import { CommunityLink } from './feature-seo/CommunityLink';
+import { CommunityLink, NavDisclosure, ResourceLinks } from './feature-seo/CommunityLink';
 import { marketingSourceHref } from './feature-seo/sourceRoutes';
+import { WisPaperFooterLinks } from './feature-seo/WisPaperFooterLinks';
 import appLogo from '../assets/3ce02a66a6df7d8cd1f86de17846e94de4e9df61.png';
 import workspacePreview from '../../docs/screenshots/qa/search-shortcut-final.png';
 
@@ -90,10 +91,12 @@ export function ResearchLanding({
   const [openFaq, setOpenFaq] = React.useState(0);
   const [query, setQuery] = React.useState('');
   const isZh = language === 'zh';
+  const wisPaper = isWisPaperMarketing();
   const featureLinks = marketingFeatureLinks(language);
 
   React.useEffect(() => {
     document.title = 'WisPaper: Your AI Academic Agent';
+    if (window.location.hash === '#research-resources') document.getElementById('research-resources')?.scrollIntoView();
   }, []);
 
   const submitSearch = () => onSearch();
@@ -108,7 +111,23 @@ export function ResearchLanding({
 
         <nav className="flex items-center gap-2 text-[13px] text-[#2e3744] min-[850px]:gap-4 min-[850px]:text-sm lg:gap-9" aria-label={isZh ? '官网导航' : 'Site navigation'}>
           <button className="hidden md:block" type="button" onClick={onSearch}>Search</button>
-          <DropdownMenu>
+          {wisPaper ? <NavDisclosure
+            label={<>
+              <Menu className="h-5 w-5 min-[500px]:hidden" aria-hidden="true"/>
+              <span className="sr-only min-[500px]:not-sr-only">{isZh ? '功能' : 'Features'}</span>
+            </>}
+            className="relative [&_summary]:inline-flex [&_summary]:min-h-11 [&_summary]:cursor-pointer [&_summary]:items-center [&_summary]:gap-1 [&_summary]:px-1 max-[499px]:[&_summary>svg:last-child]:hidden"
+          >
+            <div className="absolute left-1/2 grid max-h-[calc(100dvh-76px)] w-max min-w-44 -translate-x-1/2 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 text-sm shadow-lg max-[499px]:-left-8 max-[499px]:translate-x-0">
+              {featureLinks.map(({ href, label }) =>
+                <a key={href} href={href} className="rounded-lg px-3 py-2.5 hover:bg-blue-50">{label}</a>
+              )}
+              <button type="button" className="border-t border-gray-100 px-3 py-2.5 text-left hover:bg-blue-50" onClick={onOpenAgent}>
+                {isZh ? '打开科研 Agent' : 'Open Research Agent'}
+              </button>
+              <a href={`/${language}/desktop`} className="rounded-lg px-3 py-2.5 hover:bg-blue-50">Harness</a>
+            </div>
+          </NavDisclosure> : <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="inline-flex items-center gap-1 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2">
                 <Menu className="h-5 w-5 min-[500px]:hidden" aria-hidden="true"/>
@@ -125,28 +144,14 @@ export function ResearchLanding({
               <DropdownMenuSeparator/>
               <DropdownMenuItem onSelect={onOpenAgent} className="min-h-11 cursor-pointer md:min-h-0">{isZh ? '打开科研 Agent' : 'Open Research Agent'}</DropdownMenuItem>
             </DropdownMenuContent>
-          </DropdownMenu>
-          {isWisPaperMarketing() && (
-            <a href={`/${language}/desktop`} aria-label="WisPaper Harness" className="inline-flex min-h-11 items-center rounded-md hover:text-[#0b6fe0] focus-visible:outline-2 focus-visible:outline-offset-2">
-              Harness
-            </a>
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" className="inline-flex items-center gap-1 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2">
-                {isZh ? '资源' : 'Resources'}
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true"/>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" sideOffset={8} className="min-w-44 rounded-xl bg-white p-1.5 shadow-lg">
-              <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
-                <CommunityLink locale={language} />
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="min-h-11 cursor-pointer md:min-h-0">
-                <a href="#research-resources">{isZh ? '更多资源' : 'More resources'}</a>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
+
+          <NavDisclosure label={isZh ? '资源' : 'Resources'} className="relative [&_summary]:inline-flex [&_summary]:min-h-11 [&_summary]:cursor-pointer [&_summary]:items-center [&_summary]:gap-1 [&_summary]:px-1">
+            <div className="absolute left-1/2 grid max-h-[calc(100dvh-76px)] w-max min-w-44 -translate-x-1/2 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 text-sm shadow-lg [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a:hover]:bg-blue-50">
+              {wisPaper ? <ResourceLinks locale={language} /> : <CommunityLink locale={language} />}
+              <a href="#research-resources">{isZh ? '更多资源' : 'More resources'}</a>
+            </div>
+          </NavDisclosure>
           <button className="hidden md:block" type="button" onClick={onOpenPricing}>Pricing</button>
         </nav>
 
@@ -293,15 +298,15 @@ export function ResearchLanding({
       </main>
 
       <footer id="research-resources" className="bg-[#222831] px-6 py-16 text-white/72">
-        <div className="mx-auto grid max-w-[1120px] gap-10 md:grid-cols-[1.2fr_2fr]">
-          <div>
+        <div className={wisPaper ? 'wp-footer-layout wp-footer-home mx-auto max-w-[1120px]' : 'mx-auto grid max-w-[1120px] gap-10 md:grid-cols-[1.2fr_2fr]'}>
+          <div className="wp-footer-brand">
             <div className="flex items-center gap-2.5 text-white"><img src={appLogo} alt="" className="h-9 w-9 rounded-[10px]" /><span className="font-semibold">WisPaper</span></div>
             <p className="mt-5 max-w-sm text-sm leading-6 text-white/48">{isZh ? '助你一站式完成文献查找、精读分析与知识库搭建。' : 'Complete literature discovery, deep reading, analysis, and knowledge building in one place.'}</p>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {wisPaper ? <WisPaperFooterLinks locale={language} /> : <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {[
               ['Features', ['Scholar Search', 'Scholar QA', 'Agent', 'Library']],
-              ['Resources', ['Surveys', 'Blog', 'FAQ']],
+              ['Resources', ['Surveys', 'Blog']],
               ['Pricing', ['Pricing']],
               ['Desktop App', ['Windows', 'macOS Apple Silicon', 'macOS Intel']],
             ].map(([title, links]) => (
@@ -319,16 +324,19 @@ export function ResearchLanding({
                     return <p key={link}>{link}</p>;
                   })}
                   {title === 'Resources' && <>
-                    <CommunityLink locale={language} className="block hover:text-white" />
+                    <p>FAQ</p><CommunityLink locale={language} className="block hover:text-white" />
                     <a className="block hover:text-white" href={marketingSourceHref('guide',language)}>{isZh ? '选题教程' : 'Research topic guide'}</a>
                     <a className="block hover:text-white" href="/qiewen/zh/home">切问学术</a>
                   </>}
                 </div>
               </div>
             ))}
-          </div>
+          </div>}
         </div>
-        <div className="mx-auto mt-14 flex max-w-[1120px] items-center justify-between border-t border-white/10 pt-6 text-xs text-white/32"><span>© 2026 WisPaper</span><span>Privacy Policy&nbsp;&nbsp;&nbsp; Terms of Service</span></div>
+        <div className="mx-auto mt-14 flex max-w-[1120px] items-center justify-between border-t border-white/10 pt-6 text-xs text-white/32">
+          <span>© 2026 WisPaper</span>
+          {!wisPaper && <span>Privacy Policy&nbsp;&nbsp;&nbsp; Terms of Service</span>}
+        </div>
       </footer>
     </div>
   );

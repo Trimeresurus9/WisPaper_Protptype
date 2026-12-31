@@ -1,0 +1,515 @@
+{
+  "slug": "ve-scale-fsdps-flexible-high-performance-fsdps-at-scale-20260228/zho",
+  "title": "[arXiv 2026] veScale-FSDP：打破分片枷锁，万卡规模下的极致灵活性与性能",
+  "paper": "veScale-FSDP: Flexible and High-Performance FSDP at Scale",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在追求大语言模型（LLM）效能的今天，经典的 FSDP（全分片数据并行）正面临现代算法的挑战。字节跳动提出的 ",
+        {
+          "tag": "strong",
+          "children": [
+            "veScale-FSDP"
+          ]
+        },
+        " 通过创新的 ",
+        {
+          "tag": "strong",
+          "children": [
+            "RaggedShard"
+          ]
+        },
+        " 格式，完美解决了非逐元素优化器（如 Muon）和块状量化（Block-wise Quantization）与分布式分片的冲突。它不仅能显著降低 30% 的内存占用，更在万卡规模下展现出近乎完美的线性扩展性。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "1. 现状之殇：僵化的分片与灵活的算法"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "传统的 FSDP 系统（如 PyTorch FSDP1/2, ZeRO-3）为了简化实现，通常强制要求张量按元素或按行均匀分片。这种“一刀切”的做法在面对以下现代训练技术时显得力不从心："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "矩阵优化器（Muon, Shampoo）"
+              ]
+            },
+            "：这些优化器需要操作完整的 2D 张量块，而不仅仅是离散的元素。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "块状量化（Block-wise Quantization）"
+              ]
+            },
+            "：DeepSeek-V3 等模型采用块量化显著降低显存，但如果分片边界切断了量化块（Quantization Block），则会导致复杂的同步逻辑。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "性能开销"
+              ]
+            },
+            "：FSDP2 虽灵活，但由于非对齐的张量拷贝，导致了高达 14% 的额外开销。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "2. 核心创新：RaggedShard —— 让分片适应算法"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "veScale-FSDP 的核心是重新定义了分片抽象。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "RaggedShard 格式"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "不再强制“均分”，RaggedShard 允许每个设备持有不同数量、不同粒度的“块”（Blocks）。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "粒度感应"
+              ]
+            },
+            "：开发者可以指定分片的最小原子单位（如 32x32 的量化块）。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "灵活分布"
+              ]
+            },
+            "：支持非均匀分布，这对于负载均衡和特定的矩阵运算至关重要。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/distributed-3.png",
+          "alt": "不同分片格式的灵活性对比",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "结构感知规划算法 (Structure-aware Planning)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "灵活分片往往带来 Padding（填充）过多的隐患。作者将缓冲区布局建模为一个 NP-Hard 优化问题，并利用启发式 DP 算法在毫秒级内找到接近最优的排列组合。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "目标"
+              ]
+            },
+            "：最小化全局缓冲区大小，同时满足“块不被切分”和“跨设备负载均衡”。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "3. 性能基石：Distributed Buffer (DBuffer)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "为了榨干硬件性能，veScale-FSDP 引入了 DBuffer 原语，实现了："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "零拷贝 (Zero-copy)"
+              ]
+            },
+            "：通过持久化的地址映射，避免了 AllGather/ReduceScatter 后的冗余数据搬运。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "内核融合 (Kernel Fusion)"
+              ]
+            },
+            "：将多个张量的操作（如 Scale, Add）融合为一个扫一遍显存的操作，减少了 CUDA Kernel 发射带来的空隙。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/distributed-6.png",
+          "alt": "DBuffer 实现高效通信的示意图",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "4. 实验战绩：全方位的降本增效"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在针对 LLaMA-3 和高性能 MoE 模型的测试中，veScale-FSDP 展现了统治级的表现："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "吞吐量"
+              ]
+            },
+            "：在 MoE 模型上比 DeepSpeed 和 PyTorch 原生 FSDP 快 ",
+            {
+              "tag": "strong",
+              "children": [
+                "11%~66%"
+              ]
+            },
+            "。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "内存消耗"
+              ]
+            },
+            "：峰值预留内存降低了 ",
+            {
+              "tag": "strong",
+              "children": [
+                "16%~30%"
+              ]
+            },
+            "，这意味着可以在同等硬件上跑更大的 Batch Size。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "万卡扩展"
+              ]
+            },
+            "：在 8000B 参数的超大规模场景下，保持了近乎线性的弱扩展（Weak Scaling）和强扩展（Strong Scaling）曲线。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/distributed-7.png",
+          "alt": "模型训练吞吐量与每张 GPU 的显存占用随设备数量的变化",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "5. 深度洞察：为何 veScale-FSDP 是未来的必经之路？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "以往的分布式框架往往试图对算法开发者隐藏物理排布，这导致了“木桶效应”。veScale-FSDP 的成功案例（如原生支持 8-bit Adam 和 Muon）证明了："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "抽象的力量"
+              ]
+            },
+            "：将 RaggedShard 集成进 PyTorch 的 DTensor 体系，保留了 SPMD 编程的简洁性，同时开放了对物理布局的精细控制。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "解耦的价值"
+              ]
+            },
+            "：模型结构（Model Definition）与系统优化（System Optimization）的解耦，让算法研究员可以自由尝试非线性优化器，而不用担心在大规模集群上跑不动。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "总结"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "veScale-FSDP 不仅仅是一个更快的 ZeRO 实现，它代表了一种",
+        {
+          "tag": "strong",
+          "children": [
+            "结构感知"
+          ]
+        },
+        "的系统设计新思维。通过 RaggedShard 和高效规划，它为下一代万亿参数模型和更复杂的矩阵优化算法铺平了道路。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "关键词"
+          ]
+        },
+        "：FSDP, RaggedShard, 字节跳动, LLM Scaling, Distributed Optimizer, Muon"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "1. 现状之殇：僵化的分片与灵活的算法",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "2. 核心创新：RaggedShard —— 让分片适应算法",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "RaggedShard 格式",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "结构感知规划算法 (Structure-aware Planning)",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "3. 性能基石：Distributed Buffer (DBuffer)",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "4. 实验战绩：全方位的降本增效",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "5. 深度洞察：为何 veScale-FSDP 是未来的必经之路？",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "总结",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文推出了 veScale-FSDP，一个由字节跳动开发的高性能、低内存开销的 Fully Sharded Data Parallel (FSDP) 系统。通过引入 RaggedShard 分片格式和 DBuffer 原语，该系统在支持 Muon 和 8-bit Adam 等非逐元素（Non-element-wise）优化器的同时，实现了最高 66% 的吞吐提升和 30% 的内存节省。"
+    },
+    {
+      "key": "problem",
+      "value": "现有的 FSDP/ZeRO 系统（如 PyTorch FSDP2, DeepSpeed）采用固定的逐元素或行分片模式，导致其难以兼容结构感知训练（如块状量化、矩阵优化器）。此外，这些系统在大规模扩展（10K+ GPU）时，面临严重的内存碎片化、频繁的张量拷贝以及通信缓冲区对齐导致的效率低下等痛点。"
+    },
+    {
+      "key": "method",
+      "value": "作者设计了 RaggedShard 抽象，允许自定义分片粒度和非均匀分布。为了在灵活分片下保持性能，提出了基于启发式算法的结构感知规划策略（Planning Algorithm），在保证块完整性的前提下最小化 Padding。最后，通过 Distributed Buffer (DBuffer) 实现零拷贝通信和内核融合（Kernel Fusion）。"
+    },
+    {
+      "key": "results",
+      "value": "在 LLaMA-3-70B 和 120B MoE 模型上，veScale-FSDP 较现有系统提升 5%~66% 的吞吐量，并减少 16%~30% 的峰值内存占用。该系统成功支撑了 2.4 万亿参数模型在 1万张 GPU 上的线性扩展训练，且规划算法开销忽略不计（&lt;0.3s）。"
+    },
+    {
+      "key": "takeaways",
+      "value": "解除“模型定义”与“分布式优化”的耦合是关键；RaggedShard 证明了通过灵活的底层张量排布抽象，可以在不牺牲性能的前提下大幅提升分布式系统的算法兼容性。"
+    }
+  ],
+  "examples": [
+    "检索最近一年关于结构感知（Structure-aware）大模型分布式训练优化的 SOTA 论文。",
+    "哪篇论文最早在分布式环境下讨论了张量分片边界对块状量化（Block-wise Quantization）精度的影响？",
+    "调研除了 veScale-FSDP 以外，还有哪些框架通过自定义 DTensor Layout 实现了复杂的并行策略组合？"
+  ]
+}

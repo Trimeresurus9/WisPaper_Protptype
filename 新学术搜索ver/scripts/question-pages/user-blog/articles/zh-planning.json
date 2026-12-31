@@ -1,0 +1,480 @@
+{
+  "slug": "2602-19000v1-20260225/zho",
+  "title": "[Honor & 复旦] MagicAgent：打破 100B 迷思，通用 Agent 规划新 SOTA",
+  "paper": "MagicAgent: Towards Generalized Agent Planning",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在 Agent 领域，\"规划\"（Planning）一直是从被动文本处理器迈向主动智能体的天堑。近日，荣耀（Honor）联合复旦大学推出了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "MagicAgent"
+          ]
+        },
+        " 系列模型。通过创新的合成数据框架和名为 ",
+        {
+          "tag": "strong",
+          "children": [
+            "χPO"
+          ]
+        },
+        " 的强化学习算法，MagicAgent-32B 在多个核心 Agent 指标上横扫 sub-100B 模型，甚至在函数调用和逻辑编排上超越了 GPT-4o 等顶尖闭源模型。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/zh-planning-page_0_block_1.png",
+          "alt": "MagicAgent 性能概览",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "痛点深挖：Agent 训练的“跷跷板效应”"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "为何现有的 LLM 在处理复杂 Agent 任务时依然显得力不从心？作者指出两个核心矛盾："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "数据孤岛与稀缺性"
+              ]
+            },
+            "：开发者往往针对单一场景（如工具调用）优化，缺乏覆盖“任务分解 -> 工具选型 -> 执行监控 -> 动态纠偏”全链路的高质量数据。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "多任务干扰"
+              ]
+            },
+            "：Agent 需要同时学习严谨的逻辑编排（DAG 结构）和灵活的自然语言调度。简单的多任务混合训练会导致“跷跷板效应”——由于梯度方向不一致，模型往往顾此失彼。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology：MagicAgent 的双重炼金术"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. 五维合成数据流水线"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "MagicAgent 不再依赖昂贵的人工标注，而是构建了一套自动化的“数据工厂”，涵盖："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "层次化任务分解 (Hierarchical Decomposition)"
+              ]
+            },
+            "：将复杂意图拆解为原子 API 调用。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "工具增强规划 (Tool-Augmented)"
+              ]
+            },
+            "：引入 API 模拟器，构建 (Reasoning + Acting) 的轨迹。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "多约束调度 (Multi-Constraint)"
+              ]
+            },
+            "：将行程规划等建模为 CSP 问题生成数据。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "逻辑编排 (Logic Orchestration)"
+              ]
+            },
+            "：利用 DAG 结构处理分支逻辑。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "长程执行 (Long-Horizon)"
+              ]
+            },
+            "：强化模型在多轮对话中的状态追踪能力。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. χPO：平衡探索与利用的强化学习"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在强化学习（RL）阶段，作者提出了 ",
+        {
+          "tag": "strong",
+          "children": [
+            "χPO (eXploration-eXploitation Policy Optimization)"
+          ]
+        },
+        "。其物理直觉在于："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "思考级熵正则项"
+              ]
+            },
+            "：在模型“思考”阶段（",
+            {
+              "tag": "code",
+              "children": [
+                "<think>"
+              ]
+            },
+            " 标签内）允许更高的随机性，鼓励生成多样的推理路径。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "动作级熵约束"
+              ]
+            },
+            "：在最终“动作”生成时实施更严格的约束，确保决策的果断性。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "信息瓶颈 (Information Bottleneck)"
+              ]
+            },
+            "：剔除冗余推理，只保留对决策最有助益的信息。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/zh-planning-page_10_block_0.png",
+          "alt": "MagicAgent 训练框架",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "实验与结果：小模型也能有大智慧"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在多项严苛的 Benchmark 下，MagicAgent 展示了极强的统治力："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "BFCL-v3 (函数调用)"
+              ]
+            },
+            "：MagicAgent-32B 准确率达 86.9%，显著领先 GPT-4o 的 66.9%。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "NaturalPlan (自然语言规划)"
+              ]
+            },
+            "：在复杂的行程与会议安排任务中，MagicAgent 以 55.9% 的准确率甚至压制了同门“巨无霸” Qwen3-Max。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "消融实验验证"
+              ]
+            },
+            "：实验证明，如果不采用 CHI-PO 的熵平滑机制，模型在长程任务（τ2-Bench）中极易陷入循环或崩溃。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/zh-planning-page_21_block_2.png",
+          "alt": "MagicAgent 在线与离线强化学习的奖励随训练步数的变化",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "深度洞察：MoE 系列的端侧潜力"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "值得注意的是，MagicAgent 的 MoE 版本（30B-A3B）在保持同等性能的同时，推理延迟降低了近一倍。这对于像荣耀这样的终端厂商至关重要——它意味着强大的 Agent 规划能力可以被真正部署到手机端侧，由模型自主控制 Intent-Routing（意图路由），实现真正的个人智能助理。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "总结"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "MagicAgent 的成功告诉我们：Agent 能力的本质不在于参数量的无限堆砌，而在于",
+        {
+          "tag": "strong",
+          "children": [
+            "数据结构的严谨性"
+          ]
+        },
+        "与",
+        {
+          "tag": "strong",
+          "children": [
+            "训练目标的多样性平衡"
+          ]
+        },
+        "。通过 χPO 算法对推理过程的微观调控，MagicAgent 为我们展示了一个具备常识推理、工具调用和多步骤规划能力的智能体雏形。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "局限性"
+          ]
+        },
+        "：虽然目前在文本逻辑规划表现优异，但针对多模态环境下的具身智能（Embodied AI）反馈闭环仍有待进一步结合。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "痛点深挖：Agent 训练的“跷跷板效应”",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology：MagicAgent 的双重炼金术",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. 五维合成数据流水线",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. χPO：平衡探索与利用的强化学习",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "实验与结果：小模型也能有大智慧",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "深度洞察：MoE 系列的端侧潜力",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "总结",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文推出了 MagicAgent 系列大模型（包括 32B 稠密版和 30B MoE 版），旨在通过统一框架解决智能体泛化规划难题。核心方法涵盖了轻量级可扩展的合成数据生成框架以及集成了监督微调（SFT）与多目标强化学习（RL）的两阶段训练范式，在 Worfbench 和 BFCL-v3 等多个主流 Agent 榜单上取得了超越 GPT-4o 和 DeepSeek-V3 的 SOTA 成就。"
+    },
+    {
+      "key": "problem",
+      "value": "现有 Agent 模型主要面临两大瓶颈：首先，高质量、多样化的 Agent 交互数据极度稀缺，传统沙盒模拟成本极高；其次，在处理异构任务（如工具调用与日程规划）时存在“跷跷板效应”（Seesaw Effect），即多任务联合训练时容易产生梯度干扰，导致各领域性能无法同时优化。"
+    },
+    {
+      "key": "method",
+      "value": "作者提出了一个五维度的合成数据生成系统（涵盖任务分解、工具增强、约束调度、逻辑编排和长时执行）。训练上，采用了独创的两阶段优化：第一阶段利用 NovelSum 度量确保数据多样性进行 SFT；第二阶段引入了 χPO 算法，通过 Token 级熵正则化平衡探索与利用，并在 MoE 架构中实施全局负载均衡策略，确保专家分工明确。"
+    },
+    {
+      "key": "results",
+      "value": "MagicAgent-32B 在 BFCL-v3 函数调用评估中达到 86.9% 的平均准确率（超过 Qwen3-Max 82.5%），在 NaturalPlan 调度任务中以 55.9% 优于 GPT-5.2 的 39.4-53.7%。同时，其 MoE 版本相比稠密模型将推理延迟降低了高达 54.7%，且在长时执行任务 τ2-Bench 上保持了极强的稳健性。"
+    },
+    {
+      "key": "takeaways",
+      "value": "这项工作证明了通过精细化的合成数据流水线和针对性的强化学习正则化，中等参数规模（30B 级别）的模型可以在智能体规划能力上超越千亿级通用模型，是通向通用 Agent Foundation Model 的重要一步。"
+    },
+    {
+      "key": "abstract",
+      "value": "The evolution of Large Language Models (LLMs) from passive text processors to autonomous agents has established planning as a core component of modern intelligence. However, achieving generalized planning remains elusive, not only by the scarcity of high-quality interaction data but also by inherent conflicts across heterogeneous planning tasks. These challenges result in models that excel at isolated tasks yet struggle to generalize, while existing multi-task training attempts suffer from gradient interference. In this paper, we present MagicAgent, a series of foundation models specifically designed for generalized agent planning. We introduce a lightweight and scalable synthetic data framework that generates high-quality trajectories across diverse planning tasks, including hierarchical task decomposition, tool-augmented planning, multi-constraint scheduling, procedural logic orchestration, and long-horizon tool execution. To mitigate training conflicts, we propose a twostage training paradigm comprising supervised fine-tuning followed by multi-objective reinforcement learning over both static datasets and dynamic environments. Empirical results demonstrate that MagicAgent-32B and MagicAgent-30B-A3B deliver superior performance, achieving accuracies of 75.1% on Worfbench, 55.9% on NaturalPlan, 57.5% on τ 2-Bench, 86.9% on BFCL-v3, and 81.2% on ACEBench, as well as strong results on our in-house MagicEval benchmarks. These results substantially outperform existing sub-100B models and even surpass leading closed-source models."
+    }
+  ],
+  "examples": [
+    "查找并分析最近一年内采用类似 χPO 的熵正则化方法来优化 LLM Agent 探索效率的相关论文。",
+    "追溯 NovelSum 数据采样算法的理论来源，并探讨其与传统多样性筛选方法（如 K-Center 聚类）的性能差异。",
+    "调研目前业界将高性能 MoE 架构 Agent 模型部署在端侧设备（如手机或智能穿戴）的最新技术路线与优化案例。"
+  ]
+}

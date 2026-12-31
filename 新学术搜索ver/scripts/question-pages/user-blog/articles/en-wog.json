@@ -1,0 +1,571 @@
+{
+  "slug": "world-guidance-world-modeling-condition-space-action-generation-20260228/eng",
+  "title": "[ICML 2026] WoG: Solving the Precision-Efficiency Trade-off in World Modeling for Action Generation",
+  "paper": "World Guidance: World Modeling in Condition Space for Action Generation",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "World Guidance (WoG)"
+          ]
+        },
+        " is a transformative VLA framework that moves away from predicting \"what the future looks like\" (pixels) towards \"what conditions the future imposes\" (latent features). By injecting compressed future observations into the action inference pipeline during training, it allows a robot to \"foresee\" dynamics—like the way a towel will deform or how a microwave door swings—leading to a ",
+        {
+          "tag": "strong",
+          "children": [
+            "69.4% success rate in simulation"
+          ]
+        },
+        " and superior generalization in real-world deployments."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The \"Information Bottleneck\" in Robotics"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The robotics community is currently split between two paradigms for world modeling:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Exemplar World Models"
+              ]
+            },
+            ": These try to predict future video frames. While rich in detail, they are computationally heavy and full of \"noise\" (like background textures) that doesn't help with moving a robotic arm."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Latent Action Models"
+              ]
+            },
+            ": These compress actions into abstract tokens. While efficient, they often lose the fine-grained spatial information needed for delicate tasks like \"Stacking a Green Block.\""
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "WoG's Insight:"
+          ]
+        },
+        " The optimal predictive space for a robot isn't a picture; it's a ",
+        {
+          "tag": "strong",
+          "children": [
+            "condition"
+          ]
+        },
+        ". If we know the ",
+        {
+          "tag": "em",
+          "children": [
+            "features"
+          ]
+        },
+        " of the future that are sufficient to generate the next action, we should predict ",
+        {
+          "tag": "em",
+          "children": [
+            "those features"
+          ]
+        },
+        " instead of the whole image."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Two-Stage \"Self-Guidance\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "WoG employs a clever two-stage curriculum to teach the model how to guide itself:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "Stage I: World Guidance (Learning the Condition)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The framework uses frozen foundation models (",
+        {
+          "tag": "strong",
+          "children": [
+            "DINOv2"
+          ]
+        },
+        " for semantics and ",
+        {
+          "tag": "strong",
+          "children": [
+            "Wan VAE"
+          ]
+        },
+        " for temporal dynamics). A trainable ",
+        {
+          "tag": "strong",
+          "children": [
+            "Q-Former"
+          ]
+        },
+        " acts as an \"information filter,\" querying these models to extract only what matters for the action. These features are injected into the ",
+        {
+          "tag": "strong",
+          "children": [
+            "DiT (Diffusion Transformer)"
+          ]
+        },
+        " action head.\n",
+        {
+          "tag": "img",
+          "src": "local:figures/wog-1.png",
+          "alt": "WoG Overview",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "Stage II: World Inference (Internalizing the Guidance)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "At test time, you don't have the \"future.\" Therefore, in Stage II, the encoder is frozen, and the VLA backbone is trained to ",
+        {
+          "tag": "strong",
+          "children": [
+            "predict the condition representation"
+          ]
+        },
+        " from the ",
+        {
+          "tag": "em",
+          "children": [
+            "current"
+          ]
+        },
+        " image. The model learns to imagine the necessary \"guidance\" internally before generating the action."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experimental Results: Precision & Generalization"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "WoG was tested in the ",
+        {
+          "tag": "strong",
+          "children": [
+            "SIMPLER"
+          ]
+        },
+        " environment across tasks like \"Pick Coke\" and \"Move Near.\" It consistently outperformed heavyweights like Google's ",
+        {
+          "tag": "strong",
+          "children": [
+            "π0"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "OpenVLA"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "table",
+      "children": [
+        {
+          "tag": "thead",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "children": [
+                    "Model"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "Overall Success (Google Robot)"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "Overall Success (WidowX)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "tbody",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "OpenVLA"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "33.8%"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "1.1%"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "π0"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "56.8%"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "27.1%"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "WoG (Ours)"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "69.4%"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "63.5%"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "Real-World Robustness"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In physical tests involving a UR5 arm, WoG excelled in ",
+        {
+          "tag": "strong",
+          "children": [
+            "Out-of-Distribution (OOD)"
+          ]
+        },
+        " settings. When the background or lighting was changed, WoG's success rate remained stable, whereas traditional video-prediction policies (VPP) collapsed. This proves that WoG's \"condition space\" is invariant to visual nuisances."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/wog-table7.png",
+          "alt": "Success rates for WoG and baselines on microwave, pick-and-place and towel-folding tasks.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Scaling with Human Data"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Perhaps the most exciting result is WoG’s ability to learn from ",
+        {
+          "tag": "strong",
+          "children": [
+            "unlabeled human video"
+          ]
+        },
+        ". By predicting the ",
+        {
+          "tag": "em",
+          "children": [
+            "conditions"
+          ]
+        },
+        " of human movement (which are embodiment-agnostic) rather than the exact robot joint angles, WoG can scale using thousands of hours of VR-collected human data. This led to a ",
+        {
+          "tag": "strong",
+          "children": [
+            "42% performance jump"
+          ]
+        },
+        " on Pick & Place tasks when augmented with Universal Manipulation Interface (UMI) data."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Critical Analysis & Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway:"
+          ]
+        },
+        " WoG effectively demonstrates that \"World Modeling\" for robots shouldn't be about generating pretty videos; it should be about predicting the ",
+        {
+          "tag": "strong",
+          "children": [
+            "minimal sufficient latent conditions"
+          ]
+        },
+        " for a task."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations:"
+          ]
+        },
+        " While WoG is excellent at trajectory planning, it still faces challenges in tasks requiring extreme spatial resolution (e.g., millimeter-precise block stacking). This suggests that the next frontier is combining WoG's dynamic foresight with specialized ",
+        {
+          "tag": "strong",
+          "children": [
+            "Spatial Foundation Priors"
+          ]
+        },
+        " to handle fine-grained geometry."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "WoG marks a significant step toward a \"Self-Guided\" VLA that can anticipate the physical consequences of its actions as efficiently as a human does."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The \"Information Bottleneck\" in Robotics",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Two-Stage \"Self-Guidance\"",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "Stage I: World Guidance (Learning the Condition)",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "Stage II: World Inference (Internalizing the Guidance)",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Experimental Results: Precision & Generalization",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Real-World Robustness",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "Scaling with Human Data",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Critical Analysis & Conclusion",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "WoG (World Guidance) is a novel Vision-Language-Action (VLA) framework that achieves state-of-the-art performance in robotic manipulation by mapping future observations into a compact \"condition space.\" It bridges the gap between redundant world models and coarse latent action models, outperforming baselines like OpenVLA and UniVLA in both simulation and real-world experiments."
+    },
+    {
+      "key": "problem",
+      "value": "Current VLAs face a fundamental trade-off: \"World Action Models\" predict high-resolution future images which contain redundant, task-agnostic information that hampers efficiency, while \"Latent Action Models\" compress actions into sparse representations that are too coarse for fine-grained control. There is a lack of a predictive space that is both computationally tractable and sufficiently expressive for precise action guidance."
+    },
+    {
+      "key": "method",
+      "value": "WoG introduces a two-stage training curriculum: First, it uses a Q-Former-based Encoder to project future observations from frozen vision foundations (DINOv2/VAE) into a compact \"condition space\" to guide the action head. Second, the VLA backbone is trained to internally \"self-guide\" by simultaneously predicting these future conditions and actions from current observations, effectively distilling future world dynamics into the model's latent reasoning."
+    },
+    {
+      "key": "results",
+      "value": "In SIMPLER simulation, WoG achieved a 69.4% overall success rate, significantly surpassing π0 (56.8%) and OpenVLA (33.8%). In real-world robotic tasks involving rigid, articulated, and deformable objects (e.g., towel folding), WoG maintained high robustness under Out-of-Distribution (OOD) scenarios like lighting and background changes, where baselines showed drastic performance degradation."
+    },
+    {
+      "key": "takeaways",
+      "value": "Modeling the \"condition space\" rather than raw pixels is the key to efficient world modeling; it allows robots to leverage massive unlabeled human video data to learn embodiment-agnostic dynamics that generalize to diverse robotic platforms."
+    },
+    {
+      "key": "abstract",
+      "value": "Leveraging future observation modeling to facilitate action generation presents a promising avenue for enhancing the capabilities of Vision-Language-Action (VLA) models. However, existing approaches struggle to strike a balance between maintaining efficient, predictable future representations and preserving sufficient fine-grained information to guide precise action generation. To address this limitation, we propose WoG (World Guidance), a framework that maps future observations into compact conditions by injecting them into the action inference pipeline. The VLA is then trained to simultaneously predict these compressed conditions alongside future actions, thereby achieving effective world modeling within the condition space for action inference. We demonstrate that modeling and predicting this condition space not only facilitates fine-grained action generation but also exhibits superior generalization capabilities. Moreover, it learns effectively from substantial human manipulation videos. Extensive experiments across both simulation and real-world environments validate that our method significantly outperforms existing methods based on future prediction. Project page is available at: this https URL"
+    }
+  ],
+  "examples": [
+    "Search for recent papers that utilize \"condition-space\" or task-relevant feature compression instead of full video reconstruction for robotic world models.",
+    "What are the primary theoretical differences between WoG's Q-Former-based condition extraction and the Joint-Embedding Predictive Architecture (JEPA) proposed by Yann LeCun?",
+    "How have research works integrated \"deformable object manipulation\" (like cloth folding) into large-scale VLA pre-training datasets similar to Open X-Embodiment?"
+  ]
+}

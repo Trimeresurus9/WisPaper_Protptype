@@ -2,13 +2,13 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeftRight, ArrowUpRight, Check, Globe2 } from 'lucide-react';
 import { Button } from '../coss-ui/button';
 import { Separator } from '../coss-ui/separator';
-import { featureLabels, featureOrigins, featurePath, featureRoutes, isQiewenHost, canonicalFeatureOrigin, imageFeatureOrigin, type FramePage, type PublicFeatureRoute } from './routes';
-import type { Feature } from './content';
+import { featureLabels, featureOrigins, featurePath, featureRoutes, navigationFeatures, navigationLabel, isQiewenHost, imageFeatureOrigin, type FramePage, type PublicFeatureRoute } from './routes';
+import './wispaper-footer.css';
+import { WisPaperFooterLinks } from './WisPaperFooterLinks';
 import { useFeatureScope } from './FeatureSpecimenScope';
-import { CommunityLink, NavDisclosure } from './CommunityLink';
+import { ResourceLinks, NavDisclosure } from './CommunityLink';
 
-const navigation: Feature[] = ['idea-discovery', 'literature-review', 'paper-review', 'nsfc-proposal'];
-const featureNavigation: PublicFeatureRoute['feature'][] = [...navigation, 'image-to-svg'];
+const featureNavigation: PublicFeatureRoute['feature'][] = [...navigationFeatures, 'image-to-svg'];
 
 // Resolve public-page relative URLs inside the component gallery without using window during SSR.
 export function resolveFeatureHref(href: string, basePath?: string) {
@@ -87,19 +87,19 @@ export function FeaturePageFrame({ page, children, still = false, languageHref }
     <img src={'/feature-seo/' + brand + '.webp'} alt=""/>
     <span>{brand === 'wispaper' ? 'WisPaper' : '切问学术'}</span>
   </a>;
-  const headerTools = feature === 'image-to-pptx' ? [...navigation,feature] as const : featureNavigation;
+  const headerTools = feature === 'image-to-pptx' ? [...navigationFeatures,feature] as const : featureNavigation;
   const appHome = brand === 'qiewen' ? featureOrigins.qiewen + '/app/home' : '/app/home';
   const resourcesLabel = zh ? '资源' : 'Resources';
-  const examples = <CommunityLink locale={locale} active={feature === 'examples'} />;
+  const resources = <ResourceLinks locale={locale} active={feature} />;
   const toolsNav = (mobile: boolean) => <nav className="fs-nav" aria-label={zh ? '科研功能' : 'Research tools'}>
-    {feature === 'desktop' && <a href="#desktop" aria-current="page">Harness</a>}
+    {brand === 'wispaper' && <a href={'/' + locale + '/desktop'} aria-current={feature === 'desktop' ? 'page' : undefined}>Harness</a>}
     {headerTools.map(item => <a key={item} href={link(root + item)} aria-current={item === feature ? 'page' : undefined}>
-      {item === 'image-to-pptx' ? (zh ? '图片转 PPTX' : 'Image to PPTX') : featureLabels[item][locale]}
+      {item === 'image-to-pptx' ? (zh ? '图片转 PPTX' : 'Image to PPTX') : navigationLabel(item, locale, brand)}
     </a>)}
     {brand === 'wispaper' && (mobile
-      ? <div className="fs-mobile-resources"><span>{resourcesLabel}</span>{examples}</div>
+      ? <div className="fs-mobile-resources"><span>{resourcesLabel}</span>{resources}</div>
       : <NavDisclosure className="fs-resources" label={resourcesLabel}>
-          <div className="fs-resource-links">{examples}</div>
+          <div className="fs-resource-links">{resources}</div>
         </NavDisclosure>
     )}
     {mobile && platform && <div className="fs-mobile-resources"><span>{zh ? '切换平台' : 'Switch platform'}</span>{platform}</div>}
@@ -123,21 +123,22 @@ export function FeaturePageFrame({ page, children, still = false, languageHref }
       </div>
     </div></header>
     {preview ? <div>{children}</div> : <main>{children}</main>}
-    <footer className="fs-footer"><div>
+    {brand === 'wispaper' ? <footer className="fs-footer" id={preview ? undefined : 'research-resources'}>
+      <div className="wp-footer-layout">
+        {brandLink}
+        <WisPaperFooterLinks locale={locale} root={preview ? '/' + locale + '/' : root} active={feature} />
+      </div>
+    </footer> : <footer className="fs-footer"><div>
       {brandLink}
       <Separator orientation="vertical" className="fs-footer-divider" aria-hidden="true"/>
       <nav className="fs-footer-features" aria-label={zh ? '全部科研功能' : 'All research tools'}>
         {featureNavigation.map(item => <a key={item} href={link(root + item)} aria-current={feature === item ? 'page' : undefined}>{featureLabels[item][locale]}</a>)}
-        {brand === 'wispaper' && <>
-          <a href="/app/tools/png-to-pptx">{zh ? '图片转 PPTX' : 'Image to PPTX'}</a>
-          <CommunityLink locale={locale} />
-        </>}
       </nav>
       <span className="fs-footer-end">
         <a href={homeHref}>{zh ? '官网首页' : 'Home'}<ArrowUpRight size={13} aria-hidden="true"/></a>
-        <a href={canonicalFeatureOrigin(page) + '/privacy-policy'}>{zh ? '隐私政策' : 'Privacy policy'}</a>
+        <a href={featureOrigins[brand] + '/privacy-policy'}>{zh ? '隐私政策' : 'Privacy policy'}</a>
       </span>
-    </div></footer>
+    </div></footer>}
   </div>;
 }
 

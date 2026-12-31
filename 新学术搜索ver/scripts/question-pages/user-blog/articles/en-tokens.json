@@ -1,0 +1,542 @@
+{
+  "slug": "capability-salience-vector-fine-grained-alignment-of-loss-and-capabilities-for-downstream-task-scaling-law-20260311/eng",
+  "title": "[ACL 2025] Capability Salience Vector: Closing the Gap Between Loss and Reality",
+  "paper": "Capability Salience Vector: Fine-grained Alignment of Loss and Capabilities for Downstream Task Scaling Law",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The industry has long relied on ",
+        {
+          "tag": "strong",
+          "children": [
+            "Scaling Laws"
+          ]
+        },
+        " to predict model performance based on compute and validation loss. However, loss is a \"blunt instrument\"—two models with the same loss can have wildly different IQs. This paper introduces the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Capability Salience Vector (CSV)"
+          ]
+        },
+        ", an optimization-based method that assigns weights to tokens, allowing researchers to predict downstream accuracy (like MMLU or BBH) with unprecedented precision (MSE ~1e-3)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The \"Loss-Performance\" Illusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "For years, we believed that if the validation loss goes down, the model gets \"smarter.\" While generally true, this relationship is brittle. As shown in the authors' experiments, models trained on different data distributions can achieve the same loss but fail on specific reasoning tasks."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The fundamental issue? ",
+        {
+          "tag": "strong",
+          "children": [
+            "Average token loss assumes all tokens are born equal."
+          ]
+        },
+        " Predicting a comma is treated the same as predicting the next step in a mathematical proof. This \"token equality\" masks the development of specific ",
+        {
+          "tag": "strong",
+          "children": [
+            "meta-capabilities"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: Engineering a Better Metric"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors argue that a model's performance on a task ",
+        "T",
+        " is not a function of global loss, but a weighted sum of specific token losses."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Capability Salience Vector (CSV)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "They define a capability score ",
+        "C",
+        "m",
+        "​",
+        " as:\n",
+        "C",
+        "m",
+        "​",
+        "=",
+        "−",
+        "N",
+        "1",
+        "​",
+        "∑",
+        "w",
+        "s",
+        ",",
+        "i",
+        "​",
+        "lo",
+        "g",
+        "p",
+        "(",
+        "x",
+        "i",
+        "​",
+        "∣",
+        "x",
+        "<",
+        "i",
+        "​",
+        ")",
+        "\nWhere ",
+        "w",
+        "s",
+        ",",
+        "i",
+        "​",
+        " is the \"salience\" (importance) of a specific token for a specific capability (e.g., reasoning vs. knowledge)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. The Three-Step Optimization"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To find these weights without human labeling, they use a clever loop:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Extract Weights"
+              ]
+            },
+            ": Use a small \"scoring model\" (InternLM2.5-1.8B) to assign scores to tokens in a validation set."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Fit Scaling Law"
+              ]
+            },
+            ": Use a sigmoidal function to map these weighted scores to known benchmark accuracies of existing models."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Optimize Salience"
+              ]
+            },
+            ": Use backpropagation to update the scoring model so that the predicted accuracy matches the actual accuracy."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/tokens-3.svg",
+          "alt": "The CSV workflow establishes a bridge between raw cross-entropy loss and specific downstream task success.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure: The CSV workflow establishes a bridge between raw cross-entropy loss and specific downstream task success."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experimental Proof: A Tighter Fit"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors tested CSV on over 50 open-source models (Llama 3, Qwen 2, Yi, etc.). The results are striking. Traditional \"All token loss\" looks like a scattered cloud when plotted against accuracy, whereas CSV scores align models into a nearly perfect sigmoidal curve."
+      ]
+    },
+    "\n",
+    {
+      "tag": "table",
+      "children": [
+        {
+          "tag": "thead",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "children": [
+                    "Task"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "CSV MSE (Ours)"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "All Token MSE (Baseline)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "tbody",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "MMLU"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "1.45e-3"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "2.40e-2"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "BBH"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "2.26e-3"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "5.81e-2"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "GSM8K"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "6.32e-3"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "7.46e-2"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/tokens-4.svg",
+          "alt": "Experimental Correlation Comparison",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure: The alignment achieved via CSV allows for highly accurate extrapolations from small models to large-scale deployments."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Deep Insight: What Does the Model \"Value\"?"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "A fascinating case study in the paper visualizes what tokens the CSV considers \"salient\" for reasoning (BBH). The weights focus heavily on ",
+        {
+          "tag": "strong",
+          "children": [
+            "logical connectors and content-heavy tokens"
+          ]
+        },
+        " rather than syntactic fillers. This proves that the optimization is actually identifying the \"hard\" tokens that represent high-level reasoning."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/tokens-14.svg",
+          "alt": "Visualizing Salience Weights",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "(Note: Visual representation of weighted tokens in reasoning tasks.)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Conclusion & Future Impact"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The ",
+        {
+          "tag": "strong",
+          "children": [
+            "Capability Salience Vector"
+          ]
+        },
+        " is a significant step toward making LLM training more \"scientific\" and less \"alchemical.\" Instead of waiting weeks for a 70B model to finish training to see its MMLU score, researchers can now use CSV on early checkpoints or small-scale proxy models to predict the final outcome with high confidence."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": The algorithm's efficiency scales with the length of optimization text, and the choice of \"validation text\" still requires some heuristic selection. However, as compute costs rise, the value of such \"predictive intelligence\" cannot be overstated."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The \"Loss-Performance\" Illusion",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: Engineering a Better Metric",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Capability Salience Vector (CSV)",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. The Three-Step Optimization",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Experimental Proof: A Tighter Fit",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Deep Insight: What Does the Model \"Value\"?",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Conclusion & Future Impact",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This paper introduces the Capability Salience Vector (CSV), a novel metric that aligns LLM validation loss with downstream task performance. By assigning importance weights to specific tokens and fitting a sigmoidal scaling function, the authors significantly improve the predictability of model performance across diverse benchmarks like MMLU and BBH."
+    },
+    {
+      "key": "problem",
+      "value": "Traditional scaling laws rely on average validation loss, which treats all tokens as equally important, leading to a \"capability gap\" where models with identical loss exhibit vastly different downstream performance. Additionally, computational cost (FLOPs) alone is an unreliable predictor when training data distributions shift or when emergent capabilities occur."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose decomposing global loss into token-level contributions using a \"Capability Salience Vector.\" They employ a three-step optimization process: (1) character-level loss mapping for tokenizer alignment, (2) fitting a sigmoidal scaling law function, and (3) optimizing a scoring head (InternLM2.5-1.8B) to identify meta-capabilities essential for specific tasks."
+    },
+    {
+      "key": "results",
+      "value": "Experiments across 6 benchmarks and 50+ open-source models show that CSV reduces performance prediction Mean Squared Error (MSE) to a range of 1e-3 to 1e-4. Compared to standard \"All token loss\" or \"Label token loss\" baselines, CSV provides a significantly tighter correlation between the derived capability score and actual task accuracy."
+    },
+    {
+      "key": "takeaways",
+      "value": "Scaling laws for downstream tasks are better modeled through weighted token importance than raw average loss, providing a robust framework for monitoring model training and predicting the success of large-scale LLMs using small-scale checkpoints."
+    },
+    {
+      "key": "abstract",
+      "value": "Scaling law builds the relationship between training computation and validation loss, enabling researchers to effectively predict the loss trending of models across different levels of computation. However, a gap still remains between validation loss and the model's downstream capabilities, making it untrivial to apply scaling law to direct performance prediction for downstream tasks. The loss typically represents a cumulative penalty for predicted tokens, which are implicitly considered to have equal importance. Nevertheless, our studies have shown evidence that when considering different training data distributions, we cannot directly model the relationship between downstream capability and computation or token loss. To bridge the gap between validation loss and downstream task capabilities, in this work, we introduce Capability Salience Vector, which decomposes the overall loss and assigns different importance weights to tokens to assess a specific meta-capability, aligning the validation loss with downstream task performance in terms of the model's capabilities. Experiments on various popular benchmarks demonstrate that our proposed Capability Salience Vector could significantly improve the predictability of language model performance on downstream tasks."
+    }
+  ],
+  "examples": [
+    "Search for recent papers that explore fine-grained token importance or \"learnability\" to improve the prediction of LLM downstream task performance.",
+    "Who first proposed the sigmoidal scaling law function for language model performance, and how does the Capability Salience Vector modify its inputs?",
+    "Are there any studies applying the concept of \"meta-capabilities\" or weighted loss salience to multimodal scaling laws or reinforcement learning benchmarks?"
+  ]
+}

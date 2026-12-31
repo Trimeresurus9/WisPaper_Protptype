@@ -1,0 +1,635 @@
+{
+  "slug": "aletheia-tackles-firstproof-autonomously-20260228/eng",
+  "title": "[Google DeepMind] Aletheia: The Dawn of Autonomous Mathematical Research",
+  "paper": "Aletheia tackles FirstProof autonomously",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Google DeepMind's ",
+        {
+          "tag": "strong",
+          "children": [
+            "Aletheia"
+          ]
+        },
+        ", powered by ",
+        {
+          "tag": "strong",
+          "children": [
+            "Gemini 3 Deep Think"
+          ]
+        },
+        ", has achieved a milestone in automated reasoning by solving 60% of the ",
+        {
+          "tag": "strong",
+          "children": [
+            "FirstProof"
+          ]
+        },
+        " challenge—a set of ten problems designed by professional mathematicians to be \"AI-hard.\" Moving beyond simple prompt-engineering, Aletheia uses a sophisticated agentic scaffolding to produce publication-quality LaTeX proofs with zero human intervention during the generation phase."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The Challenge of FirstProof"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In early 2026, a group of mathematicians released ",
+        {
+          "tag": "strong",
+          "children": [
+            "FirstProof"
+          ]
+        },
+        ", a collection of 10 research-level questions intended to test whether AI could act as an autonomous researcher. The criteria were strict:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Strict Autonomy"
+              ]
+            },
+            ": No human-in-the-loop for mathematical ideas."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Professional Rigor"
+              ]
+            },
+            ": Proofs must conform to the standards of peer-reviewed journals."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Precise Citations"
+              ]
+            },
+            ": References must include specific statement numbers from arXiv or journals."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Existing models often \"hallucinate\" logical steps or struggle with the sheer scale of the inference required for research-level proofs. Aletheia was designed specifically to tackle this \"reliability bottleneck.\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Aletheia Scaffolding"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Aletheia's secret sauce isn't just a bigger model; it's the ",
+        {
+          "tag": "strong",
+          "children": [
+            "orchestration"
+          ]
+        },
+        ". The system uses a \"Best of 2\" approach across various versions of Gemini 3 Deep Think."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The core of the process involves a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Verification and Extraction Pipeline"
+          ]
+        },
+        ":"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Generation"
+              ]
+            },
+            ": The base model produces a candidate proof."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Critique"
+              ]
+            },
+            ": A reviewer agent (also Deep Think) line-by-line verifies the logic, actively searching for fallacies or \"leaps in logic.\""
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Resolution"
+              ]
+            },
+            ": Depending on the verdict ([CORRECT], [FIXABLE], or [WRONG]), the agent either accepts, autonomously revises, or discards the solution."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/aletheia-workflow.png",
+          "alt": "Aletheia pipeline and expert evaluation",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure: The autonomous pipeline—from raw problem LaTeX to expert-verified solution."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "Key Performance Metrics"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Aletheia managed to solve 6 problems, including open problems like ",
+        {
+          "tag": "strong",
+          "children": [
+            "Problem 7"
+          ]
+        },
+        " (a variation on a theme of Borel regarding semi-simple groups)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "table",
+      "children": [
+        {
+          "tag": "thead",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "children": [
+                    "Problem"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "Result"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "Expert Evaluation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "tbody",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "P2 (Rankin-Selberg)"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "Correct"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "4/4 Experts"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "P7 (Borel Rigidity)"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "Correct"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "3/3 Experts"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "P10 (CP Decomposition)"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "Correct"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "2/2 Experts"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The \"Inference Cost\" (Figure 1) provides a fascinating insight: the model spent significantly more \"thinking time\" on Problem 7—an order of magnitude higher than previous benchmarks. This correlates directly with the problem's status as a formerly open question in mathematics literature."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/aletheia-0.png",
+          "alt": "Inference Cost Plot",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure: Inference-time computation as a proxy for problem difficulty."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "Deep Dive into Problem 10: Outsmarting the Humans"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Perhaps the most impressive feat occurred in ",
+        {
+          "tag": "strong",
+          "children": [
+            "Problem 10"
+          ]
+        },
+        ", involving CP decomposition in an RKHS (Reproducing Kernel Hilbert Space)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Baseline"
+              ]
+            },
+            ": Standard direct solvers cost ",
+            "O",
+            "(",
+            "n",
+            "3",
+            "r",
+            "3",
+            ")",
+            "."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Human SOTA"
+              ]
+            },
+            ": Most expert solutions used an iterative PCG (Preconditioned Conjugate Gradient) approach that scaled with ",
+            "O",
+            "(",
+            "q",
+            ")",
+            " (number of observed entries)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Aletheia's Discovery"
+              ]
+            },
+            ": The agent autonomously derived a precomputation step involving ",
+            {
+              "tag": "strong",
+              "children": [
+                "per-row Gram accumulators"
+              ]
+            },
+            ". This allowed the iterative loop to run in ",
+            "O",
+            "(",
+            "n",
+            "2",
+            "r",
+            "+",
+            "n",
+            "r",
+            "2",
+            ")",
+            ", making it significantly faster for dense datasets where ",
+            "q",
+            "≫",
+            "n",
+            "."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Critical Analysis & Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Aletheia represents a transition from \"Chatbot\" to \"Agent.\" While it couldn't solve all 10 problems (failing on P1, P3, P4, and P6 due to its own \"self-filtering\" reliability mechanism), the 6 it did solve were handled with a level of rigor that fooled expert reviewers."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway"
+          ]
+        },
+        ": We are entering an era where ",
+        {
+          "tag": "strong",
+          "children": [
+            "Inference Scaling"
+          ]
+        },
+        "—letting the model think longer and verify its own work—is the primary driver of capability in formal sciences."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": Aletheia still lacks a \"global\" intuition for which problems are worth solving, and its self-filtering sometimes discards valid but \"unsure\" paths. However, its ability to generate ",
+        "O",
+        "(",
+        "N",
+        ")",
+        "-free algorithms for complex tensor problems suggests that AI will soon be a co-author, not just an assistant, in high-level mathematics."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "For those interested in the raw proofs, DeepMind has released the full prompts and PDF outputs on their public GitHub repository."
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The Challenge of FirstProof",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Aletheia Scaffolding",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "Key Performance Metrics",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "Deep Dive into Problem 10: Outsmarting the Humans",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "Critical Analysis & Conclusion",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This report introduces Aletheia, an autonomous mathematics research agent powered by Gemini 3 Deep Think, which successfully solved 6 out of 10 research-level problems in the inaugural FirstProof challenge. The agent utilizes a specialized multi-agent scaffolding designed for high-precision mathematical reasoning and formal LaTeX output generation."
+    },
+    {
+      "key": "problem",
+      "value": "Current AI models struggle with \"research-level\" mathematics that requires extreme rigor, complex multi-step logical chaining, and adherence to specific citation standards. Existing benchmarks often fail to capture the autonomy required for genuine discovery, where human experts usually intervene to fix technical gaps or reformat proofs."
+    },
+    {
+      "key": "method",
+      "value": "Aletheia employs a \"Best of 2\" agentic strategy with a specialized verification and extraction pipeline. It uses \"Deep Think\" base models to generate candidate proofs, which are then passed through a rigorous autonomous verifier that checks for logical fallacies and generates corrected LaTeX code without human intervention."
+    },
+    {
+      "key": "results",
+      "value": "Aletheia solved 60% of the FirstProof problems (P2, P5, P7, P8, P9, P10) with near-unanimous expert agreement on 5 of them. Notably, for Problem 10, the agent autonomously derived a precomputation step that optimized the PCG loop complexity from O(q) to O(n²r + nr²), outperforming existing human-designed solutions."
+    },
+    {
+      "key": "takeaways",
+      "value": "The success of Aletheia demonstrates that large-scale inference-time computation (scaling) combined with rigorous agentic self-filtering is a viable path toward autonomous scientific discovery and verifiable mathematical research."
+    },
+    {
+      "key": "abstract",
+      "value": "We report the performance of Aletheia (Feng et al., 2026b), a mathematics research agent powered by Gemini 3 Deep Think, on the inaugural FirstProof challenge. Within the allowed timeframe of the challenge, Aletheia autonomously solved 6 problems (2, 5, 7, 8, 9, 10) out of 10 according to majority expert assessments; we note that experts were not unanimous on Problem 8 (only). For full transparency, we explain our interpretation of FirstProof and disclose details about our experiments as well as our evaluation. Raw prompts and outputs are available at this https URL."
+    }
+  ],
+  "examples": [
+    "Examine the latest SOTA results on the FirstProof challenge by other autonomous agents or human-AI hybrid teams.",
+    "Which paper first introduced the \"Aletheia\" agent architecture, and how does its \"scaffolding\" differ from standard Chain-of-Thought prompting?",
+    "Investigate how Gemini 3 Deep Think has been applied to other formal verification tasks such as Lean or Isabelle theorem proving."
+  ]
+}

@@ -1,0 +1,676 @@
+{
+  "slug": "lessmimic-long-horizon-humanoid-interaction-unified-distance-field-representations-20260228/eng",
+  "title": "[NeurIPS 2026] LessMimic: Breaking the Geometry Barrier in Humanoid Interaction",
+  "paper": "LessMimic: Long-Horizon Humanoid Interaction with Unified Distance Field Representations",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "Executive Summary"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "TL;DR"
+          ]
+        },
+        ": LessMimic is a breakthrough in humanoid embodied intelligence that moves away from rigid \"motion-tracking\" scripts. By conditioning a single whole-body policy on ",
+        {
+          "tag": "strong",
+          "children": [
+            "Distance Fields (DF)"
+          ]
+        },
+        ", the robot \"feels\" the geometry of objects. This allows a single policy to pick up boxes of any size, sit on various chairs, and chain up to 40 different tasks together—all while being able to recover from human interference in real-time."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Background Positioning"
+          ]
+        },
+        ": This work addresses the \"generalization gap\" in humanoid robotics. Most SOTA models are either too rigid (Reference-based) or too specialized (Task-specific). LessMimic sits at the intersection of ",
+        {
+          "tag": "strong",
+          "children": [
+            "Geometry-Aware Perception"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "Whole-Body Reinforcement Learning"
+          ]
+        },
+        ", providing a scalable blueprint for \"Generalist\" robots."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "1. The Problem: The \"Geometry Specialist\" Trap"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Why can't current humanoids just \"pick up a box\"?"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Reference-Based Failure"
+              ]
+            },
+            ": Current models like ",
+            {
+              "tag": "em",
+              "children": [
+                "DeepMimic"
+              ]
+            },
+            " or ",
+            {
+              "tag": "em",
+              "children": [
+                "ResMimic"
+              ]
+            },
+            " track human motion data. If the box in the real world is 10cm wider than the one in the training data, the hand trajectories miss the target or cause a collision. The robot is tracking a ",
+            {
+              "tag": "em",
+              "children": [
+                "path"
+              ]
+            },
+            ", not an ",
+            {
+              "tag": "em",
+              "children": [
+                "interaction"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "The Reward Engineering Nightmare"
+              ]
+            },
+            ": Reference-free methods often require handcrafted rewards for every tiny movement. You can't easily tell a robot to \"push, then pick up, then carry\" because the rewards for \"pushing\" conflict with \"carrying.\""
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "2. The Solution: Distance Fields (DF) as a Sense of Touch"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors argue that the robot shouldn't care about absolute coordinates. It should care about its ",
+        {
+          "tag": "strong",
+          "children": [
+            "spatial relationship"
+          ]
+        },
+        " to the object surface."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "The Physics Intuition"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Using the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Distance Field (Φ)"
+          ]
+        },
+        ", the robot perceives:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Surface Distance"
+              ]
+            },
+            ": How far is the hand from the box?"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Surface Gradient"
+              ]
+            },
+            ": What is the \"normal\" direction to the surface?"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Velocity Decomposition"
+              ]
+            },
+            ": Is the hand moving ",
+            {
+              "tag": "em",
+              "children": [
+                "towards"
+              ]
+            },
+            " the surface (approach) or ",
+            {
+              "tag": "em",
+              "children": [
+                "along"
+              ]
+            },
+            " the surface (sliding)?"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "By encoding these into a ",
+        {
+          "tag": "strong",
+          "children": [
+            "VAE (Variational Auto-Encoder)"
+          ]
+        },
+        ", the robot gains a \"interaction latent\" that looks the same whether it's grabbing a small sphere or a large crate."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/lessmimic-3.png",
+          "alt": "The LessMimic Architecture",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "3. Methodology: Training the Generalist"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "LessMimic uses a sophisticated ",
+        {
+          "tag": "strong",
+          "children": [
+            "Three-Stage Pipeline"
+          ]
+        },
+        ":"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Pre-training (Stable Initialization)"
+              ]
+            },
+            ": Uses Behavior Cloning to \"teach\" the robot basic movements from human data, but forces the robot to look only at DF-features, not the human references."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Adversarial Interaction Priors (AIP)"
+              ]
+            },
+            ": This is the \"secret sauce.\" An RL discriminator is trained to tell if an interaction \"looks right\" geometrically. If the robot's contact patterns match the ",
+            {
+              "tag": "em",
+              "children": [
+                "style"
+              ]
+            },
+            " of valid interactions, it gets a reward. This allows the robot to adapt to ",
+            {
+              "tag": "strong",
+              "children": [
+                "unseen shapes"
+              ]
+            },
+            " without new labels."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Visual Distillation"
+              ]
+            },
+            ": To move away from expensive MoCap (Motion Capture), the \"privileged\" geometry data is distilled into a policy that only uses ",
+            {
+              "tag": "strong",
+              "children": [
+                "egocentric depth cameras"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/lessmimic-4.png",
+          "alt": "Distance field extraction, VAE encoding and reinforcement learning in LessMimic.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "4. Evidence of Breakthrough: Scaling and Composing"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The experiments prove that LessMimic isn't just a marginal improvement; it's a qualitative shift."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "Geometric Robustness"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "While baselines like ",
+        {
+          "tag": "strong",
+          "children": [
+            "HDMI"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "ResMimic"
+          ]
+        },
+        " see their success rates drop to 0% when an object is scaled to 0.4x or 1.6x of its original size, LessMimic maintains ",
+        {
+          "tag": "strong",
+          "children": [
+            "80-100% success"
+          ]
+        },
+        ". It recognizes the ",
+        {
+          "tag": "em",
+          "children": [
+            "local geometry"
+          ]
+        },
+        " of contact, making size irrelevant."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/lessmimic-table2.png",
+          "alt": "Task success and hand contact rates across object scales in simulation.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-8",
+      "children": [
+        "The \"Marathon\" of Tasks"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Perhaps most impressively, the unified representation allows ",
+        {
+          "tag": "strong",
+          "children": [
+            "Long-Horizon Skill Composition"
+          ]
+        },
+        ". Because the policy is conditioned on the goal and the current geometry, it can transition from \"Push\" to \"Pick\" to \"Carry\" naturally. In tests, it completed sequences of ",
+        {
+          "tag": "strong",
+          "children": [
+            "40 consecutive tasks"
+          ]
+        },
+        " without resetting—a feat previously impossible for single-policy humanoid models."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "5. Critical Analysis & Future Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Why it works"
+          ]
+        },
+        ": By projecting global velocities into local surface coordinates (Normal vs. Tangent), the authors have found a \"Universal Language\" for contact. It mimics how humans don't need to know the exact GPS coordinates of a coffee cup to grab it; we just respond to its surface as we get close."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ":"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Articulated Objects"
+              ]
+            },
+            ": Currently handles rigid shapes. Opening doors or drawers (articulated) is the next frontier."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Occlusion"
+              ]
+            },
+            ": In vision-only mode, if the robot's hands block the camera's view of the object, performance drops."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Final Takeaway"
+          ]
+        },
+        ": LessMimic proves that for humanoid robots to leave the lab and enter the home, we must stop teaching them ",
+        {
+          "tag": "strong",
+          "children": [
+            "how to move"
+          ]
+        },
+        " and start teaching them ",
+        {
+          "tag": "strong",
+          "children": [
+            "how to interact with geometry"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/lessmimic-2.png",
+          "alt": "Real World Skill Composition",
+          "children": []
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "Executive Summary",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "1. The Problem: The \"Geometry Specialist\" Trap",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "2. The Solution: Distance Fields (DF) as a Sense of Touch",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "The Physics Intuition",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "3. Methodology: Training the Generalist",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "4. Evidence of Breakthrough: Scaling and Composing",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Geometric Robustness",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "The \"Marathon\" of Tasks",
+      "sub": true
+    },
+    {
+      "id": "section-9",
+      "title": "5. Critical Analysis & Future Outlook",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "The paper introduces LessMimic, a reference-free framework for long-horizon humanoid interaction. By utilizing a Distance Field (DF) representation for geometric cues, it achieves a single unified policy capable of PickUp, SitStand, Push, and Carry tasks, reaching 80–100% success rates across varying object scales (0.4x to 1.6x)."
+    },
+    {
+      "key": "problem",
+      "value": "Existing humanoid interaction methods are often \"geometry-specialists\": reference-based methods tie motions to specific object shapes, failing on novel geometries, while reference-free methods rely on task-specific rewards that prevent skill composition. The core challenge is finding a representation that decouples interaction logic from specific motion patterns and object scales."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose a Unified Distance Field (DF) representation that decomposes link velocities into surface normals and tangents. This history-dependent geometric feature is encoded via a VAE and trained through a three-stage pipeline (Behavior Cloning, RL with Adversarial Interaction Priors (AIP), and Visual Distillation) to create a policy that responds to local geometry rather than memorized trajectories."
+    },
+    {
+      "key": "results",
+      "value": "LessMimic outperforms baselines in generalization, maintaining high success where others collapse (e.g., 90%+ on PickUp at extreme scales). It demonstrates unprecedented long-horizon composition, successfully executing sequences of up to 40 heterogeneous tasks (62.1% success on 5-task chains) and recovering from physical perturbations in real-world deployments."
+    },
+    {
+      "key": "takeaways",
+      "value": "Shifting from motion-centric to geometry-centric representations (like DFs) is the key to creating \"generalist\" humanoid agents that can compose skills and adapt to unstructured environments without retraining."
+    },
+    {
+      "key": "abstract",
+      "value": "Humanoid robots that autonomously interact with physical environments over extended horizons represent a central goal of embodied intelligence. Existing approaches rely on reference motions or task-specific rewards, tightly coupling policies to particular object geometries and precluding multi-skill generalization within a single framework. A unified interaction representation enabling reference-free inference, geometric generalization, and long-horizon skill composition within one policy remains an open challenge. Here we show that Distance Field (DF) provides such a representation: LessMimic conditions a single whole-body policy on DF-derived geometric cues--surface distances, gradients, and velocity decompositions--removing the need for motion references, with interaction latents encoded via a Variational Auto-Encoder (VAE) and post-trained using Adversarial Interaction Priors (AIP) under Reinforcement Learning (RL). Through DAgger-style distillation that aligns DF latents with egocentric depth features, LessMimic further transfers seamlessly to vision-only deployment without motion capture (MoCap) infrastructure. A single LessMimic policy achieves 80--100% success across object scales from 0.4x to 1.6x on PickUp and SitStand where baselines degrade sharply, attains 62.1% success on 5 task instances trajectories, and remains viable up to 40 sequentially composed tasks. By grounding interaction in local geometry rather than demonstrations, LessMimic offers a scalable path toward humanoid robots that generalize, compose skills, and recover from failures in unstructured environments."
+    }
+  ],
+  "examples": [
+    "Search for recent papers using Signed Distance Fields (SDF) or Distance Fields for real-time reinforcement learning in robotic maniupulation and whole-body control.",
+    "Which paper first introduced Adversarial Motion Priors (AMP) for humanoid control, and how does this paper's Adversarial Interaction Prior (AIP) mathematically differ in its discriminator input?",
+    "Explore research that applies DAgger-style distillation to transfer privileged geometric information to egocentric vision-based policies for humanoid robots."
+  ]
+}

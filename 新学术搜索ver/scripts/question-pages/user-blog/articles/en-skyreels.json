@@ -1,0 +1,584 @@
+{
+  "slug": "skyreels-v4-multi-modal-video-audio-generation-20260228/eng",
+  "title": "[Technical Breakdown] SkyReels-V4: Generating and Editing Video with Synchronized Audio",
+  "paper": "SkyReels-V4: Multi-modal Video-Audio Generation, Inpainting and Editing model",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkyReels-V4 combines video and audio generation, inpainting and editing in a single architecture. It accepts images, clips, masks and audio references, and can produce up to 15 seconds of video at 1080p and 32 frames per second."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The Evolution: From Silent Clips to Synchronized \"Talkies\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Historically, the AI video field has treated sight and sound as disjointed problems. Most pipelines generated video first and added \"hallucinated\" audio later, resulting in jarring mismatches. SkyReels-V4 solves this by treating audio and video as two sides of the same coin, processed through a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Dual-Stream MMDiT"
+          ]
+        },
+        " (Multimodal Diffusion Transformer)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-3",
+      "children": [
+        "Why Previous SOTA Failed"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Asynchrony"
+              ]
+            },
+            ": Cross-attention \"adapters\" weren't deep enough to align temporal rhythms (e.g., footsteps, speech)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Task Fragmentation"
+              ]
+            },
+            ": You needed one model for I2V, another for editing, and a third for audio."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Resolution Bottlenecks"
+              ]
+            },
+            ": Directly generating 1080p video with full attention is computationally suicidal."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "1. Methodology: The Dual-Stream Architecture"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The core of SkyReels-V4 is a symmetric twin-backbone design. Both the video and audio branches utilize a shared MLLM (Multimodal Large Language Model) text encoder. This allows the model to \"understand\" complex instructions like: ",
+        {
+          "tag": "em",
+          "children": [
+            "\"Person A speaks [dialogue] in the style of [reference_video].\""
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "Bidirectional Alignment"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To ensure the audio \"hears\" the video and vice-versa, each transformer block incorporates ",
+        {
+          "tag": "strong",
+          "children": [
+            "paired bidirectional cross-attention"
+          ]
+        },
+        ". Because audio and video have different temporal resolutions (21 frames vs. 218 audio tokens), the authors utilize ",
+        {
+          "tag": "strong",
+          "children": [
+            "RoPE (Rotary Positional Embeddings) scaling"
+          ]
+        },
+        " to align the frequencies."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skyreels-0.svg",
+          "alt": "The Dual-Stream MMDiT architecture showing the flow between Video, Audio, and Text modalities.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 1: The Dual-Stream MMDiT architecture showing the flow between Video, Audio, and Text modalities."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "2. Unification via Channel Concatenation"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Perhaps the cleverest insight in SkyReels-V4 is its ",
+        {
+          "tag": "strong",
+          "children": [
+            "Inpainting-Centric formulation"
+          ]
+        },
+        ". By concatenating the noisy latent with a conditional frame (I) and a binary mask (M), the model treats all tasks as specialized inpainting:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "T2V"
+              ]
+            },
+            ": Mask is all 0s."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "I2V"
+              ]
+            },
+            ": Mask conditions the first frame."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Editing"
+              ]
+            },
+            ": Mask isolates the region to be modified (e.g., removing a watermark or changing a shirt color)."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "This allows one model to handle heterogeneous workflows without switching weights or architectures."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "3. Breaking the Resolution Barrier: The Refiner Strategy"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Generating 1080p video at 32 FPS requires immense memory. SkyReels-V4 bypasses this with a two-stage ",
+        {
+          "tag": "strong",
+          "children": [
+            "Joint Generation"
+          ]
+        },
+        " strategy:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Base Model"
+              ]
+            },
+            ": Generates a low-resolution full sequence + high-resolution keyframes."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Refiner (VSR + Interpolation)"
+              ]
+            },
+            ": Uses ",
+            {
+              "tag": "strong",
+              "children": [
+                "Video Sparse Attention (VSA)"
+              ]
+            },
+            " to upscale the low-res frames and interpolate the gaps between keyframes."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "This \"sparse-to-dense\" approach reduces attention computational costs by approximately ",
+        {
+          "tag": "strong",
+          "children": [
+            "3x"
+          ]
+        },
+        ", making cinematic durations feasible."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skyreels-1.png",
+          "alt": "Refiner Pipeline",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 2: The pipeline for video super-resolution and frame interpolation."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "4. Leaderboard and human evaluation"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "On February 24, 2026, SkyReels-V4 ranked third with an Elo score of 1089 on the Artificial Analysis text-to-video leaderboard with audio (Figure 3 of the paper, v1)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-9",
+      "children": [
+        "Human Evaluation Highlights"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Using the ",
+        {
+          "tag": "strong",
+          "children": [
+            "SkyReels-VABench"
+          ]
+        },
+        " (2000+ prompts), professional evaluators rated the model against Kling 2.6 and Wan 2.6."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Prompt Following"
+              ]
+            },
+            ": Exceptional performance due to the MLLM backbone."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Motion Quality"
+              ]
+            },
+            ": VSA and flow-matching training result in fewer physical \"hallucinations\" (e.g., melting objects)."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skyreels-3.png",
+          "alt": "Human evaluation: overall quality, instruction following, audio–video synchronization, visual quality, motion quality and audio quality.",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Human evaluation: overall quality, instruction following, audio–video synchronization, visual quality, motion quality and audio quality."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-10",
+      "children": [
+        "Conclusion: The Professional Creative's Toolbox"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkyReels-V4 isn't just a toy for generating viral 5-second clips; it is a ",
+        {
+          "tag": "strong",
+          "children": [
+            "foundation model for filmmakers"
+          ]
+        },
+        ". By unifying complex editing (watermark removal, style transfer) with native, synchronized audio, it sets a new baseline for the industry. The move toward ",
+        {
+          "tag": "strong",
+          "children": [
+            "In-Context Learning"
+          ]
+        },
+        "—where you prepend image references directly to the attention sequence—allows for identity-preserving video generation that was previously the stuff of science fiction."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Future Outlook"
+          ]
+        },
+        ": The integration of even more modalities (haptic, depth) and further efficiency in sparse attention could soon lead to real-time, high-fidelity world simulation."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The Evolution: From Silent Clips to Synchronized \"Talkies\"",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Why Previous SOTA Failed",
+      "sub": true
+    },
+    {
+      "id": "section-4",
+      "title": "1. Methodology: The Dual-Stream Architecture",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "Bidirectional Alignment",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "2. Unification via Channel Concatenation",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "3. Breaking the Resolution Barrier: The Refiner Strategy",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "4. Leaderboard and human evaluation",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "Human Evaluation Highlights",
+      "sub": true
+    },
+    {
+      "id": "section-10",
+      "title": "Conclusion: The Professional Creative's Toolbox",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "SkyReels-V4 uses a dual-stream diffusion transformer and a shared encoder to generate, repair and edit video with synchronized audio. It supports up to 1080p resolution, 32 frames per second and 15 seconds of video."
+    },
+    {
+      "key": "problem",
+      "value": "Prior video generation systems were often fragmented, handling visual and acoustic modalities separately, which led to synchronization artifacts and \"lip-speech\" mismatches. Furthermore, existing models typically specialized in either text-to-video generation or specific editing tasks, lacking a unified framework capable of processing diverse multi-modal references (images, masks, audio) simultaneously."
+    },
+    {
+      "key": "method",
+      "value": "The model features a symmetric dual-stream MMDiT with bidirectional cross-attention for tight audio-visual temporal alignment and RoPE scaling to reconcile differing modal resolutions. It unifies varied tasks (I2V, extension, editing) through a channel-concatenation inpainting formulation and leverages in-context learning by prepending visual reference latents to the self-attention sequence."
+    },
+    {
+      "key": "results",
+      "value": "On February 24, 2026, SkyReels-V4 ranked third with an Elo score of 1089 on the Artificial Analysis text-to-video leaderboard with audio (Figure 3 of the paper, v1). The authors also compared instruction following, motion quality and audio synchronization in human evaluations on SkyReels-VABench."
+    },
+    {
+      "key": "takeaways",
+      "value": "This work demonstrates that unifying multi-modal understanding (via MLLM) with a flexible inpainting-based generative framework is the key to creating versatile, production-ready AI video tools that bridge the gap between simple generation and professional-grade editing."
+    },
+    {
+      "key": "abstract",
+      "value": "SkyReels V4 is a unified multi modal video foundation model for joint video audio generation, inpainting, and editing. The model adopts a dual stream Multimodal Diffusion Transformer (MMDiT) architecture, where one branch synthesizes video and the other generates temporally aligned audio, while sharing a powerful text encoder based on the Multimodal Large Language Models (MMLM). SkyReels V4 accepts rich multi modal instructions, including text, images, video clips, masks, and audio references. By combining the MMLMs multi modal instruction following capability with in context learning in the video branch MMDiT, the model can inject fine grained visual guidance under complex conditioning, while the audio branch MMDiT simultaneously leverages audio references to guide sound generation. On the video side, we adopt a channel concatenation formulation that unifies a wide range of inpainting style tasks, such as image to video, video extension, and video editing under a single interface, and naturally extends to vision referenced inpainting and editing via multi modal prompts. SkyReels V4 supports up to 1080p resolution, 32 FPS, and 15 second duration, enabling high fidelity, multi shot, cinema level video generation with synchronized audio. To make such high resolution, long-duration generation computationally feasible, we introduce an efficiency strategy: Joint generation of low resolution full sequences and high-resolution keyframes, followed by dedicated super-resolution and frame interpolation models. To our knowledge, SkyReels V4 is the first video foundation model that simultaneously supports multi-modal input, joint video audio generation, and a unified treatment of generation, inpainting, and editing, while maintaining strong efficiency and quality at cinematic resolutions and durations."
+    }
+  ],
+  "examples": [
+    "Find recent papers that utilize dual-stream Diffusion Transformers for joint audio-video synthesis to solve temporal synchronization issues.",
+    "Which paper first introduced the MMDiT architecture for multi-modal alignment, and how does SkyReels-V4's bidirectional cross-attention mechanism improve upon that foundation?",
+    "Explore research applying Video Sparse Attention (VSA) or similar hierarchical attention mechanisms to high-resolution 1080p video diffusion models."
+  ]
+}

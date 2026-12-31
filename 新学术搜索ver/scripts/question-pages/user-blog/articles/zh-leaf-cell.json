@@ -1,0 +1,500 @@
+{
+  "slug": "foundation-model-plant-single-cell-genomics-20260319/zho",
+  "title": "[GPB 2025] scPlantLLM：植物单细胞基因组学跨入“大模型”新时代",
+  "paper": "Foundation Model: A New Era for Plant Single-cell Genomics",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "随着 scGPT 和 Geneformer 在人类单细胞领域的成功，植物科学界也迎来了自己的基础模型——",
+        {
+          "tag": "strong",
+          "children": [
+            "scPlantLLM"
+          ]
+        },
+        "。这是一款基于 Transformer 的植物单细胞大模型，专门解决植物多倍体和细胞壁带来的复杂数据挑战，在跨物种标注和批次效应消除上展现了惊人的 Zero-shot 能力。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "背景定位"
+          ]
+        },
+        "：这是植物单细胞研究领域从“工具驱动”向“模型驱动”转型的关键里程碑，填补了通用单细胞大模型在植物界应用的空白。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "痛点深挖：为什么动物模型带不动植物数据？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "单细胞 RNA 测序（scRNA-seq）虽已普及，但植物学研究者一直面临“水土不服”的问题："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "基因组复杂度"
+              ]
+            },
+            "：植物普遍存在多倍体现象，同源基因数量多且功能分化复杂。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "结构阻碍"
+              ]
+            },
+            "：细胞壁的存在使得原生质体制备过程中容易产生应激反应，导致数据噪声大。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "模型偏见"
+              ]
+            },
+            "：现有的 SOTA 模型（如 scFoundation）大多在人和小鼠数据上训练，缺乏植物特有的表达模式和调控逻辑。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "核心方法：scPlantLLM 的直觉与架构"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "scPlantLLM 的核心在于",
+        {
+          "tag": "strong",
+          "children": [
+            "“因地制宜”"
+          ]
+        },
+        "。作者不再试图用人类的基因逻辑去套用植物，而是直接从大规模植物单细胞图谱中学习。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "双任务驱动训练"
+              ]
+            },
+            "：模型不仅学习如何预测被掩码的基因（Masked Language Modeling），还同步进行细胞类型标注任务。这种联合优化确保了模型既懂“基因语义”，又懂“细胞身份”。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Transformer 架构"
+              ]
+            },
+            "：利用 Self-Attention 机制捕捉基因之间的长程调控关系，这对于理解植物复杂的信号传导至关重要。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "source-only",
+          "alt": "scPlantLLM 概念示意图",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "(注：上图展示了从单细胞基础模型到跨尺度基因组建模的演进路径)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "实验结果：震撼的 Zero-shot 迁移能力"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在多个独立数据集上的测试表明，scPlantLLM 的表现远超传统聚类方法："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "跨平台集成"
+              ]
+            },
+            "：它能够自动识别并消除不同实验方案产生的批次效应，将不同来源的样本完美对齐。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "跨物种标注"
+              ]
+            },
+            "：最令人兴奋的是，在完全未见过的植物物种数据上，scPlantLLM 依然能凭借其学习到的“进化保守表达模式”准确识别细胞类型（Zero-shot Learning）。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "table",
+      "children": [
+        {
+          "tag": "thead",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "children": [
+                    "指标"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "传统方法 (Seurat/Scanpy)"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "scPlantLLM (Ours)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "tbody",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "跨批次对齐 R-score"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "中"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "极高"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "未见物种标注准确率"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "低 (需重新训练)"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "高 (Zero-shot)"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    "复杂组织区分度"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "一般"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "精准"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "深度洞察：未来不仅是转录组"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "scPlantLLM 的出现只是序幕。文章指出，未来的研究将朝以下方向演进："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "多模态融合"
+              ]
+            },
+            "：将单细胞转录组与单细胞表观组（scATAC-seq）、细胞图像（Morphology）结合。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "虚拟细胞（Virtual Cell）"
+              ]
+            },
+            "：通过 AI 模拟植物在不同环境胁迫（干旱、高盐）下的细胞响应，实现“干实验”驱动的育种研究。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "空间组学集成"
+              ]
+            },
+            "：在保留细胞空间位置信息的前提下进行基因预测，揭示植物组织的精细结构。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "总结"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "scPlantLLM 不仅仅是一个计算工具，它为植物发育生物学和精准育种提供了一个强大的数字底座。尽管目前在多倍体处理细节上仍有提升空间，但它无疑为全球植物科学家提供了一种以前难以想象的视角去审视生命的异质性。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "局限性"
+          ]
+        },
+        "：尽管模型强大，但对于极少数非模式植物且缺乏基因组参考的物种，其表现仍受限于基础序列质量。"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "痛点深挖：为什么动物模型带不动植物数据？",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "核心方法：scPlantLLM 的直觉与架构",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "实验结果：震撼的 Zero-shot 迁移能力",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "深度洞察：未来不仅是转录组",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "总结",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文探讨了单细胞基因组学大模型在植物科学领域的应用，重点评述了首个专门针对植物设计的 Transformer 大模型 scPlantLLM。该模型通过在海量植物单细胞数据上进行预训练，在细胞类型标注和跨物种 Zero-shot 迁移任务上达到了 SOTA 水平。"
+    },
+    {
+      "key": "problem",
+      "value": "现有的单细胞大模型（如 scGPT, Geneformer）主要基于动物或人类数据训练。由于植物具有多倍体特性、复杂的细胞壁结构以及高度组织特异性的表达模式，直接套用动物模型效果不佳，且传统方法在处理植物跨平台数据的批次效应（Batch Effect）方面存在局限。"
+    },
+    {
+      "key": "method",
+      "value": "scPlantLLM 采用了 Transformer 架构，通过掩码语言模型（MLM）与细胞类型标注任务的联合优化进行预训练。核心创新在于其利用植物特有的生物学特征进行训练，使其具备了单细胞表达图谱的背景理解能力，并支持强大的 Zero-shot 学习能力。"
+    },
+    {
+      "key": "results",
+      "value": "scPlantLLM 在未见过的植物物种上表现出极高的细胞标注准确率，并能有效解决跨平台数据的集成问题。相比传统方法，它在捕捉植物发育轨迹和环境响应机制方面提供了更深层的生理洞察，显著提升了跨物种数据整合的鲁棒性。"
+    },
+    {
+      "key": "takeaways",
+      "value": "该研究标志着植物科学进入“大模型时代”，证明了领域特定（Domain-specific）的预训练对于处理复杂生物系统至关重要，为精准农业和作物改良提供了底层算法支撑。"
+    }
+  ],
+  "examples": [
+    "查找最近一年内专门针对植物单细胞转录组学开发的深度学习模型或 Transformer 变体。",
+    "scPlantLLM 论文中提到的掩码语言模型（MLM）在单细胞基因序列编码中是如何具体实现的？",
+    "目前有哪些研究正在尝试将空间转录组（Spatial Transcriptomics）数据整合进植物单细胞大模型架构中？"
+  ]
+}

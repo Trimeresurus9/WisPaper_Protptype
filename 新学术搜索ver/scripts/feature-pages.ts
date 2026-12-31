@@ -2,19 +2,43 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createServer, type EnvironmentModuleNode, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite';
+import { build, createServer, type EnvironmentModuleNode, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite';
 import type { OutputBundle, OutputChunk } from 'rollup';
 import { featurePath, featureRoutes, featureVariant, isQiewenHost, matchFeatureRoute, type FeatureBrand, type PublicFeatureRoute } from '../src/components/feature-seo/routes';
 import { markets, matchMarketHome, matchSourceRoute, sourcePath, sourceRoutes, type SourceRoute } from '../src/components/feature-seo/sourceRoutes';
 import { reviewDocuments } from './review-documents';
 import { crawlFileContent, crawlFiles } from './feature-search-files';
+import { matchQuestionPage, questionPath, type QuestionPage } from '../src/components/questions/routes';
 
 const renderEntry = '/scripts/render-feature.tsx';
 const sourceRenderEntry = '/src/components/feature-seo/sourceRender.tsx';
 const clientEntry = '/src/components/feature-seo/feature-client.tsx';
+const questionEntry = '/src/components/questions/client.ts';
+const appRenderEntry = '/scripts/render-image-entry.tsx';
+const desktopEntry = '/src/components/desktop/DesktopLanding.tsx';
+
+// Both marketing pages use the regular app bundle after the first paint.
+function marketingEntry(url: URL, host = '') {
+  if (isQiewenHost(host)) return;
+  if (url.pathname === '/landing') {
+    return { name: 'landing', locale: url.searchParams.get('lang') === 'en' ? 'en' : 'zh' } as const;
+  }
+  const route = /^\/(zh|en)\/desktop\/?$/.exec(url.pathname);
+  if (route) return { name: 'desktop', locale: route[1] } as const;
+}
+
+function appDocument(template: string, locale: string, body: string, styles: string[]) {
+  return template.replace('<html lang="en">', '<html lang="' + locale + '">')
+    .replace('</head>', styles.map(href => '<link rel="stylesheet" href="' + href + '">').join('') + '</head>')
+    .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
+}
 
 function staticPath(route: PublicFeatureRoute) {
   return 'feature-pages/' + route.brand + featurePath(route) + (route.variant ? '.' + route.variant : '') + '.html';
+}
+
+function questionFile(page: QuestionPage) {
+  return 'feature-pages/wispaper' + questionPath(page) + (page.slug === 'sitemap.xml' ? '' : '.html');
 }
 
 function sourceStaticPath(route: SourceRoute) {
@@ -31,8 +55,8 @@ function cssForBuild(chunk: OutputChunk, bundle: OutputBundle, seen = new Set<st
   return [...styles, ...Array.from(chunk.viteMetadata?.importedCss ?? [], filename => '/' + filename)];
 }
 
-async function cssForDev(server: ViteDevServer) {
-  const root = await server.environments.ssr.moduleGraph.getModuleByUrl(renderEntry);
+async function cssForDev(server: ViteDevServer, entry = renderEntry) {
+  const root = await server.environments.ssr.moduleGraph.getModuleByUrl(entry);
   const seen = new Set<EnvironmentModuleNode>();
   const styles: string[] = [];
   function visit(node: EnvironmentModuleNode) {
@@ -88,12 +112,14 @@ function resolveRequest(req: IncomingMessage, res: ServerResponse) {
   const route = matchFeatureRoute(url.pathname, host);
   const source = matchSourceRoute(url.pathname, host);
   const home = matchMarketHome(url.pathname, host);
-  if (route || source || home) {
+  const question = matchQuestionPage(url.pathname, host);
+  if (question || route || source || home) {
     if (url.pathname.endsWith('/')) {
       res.writeHead(308, { Location: url.pathname.slice(0, -1) + url.search }).end();
       return;
     }
     if (route) { const variant = featureVariant(url.search, route); const r = variant && route.feature === 'literature-review' ? { ...route, variant } : route; return { route: r, file: staticPath(r) }; }
+    if (question) return { question, file: questionFile(question) };
     if (source) return { source, file: sourceStaticPath(source) };
     if (home) return { home, file: 'source-pages/' + home.brand + '/' + home.locale + '/home.html' };
   }
@@ -109,6 +135,11 @@ function resolveRequest(req: IncomingMessage, res: ServerResponse) {
 
 export function featurePages(): Plugin[] {
   let config: ResolvedConfig;
+  const openRenderer = () => createServer({
+    configFile: false, root: config.root, appType: 'custom', publicDir: false, plugins: [reviewDocuments()],
+    esbuild: { jsx: 'automatic' }, resolve: { alias: config.resolve.alias },
+    optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+  });
   return [reviewDocuments(), {
     name: 'public-feature-pages',
     enforce: 'post',
@@ -123,16 +154,16 @@ export function featurePages(): Plugin[] {
           const url = new URL(req.url || '/', 'http://localhost');
           const tool = url.pathname.match(/^\/app\/tools\/png-to-(svg|pptx)$/);
           const intake = tool && url.searchParams.get('variant') !== 'pre';
-          if (['GET','HEAD'].includes(req.method || '') && (intake || url.pathname === '/landing')) {
-            const locale = url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
-            const { renderEntry } = await server.ssrLoadModule('/scripts/render-image-entry.tsx');
-            const body = renderEntry(locale,tool?.[1]);
-            const styles = '<link rel="stylesheet" href="/src/index.css">' +
-              (tool ? '<link rel="stylesheet" href="/src/components/image-share/gallery.css">' : '');
+          const marketing = marketingEntry(url, req.headers.host);
+          if (['GET','HEAD'].includes(req.method || '') && (intake || marketing)) {
+            const locale = marketing?.locale ?? (url.searchParams.get('lang') === 'en' ? 'en' : 'zh');
+            const { renderEntry } = await server.ssrLoadModule(appRenderEntry);
+            const body = renderEntry(locale, marketing?.name === 'desktop' ? 'desktop' : tool?.[1]);
+            const styles = ['/src/index.css'];
+            if (tool) styles.push('/src/components/image-share/gallery.css');
+            if (marketing?.name === 'desktop') styles.push(...await cssForDev(server, desktopEntry));
             const template = await readFile(path.join(config.root, 'index.html'), 'utf8');
-            const html = template.replace('<html lang="en">', '<html lang="' + locale + '">')
-              .replace('</head>', styles + '</head>')
-              .replace('<div id="root"></div>', () => '<div id="root">' + (tool ? '<noscript>' + body + '</noscript>' : body) + '</div>');
+            const html = appDocument(template, locale, tool ? '<noscript>' + body + '</noscript>' : body, styles);
             const rendered = await server.transformIndexHtml('/index.html',html,req.url);
             res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
             return res.end(req.method === 'HEAD' ? undefined : rendered);
@@ -162,7 +193,16 @@ export function featurePages(): Plugin[] {
             return;
           }
           let html: string;
-          if (target.route) {
+          if (target.question) {
+            const { serveQuestions } = await server.ssrLoadModule(renderEntry);
+            const output = await serveQuestions(target.question, url.searchParams, questionEntry);
+            if (!output) return res.writeHead(404, { 'X-Robots-Tag': 'noindex' }).end();
+            if (target.question.slug === 'sitemap.xml') {
+              res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+              return res.end(req.method === 'HEAD' ? undefined : output);
+            }
+            html = output;
+          } else if (target.route) {
             const { renderFeature } = await server.ssrLoadModule(renderEntry);
             html = renderFeature(target.route, clientEntry, await cssForDev(server));
           } else {
@@ -176,9 +216,18 @@ export function featurePages(): Plugin[] {
       });
     },
     configurePreviewServer(server) {
+      // Plain directories and pinned details use static HTML. Only a query or
+      // uncached article needs the same server module as the production function.
+      const serverPath = path.resolve(config.root, '.resource-server/render.mjs');
       server.middlewares.use((req, res, next) => {
         if (qiewenSvgTool(req)) {
           req.url = '/qiewen-svg.html';
+          return next();
+        }
+        const url = new URL(req.url || '/', 'http://localhost');
+        const marketing = marketingEntry(url, req.headers.host);
+        if (marketing && ['GET', 'HEAD'].includes(req.method || '')) {
+          req.url = '/source-pages/wispaper/' + marketing.locale + '/' + marketing.name + '.html';
           return next();
         }
         const community = communityRequest(req, res);
@@ -191,6 +240,19 @@ export function featurePages(): Plugin[] {
         }
         const target = resolveRequest(req, res);
         if (res.writableEnded) return;
+        const page = target?.question;
+        const dynamic = page && (page.slug
+          ? !existsSync(path.resolve(config.root, config.build.outDir, questionFile(page)))
+          : ['q', 'page', 'topic'].some(key => url.searchParams.has(key)));
+        if (dynamic) {
+          void import(serverPath).then(async ({ renderResource }) => {
+            const output = await renderResource(url.pathname, req.headers.host, url.searchParams);
+            if (!output) return res.writeHead(404).end();
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.end(req.method === 'HEAD' ? undefined : output);
+          }).catch(next);
+          return;
+        }
         if (target) req.url = '/' + target.file;
         next();
       });
@@ -199,21 +261,57 @@ export function featurePages(): Plugin[] {
       const client = Object.values(bundle).find((entry): entry is OutputChunk =>
         entry.type === 'chunk' && entry.facadeModuleId === path.join(config.root, clientEntry));
       if (!client) this.error('Feature page client entry missing from the build');
+      const questions = Object.values(bundle).find((entry): entry is OutputChunk =>
+        entry.type === 'chunk' && entry.facadeModuleId === path.join(config.root, questionEntry));
+      if (!questions) this.error('Question page entry missing from the build');
+      // Vite resolves the same JSON, CSS and sanitized fragments for the
+      // server function without exposing the server bundle as a public asset.
+      await build({
+        configFile: false, root: config.root, publicDir: false, logLevel: 'error',
+        define: { RESOURCE_CLIENT: JSON.stringify('/' + questions.fileName) },
+        ssr: { noExternal: true, external: ['react', 'react-dom'] },
+        build: {
+          ssr: 'scripts/resource-server.ts', outDir: '.resource-server', cssMinify: false,
+          rollupOptions: { output: { entryFileNames: 'render.mjs' } },
+        },
+      });
       const styles = [...new Set(cssForBuild(client, bundle))];
       // Only load the public feature tree. The workspace contains browser-only editors.
-      const renderer = await createServer({
-        configFile: false, root: config.root, appType: 'custom', publicDir: false, plugins: [reviewDocuments()],
-        esbuild: { jsx: 'automatic' }, resolve: { alias: config.resolve.alias },
-        optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-      });
+      const renderer = await openRenderer();
       try {
-        const { renderFeature, renderCommunity, communityPaths, communityModel, communitySitemap } = await renderer.ssrLoadModule(renderEntry);
+        const { renderFeature, renderCommunity, communityPaths, communityModel, communitySitemap, questionRoutes, renderQuestions } = await renderer.ssrLoadModule(renderEntry);
+        for (const page of questionRoutes()) {
+          this.emitFile({ type: 'asset', fileName: questionFile(page), source: renderQuestions(page, '/' + questions.fileName) });
+        }
         for (const route of featureRoutes) {
           this.emitFile({ type: 'asset', fileName: staticPath(route), source: renderFeature(route, '/' + client.fileName, styles) });
           // The archived third-round literature review page, for side-by-side comparison.
           if (route.feature === 'literature-review') {
             const v3 = { ...route, variant: 'v3' as const };
             this.emitFile({ type: 'asset', fileName: staticPath(v3), source: renderFeature(v3, '/' + client.fileName, styles) });
+          }
+        }
+        const index = bundle['index.html'];
+        const desktop = Object.values(bundle).find((entry): entry is OutputChunk =>
+          entry.type === 'chunk' && entry.facadeModuleId === path.join(config.root, desktopEntry));
+        if (index?.type !== 'asset' || !desktop) this.error('Marketing entry missing from the app build');
+        const template = index.source.toString();
+        const desktopStyles = cssForBuild(desktop, bundle).filter(url => !template.includes('href="' + url + '"'));
+        const { renderEntry: renderApp } = await renderer.ssrLoadModule(appRenderEntry);
+        const assets = new Map<string, string>();
+        for (const entry of Object.values(bundle)) {
+          if (entry.type === 'asset') {
+            for (const file of entry.originalFileNames) assets.set('/' + file, '/' + entry.fileName);
+          }
+        }
+        for (const locale of ['zh', 'en']) {
+          for (const name of ['landing', 'desktop']) {
+            const body = renderApp(locale, name === 'desktop' ? 'desktop' : undefined)
+              .replace(/src="(\/[^"]+)"/g, (tag: string, file: string) => assets.has(file) ? 'src="' + assets.get(file) + '"' : tag);
+            this.emitFile({
+              type: 'asset', fileName: 'source-pages/wispaper/' + locale + '/' + name + '.html',
+              source: appDocument(template, locale, body, name === 'desktop' ? desktopStyles : []),
+            });
           }
         }
         const { renderHome, renderSource } = await renderer.ssrLoadModule(sourceRenderEntry);

@@ -20,13 +20,13 @@ export function crawlFileContent(brand: FeatureBrand, name: CrawlFile) {
     // Keep the published content indexes; features live in their own child sitemap.
     const paths = ['/sitemap-pages.xml'];
     if (isWisPaper) {
-      for (const section of ['blog', 'learn', 'survey', 'faq', 'research']) {
+      for (const section of ['blog', 'user-blog', 'learn', 'survey', 'faq', 'research']) {
         for (const locale of ['en', 'zh']) paths.push('/' + locale + '/' + section + '/sitemap.xml');
       }
     }
     paths.push('/sitemap-features.xml', '/sitemap-examples.xml');
     return header + '<sitemapindex xmlns="' + namespace + '">' + paths.map(path =>
-      '\n  <sitemap><loc>' + (isWisPaper && path === '/sitemap-examples.xml' ? imageFeatureOrigin : origin) + path + '</loc></sitemap>').join('') + '\n</sitemapindex>\n';
+      '\n  <sitemap><loc>' + (isWisPaper && (path === '/sitemap-examples.xml' || /^\/(zh|en)\/(research|faq|blog|user-blog)\//.test(path)) ? imageFeatureOrigin : origin) + path + '</loc></sitemap>').join('') + '\n</sitemapindex>\n';
   }
   const routes = featureRoutes.filter(route => route.brand === brand);
   return header + '<urlset xmlns="' + namespace + '">' + routes.map(route =>

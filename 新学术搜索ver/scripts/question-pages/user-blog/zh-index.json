@@ -1,0 +1,157 @@
+{
+  "posts": [
+    {
+      "title": "SoK: On the Role and Future of AIGC Watermarking in the Era of Gen-AI",
+      "href": "/zh/user-blog/aigc-watermarking-role-future-gen-ai-era-20260225/zho"
+    },
+    {
+      "title": "MagicAgent: Towards Generalized Agent Planning",
+      "href": "/zh/user-blog/2602-19000v1-20260225/zho"
+    },
+    {
+      "title": "The Low-Volatility Anomaly and the Adaptive Multi-Factor Model",
+      "href": "/zh/user-blog/low-volatility-anomaly-adaptive-multi-factor-model-20260225/zho"
+    },
+    {
+      "title": "Foundation Model: A New Era for Plant Single-cell Genomics",
+      "href": "/zh/user-blog/foundation-model-plant-single-cell-genomics-20260319/zho"
+    },
+    {
+      "title": "Machine learning enabled fast optical identification and characterization of 2D materials",
+      "href": "/zh/user-blog/machine-learning-optical-identification-2d-materials-20260322/zho"
+    },
+    {
+      "title": "Intelligent identification of two-dimensional nanostructures by machine-learning optical microscopy",
+      "href": "/zh/user-blog/machine-learning-optical-microscopy-2d-nanostructures-20260322/zho"
+    },
+    {
+      "title": "Optical image analysis of WSe2− thresholding for layer detection",
+      "href": "/zh/user-blog/optical-image-analysis-wse2-thresholding-layer-detection-20260311/zho"
+    },
+    {
+      "title": "Weak-Driven Learning: How Weak Agents make Strong Agents Stronger",
+      "href": "/zh/user-blog/weak-driven-learning-weak-agents-strong-agents-20260519/zho"
+    },
+    {
+      "title": "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test",
+      "href": "/zh/user-blog/eagle-3-large-language-models-training-time-test-20260520/zho"
+    },
+    {
+      "title": "A novel method to determine the layer number of 2D TMD materials based on optical microscopy and image processing",
+      "href": "/zh/user-blog/novel-method-determine-layer-number-2d-tmd-materials-optical-microscopy-image-processing-20260325/zho"
+    },
+    {
+      "title": "Why Language Models Hallucinate",
+      "href": "/zh/user-blog/why-language-models-hallucinate-20260309/zho"
+    },
+    {
+      "title": "Capability Salience Vector: Fine-grained Alignment of Loss and Capabilities for Downstream Task Scaling Law",
+      "href": "/zh/user-blog/capability-salience-vector-fine-grained-alignment-of-loss-and-capabilities-for-downstream-task-scaling-law-20260311/zho"
+    },
+    {
+      "title": "Exploring large language model based intelligent agents: Definitions, methods, and prospects",
+      "href": "/zh/user-blog/large-language-model-intelligent-agents-20260309/zho"
+    },
+    {
+      "title": "Development status of artificial intelligence medical devices in China",
+      "href": "/zh/user-blog/development-status-artificial-intelligence-medical-devices-china-20260311/zho"
+    },
+    {
+      "title": "Pause-Tuning for Long-Context Comprehension: A Lightweight Approach to LLM Attention Recalibration",
+      "href": "/zh/user-blog/pause-tuning-long-context-comprehension-llm-attention-recalibration-20260311/zho"
+    },
+    {
+      "title": "ExtractBench: A Benchmark and Evaluation Methodology for Complex Structured Extraction",
+      "href": "/zh/user-blog/extractbench-benchmark-evaluation-methodology-complex-structured-extraction-20260311/zho"
+    },
+    {
+      "title": "Air‐Sea Heat and Moisture Flux Gradients",
+      "href": "/zh/user-blog/air-sea-heat-moisture-flux-gradients-20260311/zho"
+    },
+    {
+      "title": "The importance of relative wind speed in estimating air–sea turbulent heat fluxes in bulk formulas: Examples in the Bohai Sea",
+      "href": "/zh/user-blog/relative-wind-speed-estimating-air-sea-turbulent-heat-fluxes-bohai-sea-20260311/zho"
+    },
+    {
+      "title": "Observed air–sea turbulent heat flux anomalies during the onset of the South China Sea summer monsoon in 2021",
+      "href": "/zh/user-blog/south-china-sea-summer-monsoon-2021-air-sea-turbulent-heat-flux-anomalies-20260311/zho"
+    },
+    {
+      "title": "The role of upper-ocean variations of the Kuroshio-Oyashio Extension in seasonal-to-decadal air-sea heat flux variability",
+      "href": "/zh/user-blog/kuroshio-oyashio-extension-upper-ocean-variations-seasonal-decadal-air-sea-heat-flux-variability-20260311/zho"
+    },
+    {
+      "title": "Findings of the BEA 2025 Shared Task on Pedagogical Ability Assessment of AI-powered Tutors.pdf",
+      "href": "/zh/user-blog/bea-2025-shared-task-pedagogical-ability-assessment-ai-powered-tutors-20260312/zho"
+    },
+    {
+      "title": "AIR-SEA INTERACTION DURING AN EXTREME COLD AIR OUTBREAK FROM THE EASTERN COAST OF THE UNITED-STATES",
+      "href": "/zh/user-blog/air-sea-interaction-extreme-cold-air-outbreak-eastern-coast-united-states-20260312/zho"
+    },
+    {
+      "title": "Warm layer and cool skin corrections for bulk water temperature measurements for air‐sea interaction studies",
+      "href": "/zh/user-blog/warm-layer-cool-skin-corrections-bulk-water-temperature-measurements-air-sea-interaction-studies-20260312/zho"
+    },
+    {
+      "title": "Turbulent heat fluxes during an intense cold-air outbreak over the Kuroshio Extension Region: results from a high-resolution coupled atmosphere–ocean model",
+      "href": "/zh/user-blog/turbulent-heat-fluxes-cold-air-outbreak-kuroshio-extension-region-results-high-resolution-coupled-atmosphere-ocean-model-20260312/zho"
+    },
+    {
+      "title": "Repository Intelligence Graph: Deterministic Architectural Map for LLM Code Assistants",
+      "href": "/zh/user-blog/repository-intelligence-graph-deterministic-architectural-map-llm-code-assistants-20260312/zho"
+    },
+    {
+      "title": "CodeAgent: Enhancing Code Generation with Tool-Integrated Agent Systems for Real-World Repo-level Coding Challenges",
+      "href": "/zh/user-blog/codeagent-tool-integrated-agent-systems-repo-level-coding-challenges-20260312/zho"
+    },
+    {
+      "title": "Heat fluxes and roll circulations over the western Gulf Stream during an intense cold-air outbreak",
+      "href": "/zh/user-blog/heat-fluxes-roll-circulations-western-gulf-stream-intense-cold-air-outbreak-20260312/zho"
+    },
+    {
+      "title": "Turbulent Fluxes and Surface Meteorology during the Landfall of Four Typhoons in the South China Sea",
+      "href": "/zh/user-blog/mwr-2022-turbulent-fluxes-and-surface-meteorology-during-the-landfall-of-four-typhoons-in-the-south-china-sea-20260312/zho"
+    },
+    {
+      "title": "Observed Extreme Air–Sea Heat Flux Variations during Three Tropical Cyclones in the Tropical Southeastern Indian Ocean",
+      "href": "/zh/user-blog/extreme-air-sea-heat-flux-variations-tropical-cyclones-tropical-southeastern-indian-ocean-20260312/zho"
+    },
+    {
+      "title": "Investigating the development of clouds within marine cold-air outbreaks",
+      "href": "/zh/user-blog/marine-cold-air-outbreaks-cloud-development-20260312/zho"
+    }
+  ],
+  "pages": [
+    {
+      "title": "←",
+      "href": "",
+      "active": false
+    },
+    {
+      "title": "1",
+      "href": "/zh/user-blog",
+      "active": true
+    },
+    {
+      "title": "2",
+      "href": "/zh/user-blog?page=2",
+      "active": false
+    },
+    {
+      "title": "...",
+      "href": "",
+      "active": false
+    },
+    {
+      "title": "29",
+      "href": "/zh/user-blog?page=29",
+      "active": false
+    },
+    {
+      "title": "→",
+      "href": "/zh/user-blog?page=2",
+      "active": false
+    }
+  ],
+  "term": ""
+}

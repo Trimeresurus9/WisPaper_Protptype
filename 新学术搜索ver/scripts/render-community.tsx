@@ -1,5 +1,6 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
+import directoryStyles from '../src/components/feature-seo/resource-directory.css?inline';
 import { featureOrigins, imageFeatureOrigin, type FeatureBrand } from '../src/components/feature-seo/routes';
 import { catalog, featuredExamples, featuredIds, publishedSamples } from '../src/components/image-share/catalog';
 import { collection, detail, home, nameOf, strings } from '../src/components/image-share/api';
@@ -78,13 +79,16 @@ export function renderCommunity(model: CommunityModel, script: string, styles: s
   const url = (lang: Locale) => origin + (model.kind === 'pptx' ? home('pptx',lang)
     : model.kind === 'detail' ? detail(model.item.format,lang,model.item.id)
     : collection(lang,model.format,model.page));
+  const examples = brand === 'wispaper' && model.kind === 'collection' && !format;
   const title = (item ? item.title + ' – ' + nameOf(item.format,locale) + t(' 案例',' Example')
     : model.kind === 'pptx' ? nameOf('pptx',locale)
     : format ? nameOf(format,locale) + t(' 案例：科研插图与图表',' Examples: Research Figures and Charts')
     : t('科研绘图案例：SVG 与 PPTX','Research Figure Examples: SVG and PPTX'))
     + (model.kind === 'collection' && model.page > 1 ? t(' · 第 ' + model.page + ' 页',' · Page ' + model.page) : '')
-    + (brand === 'qiewen' ? '｜切问学术' : ' | WisPaper');
-  const description = item?.caption || item?.title || title;
+    + (brand === 'qiewen' ? '｜切问学术' : examples && locale === 'zh' ? '｜WisPaper' : ' | WisPaper');
+  const description = examples
+    ? t('放大查看 SVG 插图，或在 PPTX 中试改文字、放映幻灯片。', 'Zoom in on SVG figures or try editing text and presenting slides in PPTX examples.')
+    : item?.caption || item?.title || title;
   const body = renderToString(<Community model={model}/>);
   const page = <html lang={t('zh-CN','en')}>
     <head>
@@ -93,6 +97,13 @@ export function renderCommunity(model: CommunityModel, script: string, styles: s
       <link rel="icon" type="image/webp" href={'/feature-seo/' + brand + '.webp'} />
       <title>{title}</title>
       <link rel="canonical" href={url(locale)} />
+      {examples && <>
+        <meta name="twitter:title" content={title}/>
+        <meta name="twitter:description" content={description}/>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: url(locale), description, inLanguage: locale,
+        }) }}/>
+      </>}
       {legacy && <meta name="robots" content="noindex" />}
       {brand === 'wispaper' && languages.map(lang =>
         <link key={lang} rel="alternate" hrefLang={lang === 'zh' ? 'zh-CN' : 'en'} href={url(lang)} />)}
@@ -103,6 +114,7 @@ export function renderCommunity(model: CommunityModel, script: string, styles: s
       {brand === 'qiewen' && <meta property="og:site_name" content="切问学术"/>}
       {item && <meta property="og:image" content={origin + item.poster}/>}
       {styles.map(href => <link key={href} rel="stylesheet" href={href} />)}
+      {brand === 'wispaper' && model.kind === 'collection' && <style dangerouslySetInnerHTML={{ __html: directoryStyles }}/>}
     </head>
     <body>
       <div id="root" dangerouslySetInnerHTML={{__html:body}}/>

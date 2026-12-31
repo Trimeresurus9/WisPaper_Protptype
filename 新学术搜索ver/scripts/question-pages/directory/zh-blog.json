@@ -1,0 +1,143 @@
+{
+  "title": "论文解读",
+  "lead": {
+    "href": "/zh/blog/agents-of-chaos-20260228/zho",
+    "theme": "",
+    "image": "chaos",
+    "headline": [
+      "[arXiv 2026] ",
+      "Agents of Chaos：",
+      "自主智能体越界的 ",
+      "11 个案例"
+    ],
+    "deck": "当智能体能读写邮件、参与聊天并管理文件时，哪些操作会超出委托人的本意？研究者在真实协作环境中记录了 11 个案例。"
+  },
+  "topics": [
+    {
+      "id": "picks",
+      "label": "综合",
+      "stories": [
+        {
+          "href": "/zh/blog/skyreels-v4-multi-modal-video-audio-generation-20260228/zho",
+          "deck": "一段视频里的动作和声音如何同步？SkyReels-V4 把生成、局部修复与编辑放进同一个模型。",
+          "image": "skyreels"
+        },
+        {
+          "href": "/zh/blog/lessmimic-long-horizon-humanoid-interaction-unified-distance-field-representations-20260228/zho",
+          "deck": "同一个人形机器人怎样搬运不同形状的物体？研究者用距离场描述机器人和周围物体的关系。",
+          "image": "lessmimic"
+        },
+        {
+          "href": "/zh/blog/aletheia-tackles-firstproof-autonomously-20260228/zho",
+          "deck": "从提出证明到检查推理，Aletheia 如何应对 FirstProof 中的研究级数学难题？",
+          "image": "aletheia"
+        }
+      ]
+    },
+    {
+      "id": "astronomy",
+      "label": "天文与物理",
+      "stories": [
+        {
+          "href": "/zh/blog/jwst-data-fusion-practical-feasibility-20260308/zho",
+          "deck": "同一片星空，近红外相机看清轮廓，光谱仪分辨波长。研究者用原行星盘和土卫六的观测检验融合结果。",
+          "image": "jwst"
+        },
+        {
+          "href": "/zh/blog/minimum-lifetime-black-hole-20260506/zho",
+          "deck": "当黑洞只剩下极少的质量时，能量守恒如何限制信息恢复的速度？理论推导给出了时间下限。",
+          "image": "black-hole"
+        },
+        {
+          "href": "/zh/blog/gravitational-lensing-gravitational-waves-theory-detection-applications-20260508/zho",
+          "deck": "同一次并合可能留下多段延迟到达的信号，也可能只留下随频率变化的相位和振幅。综述梳理了如何区分这些情况。",
+          "image": "lensing"
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "智能体",
+      "stories": [
+        {
+          "href": "/zh/blog/how-to-train-deep-research-agent-prompt-reward-policy-optimization-search-r1-20260228/zho",
+          "deck": "提示词、奖励函数和训练算法，哪些因素真正影响智能体的检索策略？",
+          "image": "search-r1"
+        },
+        {
+          "href": "/zh/blog/skillorchestra-learning-to-route-agents-via-skill-transfer-20260228/zho",
+          "deck": "从过往任务中提取技能，能帮助系统把下一步交给更合适的智能体吗？",
+          "image": "skillorchestra"
+        },
+        {
+          "href": "/zh/blog/rewriting-tool-descriptions-reliable-llm-agent-tool-use-20260228/zho",
+          "deck": "如果没有工具调用记录，能否先改写工具说明，帮助模型作出更可靠的选择？",
+          "image": "tool-description"
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "label": "世界模型",
+      "stories": [
+        {
+          "href": "/zh/blog/geoworld-geometric-world-models-20260228/zho",
+          "deck": "研究者把视觉状态映射到双曲空间，探索模型如何规划一连串动作。",
+          "image": "geoworld"
+        },
+        {
+          "href": "/zh/blog/world-guidance-world-modeling-condition-space-action-generation-20260228/zho",
+          "deck": "机器人需要预测整段未来视频，还是只需要其中与下一步动作有关的信息？",
+          "image": "wog"
+        },
+        {
+          "href": "/zh/blog/trinity-of-consistency-defining-principle-general-world-models-20260228/zho",
+          "deck": "怎样判断一个模拟世界是否自洽？研究从模态、空间和时间三个角度提出检验方法。",
+          "image": "consistency"
+        }
+      ]
+    },
+    {
+      "id": "vision",
+      "label": "视觉推理",
+      "stories": [
+        {
+          "href": "/zh/blog/vgg-t3-offline-feed-forward-3d-reconstruction-at-scale-20260228/zho",
+          "deck": "把成百上千张街景照片拼成三维城市时，如何控制不断增长的计算量？",
+          "image": "vgg"
+        },
+        {
+          "href": "/zh/blog/statics-to-dynamics-physics-aware-image-editing-20260228/zho",
+          "deck": "水中的折射和受力后的形变，能否通过学习视频中的动态过程来还原？",
+          "image": "physicedit"
+        },
+        {
+          "href": "/zh/blog/imagination-helps-visual-reasoning-latent-space-20260228/zho",
+          "deck": "研究追踪模型内部的视觉表征，检验它们是否真正参与了最终判断。",
+          "image": "imagination"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "label": "模型与系统",
+      "stories": [
+        {
+          "href": "/zh/blog/dualpath-breaking-storage-bandwidth-bottleneck-agentic-llm-inference-20260228/zho",
+          "deck": "多轮对话需要反复读取缓存。DualPath 尝试借用解码阶段空闲的带宽来分担负载。",
+          "image": "dualpath"
+        },
+        {
+          "href": "/zh/blog/ve-scale-fsdps-flexible-high-performance-fsdps-at-scale-20260228/zho",
+          "deck": "模型参数怎样分配到多张显卡上？新的分片格式让训练系统能适应不同的优化器。",
+          "image": "distributed"
+        },
+        {
+          "href": "/zh/blog/interleaved-head-attention-20260228/zho",
+          "deck": "让不同注意力头交换信息，会怎样改变模型理解上下文的方式？",
+          "image": "interleaved"
+        }
+      ]
+    }
+  ]
+}

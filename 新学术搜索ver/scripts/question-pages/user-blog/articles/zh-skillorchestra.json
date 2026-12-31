@@ -1,0 +1,623 @@
+{
+  "slug": "skillorchestra-learning-to-route-agents-via-skill-transfer-20260228/zho",
+  "title": "[arXiv 2026] SkillOrchestra：解码 Agent 编排，从盲目强化学习转向精准技能路由",
+  "paper": "SkillOrchestra: Learning to Route Agents via Skill Transfer",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Agent 系统（Compound AI Systems）的成功不仅取决于模型本身，更取决于如何高效、智能地编排它们。SkillOrchestra 证明了：",
+        {
+          "tag": "strong",
+          "children": [
+            "与其砸钱用强化学习训练一个昂贵的黑盒路由策略，不如构建一本结构化的“技能手册”。"
+          ]
+        },
+        " 该方法通过显式建模 Agent 的技能胜任力，在多项 SOTA 任务上实现了 22.5% 的精度提升，且训练成本降低了数百倍。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "1. 现状之困：强力路由带来的“路由塌陷”"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "目前的 Agent 系统（如 Deep Research）通常需要协调多个模型和工具。现有的编排方式主要分为两派，但各有硬伤："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "静态路由（Static Routing）"
+              ]
+            },
+            "：在任务开始时就定好模型，无法应对多轮交互中需求的演化。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "RL 编排器（RL-based Orchestrators）"
+              ]
+            },
+            "：虽然灵活，但训练代价极高，且极易产生 ",
+            {
+              "tag": "strong",
+              "children": [
+                "Routing Collapse（路由塌陷）"
+              ]
+            },
+            "。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "blockquote",
+      "children": [
+        "\n",
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "什么是 Routing Collapse？"
+              ]
+            },
+            "\n即使系统中有多个高性价比模型，RL 策略也往往会收敛到“无脑调用最昂贵模型（如 GPT-5）”的路径上。这种行为虽然保证了基本成功率，但极大地损害了系统的运行效率和可扩展性。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skillorchestra-1.png",
+          "alt": "模型路由、直接 Agent 编排与 SkillOrchestra（从左至右）的演进过程",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图1：模型路由、直接 Agent 编排与 SkillOrchestra（从左至右）的演进过程。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "2. 核心直觉：解耦需求与身份"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkillOrchestra 的核心 Insight 是：",
+        {
+          "tag": "strong",
+          "children": [
+            "路由决策应该基于“技能（Skill）”这一中间抽象层，而不是直接匹配“输入-模型身份”。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "作者构建了一个三层结构的 ",
+        {
+          "tag": "strong",
+          "children": [
+            "Skill Handbook（技能手册）"
+          ]
+        },
+        "："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Mode-level Insights"
+              ]
+            },
+            "：定义宏观操作，如何时该“搜素”，何时该“编程”。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Skill Registry"
+              ]
+            },
+            "：细粒度的能力描述。例如，在 Code 模式下，细分为“符号逻辑处理”或“复杂数学近似”。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Agent Profiles"
+              ]
+            },
+            "：一套概率模型（基于 Beta 分布），记录每个 Agent 在不同技能下的历史胜任率（Success Probability）和预期成本（Cost）。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "3. 算法解析：如何在帕累托前沿上起舞？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkillOrchestra 的运行逻辑可以概括为：",
+        {
+          "tag": "strong",
+          "children": [
+            "先看病，再找专科医生。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "技能发现与学习"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "相比于传统 RL，SkillOrchestra 的学习过程非常“廉价”。它通过对比成功和失败的执行轨迹（Execution Traces），利用 LLM 自动提取出缺失的技能（Skill Discovery）。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "分裂（Splitting）"
+              ]
+            },
+            "：如果一个技能对应的 Agent 表现差异极大，说明该技能定义过宽，需要拆分。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "合并（Merging）"
+              ]
+            },
+            "：如果两个技能的胜任力 Profile 在统计学上不可区分，则合并以减小搜索空间。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-6",
+      "children": [
+        "技能落地的决策公式"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "在部署阶段，编排器不再是凭感觉，而是根据公式计算效用（Utility）：\n",
+        "A",
+        "t",
+        "∗",
+        "​",
+        "=",
+        "ar",
+        "g",
+        "A",
+        "∈",
+        "A",
+        "ψ",
+        "t",
+        "​",
+        "​",
+        "max",
+        "​",
+        "[",
+        "e",
+        "x",
+        "t",
+        "E",
+        "s",
+        "t",
+        "ima",
+        "t",
+        "e",
+        "d",
+        "C",
+        "o",
+        "m",
+        "p",
+        "e",
+        "t",
+        "e",
+        "n",
+        "ce",
+        "−",
+        "λ",
+        "c",
+        "​",
+        "⋅",
+        "e",
+        "x",
+        "t",
+        "C",
+        "os",
+        "t",
+        "]",
+        "\n这意味着系统会根据当前的预估胜任力（通过 Beta 分布均值计算）减去成本惩罚 ",
+        "λ",
+        "c",
+        "​",
+        "，从而在帕累托前沿上选择最优路径。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skillorchestra-2.png",
+          "alt": "SkillOrchestra 整体架构：从轨迹学习手册，到在验证集上优化，最后通过技能接地（Skill-grounded）进行推理",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图2：SkillOrchestra 整体架构：从轨迹学习手册，到在验证集上优化，最后通过技能接地（Skill-grounded）进行推理。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "4. 实验战绩：低成本下的绝对统治"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkillOrchestra 在 General QA 和多跳推理任务（Multi-Hop QA）上的表现令人惊叹："
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "精准度超越 SOTA"
+              ]
+            },
+            "：在 Bamboogle 等复杂任务上，SkillOrchestra 相比 RL 训练的 Router-R1 实现了大幅领先。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "根治路由塌陷"
+              ]
+            },
+            "：图3 左侧显示，Router-R1 几乎 98% 的调用都给了 Llama-3.1-70B；而 SkillOrchestra 灵活分配了 Mixtral-8x22B 和 Qwen 等模型，证明了其识别“能胜任的便宜模型”的能力。"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "极强的迁移性"
+              ]
+            },
+            "：这本“手册”是模型无关的。作者发现，即使是用 Qwen 学习到的手册，直接丢给 Mistral 或其他模型作为编排器，性能都能得到立竿见影的提升。"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/skillorchestra-5.png",
+          "alt": "SkillOrchestra 有效缓解了路由塌陷（左图分布更均衡），并在不同规模编排器上表现出卓越的迁移性（右图）",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "图3：SkillOrchestra 有效缓解了路由塌陷（左图分布更均衡），并在不同规模编排器上表现出卓越的迁移性（右图）。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "5. 深度洞察：为什么 SkillOrchestra 更符合未来？"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkillOrchestra 的成功揭示了 Agent 研究的一个核心趋势：",
+        {
+          "tag": "strong",
+          "children": [
+            "编排知识（Orchestration Knowledge）应该与路由参数解耦。"
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "传统的端到端训练方式像是在让一个厨师脑子记住每一个客人的口味和每一道菜的成本；而 SkillOrchestra 则是为厨房编写了一套动态更新的排班和菜谱准则。当新模型（新厨师）加入时，我们只需要更新其 Profile，而不是重训整个编排系统。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "局限性："
+          ]
+        },
+        " 尽管该框架减少了端到端 RL 的依赖，但“技能发现”步骤目前仍依赖极高能力的 LLM（如 GPT-5）作为 Discoverer。如何实现技能发现阶段的自循环，将是未来的重要课题。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "总结"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "SkillOrchestra 为 Compound AI 系统的规模化落地提供了一个更具工程美感的方案。它告别了“凡事皆可 RL”的暴力美学，通过显式的技能建模，实现了性能与成本的极致平衡。对于开发者而言，学会如何沉淀和管理 Agent 的“技能资产”，或许比盲目调优模型参数更为关键。"
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "本文为技术深度解读，更多细节请访问论文原文地址：",
+            {
+              "tag": "a",
+              "href": "https://github.com/jiayuww/SkillOrchestra",
+              "children": [
+                "https://github.com/jiayuww/SkillOrchestra"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "1. 现状之困：强力路由带来的“路由塌陷”",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "2. 核心直觉：解耦需求与身份",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "3. 算法解析：如何在帕累托前沿上起舞？",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "技能发现与学习",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "技能落地的决策公式",
+      "sub": true
+    },
+    {
+      "id": "section-7",
+      "title": "4. 实验战绩：低成本下的绝对统治",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "5. 深度洞察：为什么 SkillOrchestra 更符合未来？",
+      "sub": false
+    },
+    {
+      "id": "section-9",
+      "title": "总结",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "本文提出了 SkillOrchestra，一种基于“技能手册”（Skill Handbook）的 Agent 编排框架。它通过从执行轨迹中学习细粒度的技能抽象和智能体（Agent）配置，实现了在多轮对话中对比 RL 训练的编排器提升 22.5% 的准确率，同时大幅降低训练成本。"
+    },
+    {
+      "key": "problem",
+      "value": "现有的 Agent 路由方法存在两大痛点：一是输入级路由（Input-level routers）决策过于粗糙，忽略了任务演进中的动态需求；二是基于强化学习（RL）的编排器训练极其昂贵，且容易陷入“路由塌陷（Routing Collapse）”，即不论任务难度如何都反复调用最强但也最昂贵的模型，缺乏灵活性。"
+    },
+    {
+      "key": "method",
+      "value": "SkillOrchestra 弃用了端到端的 RL 策略学习，转而构建一个结构化的“技能手册”。该手册包含：1) 模式级执行洞察；2) 细粒度技能注册表；3) 刻画智能体在特定技能下胜任力与成本的 Profile。在推理阶段，编排器通过手册推断当前状态所需的技能，并在性能-成本帕累托前沿（Pareto Frontier）上动态选择最优智能体。"
+    },
+    {
+      "key": "results",
+      "value": "在 10 个标准基准测试中，SkillOrchestra 显著优于现有 SFT、RAG 和 RL 路由模型。相比 Router-R1 和 ToolOrchestra，它在性能跨越式提升的同时，学习成本分别降低了 700 倍和 300 倍。同时，学习到的技能手册具有极强的跨模型迁移能力（Transferability），无需重新训练即可显著提升不同规模编排器的表现。"
+    },
+    {
+      "key": "takeaways",
+      "value": "显式的“技能建模”是实现高效、可解释且可扩展 Agent 编排的利器，证明了通过结构化经验管理而非盲目增加 RL 训练量，可以更优雅地解决复杂任务调度问题。"
+    }
+  ],
+  "examples": [
+    "查找最近一年内除了基于强化学习（RL）以外，利用抽象能力（Capability Abstraction）或语义路由（Semantic Routing）解决大模型 Agent 任务分配问题的相关论文。",
+    "哪篇早期的论文首次提出了大规模语言模型路由（Model Routing）的概念，SkillOrchestra 在哪些维度上对其“静态路由”的本质进行了改进？",
+    "探讨 SkillOrchestra 提出的“路由塌陷”（Routing Collapse）现象在分布式 AI 系统或多模态 Agent 群体决策中的普遍性及目前的应对策略。"
+  ]
+}

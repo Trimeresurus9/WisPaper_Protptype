@@ -1,0 +1,465 @@
+{
+  "slug": "geoworld-geometric-world-models-20260228/eng",
+  "title": "[CVPR 2026] GeoWorld: Solving Long-Horizon Planning with Hyperbolic Geometry",
+  "paper": "GeoWorld: Geometric World Models",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Predicting the future is hard, but planning for it over long steps is even harder. ",
+        {
+          "tag": "strong",
+          "children": [
+            "GeoWorld"
+          ]
+        },
+        " introduces a shift from flat Euclidean latent spaces to curved ",
+        {
+          "tag": "strong",
+          "children": [
+            "Hyperbolic manifolds"
+          ]
+        },
+        ". By leveraging the natural hierarchical structure of decision trees, it prevents the \"geometric drift\" that plagues current SOTA world models like V-JEPA 2, delivering significant boosts in multi-step visual planning success rates."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Problem & Motivation: The Euclidean Bottleneck"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "In the quest for autonomous intelligence, \"World Models\" allow agents to imagine future outcomes. Unlike generative models that waste bits on pixel-perfect reconstruction, ",
+        {
+          "tag": "strong",
+          "children": [
+            "Predictive World Models"
+          ]
+        },
+        " (like JEPA) work in latent space."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "However, there is a fundamental mismatch:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Geometric Neglect"
+              ]
+            },
+            ": The real world of possibilities branches exponentially. Euclidean space—the \"flat\" default for most AI—cannot efficiently represent this hierarchical tree without distorting distances."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Multi-step Shortcoming"
+              ]
+            },
+            ": As an agent plans 5, 10, or 20 steps ahead, small prediction errors in Euclidean space compound into massive \"drifts,\" causing the plan to lose its physical and logical coherence."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors' insight? ",
+        {
+          "tag": "strong",
+          "children": [
+            "The future is a tree, and trees live in Hyperbolic space."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: H-JEPA and Geometric RL"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "GeoWorld re-imagines the world model through two core innovations:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Hyperbolic JEPA (H-JEPA)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Instead of mapping a video frame to a flat vector, H-JEPA uses the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Poincaré Ball"
+          ]
+        },
+        " model. It projects visual features onto a hyperbolic manifold using an ",
+        {
+          "tag": "em",
+          "children": [
+            "exponential map"
+          ]
+        },
+        ". In this space, the distance between two states isn't a straight line; it's a ",
+        {
+          "tag": "strong",
+          "children": [
+            "geodesic"
+          ]
+        },
+        " (a curve that accounts for the space's negative curvature)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/geoworld-2.png",
+          "alt": "Overall Architecture of GeoWorld",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. Geometric Reinforcement Learning (GRL)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To refine the predictor for long-haul stability, the authors treat planning as energy minimization. They introduce a unique regularization based on the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Triangle Inequality"
+          ]
+        },
+        ". By ensuring that ",
+        "d",
+        "(",
+        "s",
+        "1",
+        "​",
+        ",",
+        "s",
+        "3",
+        "​",
+        ")",
+        "≤",
+        "d",
+        "(",
+        "s",
+        "1",
+        "​",
+        ",",
+        "s",
+        "2",
+        "​",
+        ")",
+        "+",
+        "d",
+        "(",
+        "s",
+        "2",
+        "​",
+        ",",
+        "s",
+        "3",
+        "​",
+        ")",
+        " in the hyperbolic sense, they force the model to learn \"geodesic-consistent\" trajectories that don't warp over long horizons."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experiments: Superior Long-Horizon Stability"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The model was tested on ",
+        {
+          "tag": "strong",
+          "children": [
+            "CrossTask"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "COIN"
+          ]
+        },
+        "—benchmarks involving complex human activities like \"Replacing a Memory Chip.\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-7",
+      "children": [
+        "Performance Gains"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "GeoWorld achieved a SOTA success rate, particularly as tasks became more complex. While Euclidean models (V-JEPA 2) saw their accuracy plummet when the planning horizon ",
+        "T",
+        " moved from 3 to 8, GeoWorld remained robust."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/geoworld-1.png",
+          "alt": "Performance Visualization",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Visualizing the energy landscape: GeoWorld (Right) shows a much sharper, better-defined energy basin than V-JEPA 2 (Left)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-8",
+      "children": [
+        "Key Results:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Success Rate"
+              ]
+            },
+            ": +3% in 3-step planning."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Long Horizon (T=8)"
+              ]
+            },
+            ": While standard models collapsed to <5% SR, GeoWorld's SFT+GRL approach maintained nearly 14%—nearly a 3x relative improvement in extreme scenarios."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-9",
+      "children": [
+        "Critical Analysis & Conclusion"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "GeoWorld proves that ",
+        {
+          "tag": "strong",
+          "children": [
+            "Inductive Bias matters"
+          ]
+        },
+        ". By explicitly embedding the hierarchical nature of time and choice into the geometry of the latent space, we get planners that don't just \"guess\" the next step but understand the global manifold of the task."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": Currently, the model relies on video-based goal observations. Future work will likely explore how to integrate language instructions (e.g., \"Fix the sink\") into this hyperbolic latent structure."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway"
+          ]
+        },
+        ": If your data has a hierarchy—be it a file system, a chemical structure, or the branching futures of a robot—stop treating it as flat. The future of planning is curved."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Problem & Motivation: The Euclidean Bottleneck",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: H-JEPA and Geometric RL",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Hyperbolic JEPA (H-JEPA)",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. Geometric Reinforcement Learning (GRL)",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Experiments: Superior Long-Horizon Stability",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Performance Gains",
+      "sub": true
+    },
+    {
+      "id": "section-8",
+      "title": "Key Results:",
+      "sub": true
+    },
+    {
+      "id": "section-9",
+      "title": "Critical Analysis & Conclusion",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "GeoWorld is a geometric world model that introduces a Hyperbolic Joint-Embedding Predictive Architecture (H-JEPA) for multi-step visual planning. By mapping latent representations onto hyperbolic manifolds and refining them with Geometric Reinforcement Learning (GRL), it achieves new SOTA performance in long-horizon planning on CrossTask and COIN benchmarks."
+    },
+    {
+      "key": "problem",
+      "value": "Existing energy-based world models primarily operate in Euclidean space, which fails to capture the inherent hierarchical and branching structure of multi-step decision futures. Consequently, these models suffer from rapid performance degradation and \"geometric drift\" as the planning horizon increases, making long-term prediction unstable."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose H-JEPA, which utilizes the exponential map to project Euclidean embeddings into a Poincaré ball model where geodesic distances naturally represent hierarchical relations. They further introduce GRL, an optimization framework that enforces the triangle inequality and minimizes hyperbolic energy to ensure geodesically consistent rollouts during multi-step planning."
+    },
+    {
+      "key": "results",
+      "value": "GeoWorld consistently outperforms V-JEPA 2, showing a 3% Success Rate (SR) improvement in 3-step planning and 2% in 4-step planning. Stability gains are even more pronounced at longer horizons (T=6 to T=8), where it maintains double-digit SR while Euclidean baselines collapse to near zero."
+    },
+    {
+      "key": "takeaways",
+      "value": "Incorporating non-Euclidean geometric priors, specifically hyperbolic geometry, is essential for modeling the exponential branching of future world states and ensuring stability in long-horizon autonomous reasoning."
+    },
+    {
+      "key": "abstract",
+      "value": "Energy-based predictive world models provide a powerful approach for multi-step visual planning by reasoning over latent energy landscapes rather than generating pixels. However, existing approaches face two major challenges: (i) their latent representations are typically learned in Euclidean space, neglecting the underlying geometric and hierarchical structure among states, and (ii) they struggle with long-horizon prediction, which leads to rapid degradation across extended rollouts. To address these challenges, we introduce GeoWorld, a geometric world model that preserves geometric structure and hierarchical relations through a Hyperbolic JEPA, which maps latent representations from Euclidean space onto hyperbolic manifolds. We further introduce Geometric Reinforcement Learning for energy-based optimization, enabling stable multi-step planning in hyperbolic latent space. Extensive experiments on CrossTask and COIN demonstrate around 3% SR improvement in 3-step planning and 2% SR improvement in 4-step planning compared to the state-of-the-art V-JEPA 2. Project website: this https URL."
+    }
+  ],
+  "examples": [
+    "Search for recent papers using hyperbolic embeddings or non-Euclidean geometry for hierarchical reinforcement learning and robot trajectory planning.",
+    "Which paper first proposed the Joint-Embedding Predictive Architecture (JEPA), and how does GeoWorld's hyperbolic extension specifically modify the original energy-based loss?",
+    "Explore current research applying hyperbolic world models to multi-modal generative tasks or large-scale video pre-training beyond the Poincaré ball model."
+  ]
+}

@@ -1,0 +1,68 @@
+/* Preserve the public FAQ copy and links within the article grid. */
+.FAQDetailPage_main-layout__A2uDW { display: contents; }
+.FAQDetailPage_main-content__XyNb3 { min-width: 0; }
+/* The current article's title is already the H1 directly below this trail. */
+.FAQDetailPage_breadcrumbs__9sz3l > span:nth-child(n+4) { display: none; }
+.FAQDetailPage_breadcrumb-separator__w5KIq { font-size: 0; }
+.FAQDetailPage_breadcrumb-separator__w5KIq::before { content: "/"; font-size: 14px; }
+
+/* Clip the leading dot of each wrapped line, not the label itself. */
+.FAQDetailPage_meta__xJfYb { column-gap: 20px; overflow: clip; }
+.FAQDetailPage_tags__YnvAR { display: contents; }
+.FAQDetailPage_tag__oEZPV { position: relative; }
+.FAQDetailPage_tag__oEZPV::before {
+  content: "·";
+  position: absolute;
+  left: -20px;
+  width: 20px;
+  text-align: center;
+  color: #8692a3;
+}
+.FAQDetailPage_article-content__YIL2u, .FAQDetailPage_no-content__hC2ZG { margin-top: 32px; }
+.FAQDetailPage_article-content__YIL2u :is(h2, h3) { margin-top: 38px; }
+.FAQDetailPage_article-content__YIL2u :is(p, ol, ul) + :is(p, ol, ul) { margin-top: 16px; }
+.FAQDetailPage_article-content__YIL2u :is(ul, ol) { padding-inline-start: 1.4em; }
+.FAQDetailPage_article-content__YIL2u > p + div > p:first-child, .FAQDetailPage_article-content__YIL2u li + li { margin-top: 10px; }
+.FAQDetailPage_article-content__YIL2u li::marker { color: var(--muted); }
+.FAQDetailPage_article-content__YIL2u strong { font-weight: 600; color: var(--ink); }
+.FAQDetailPage_faq-detail__1y_3f img { display: block; max-width: 100%; height: auto; margin-block: 24px; }
+.FAQDetailPage_faq-detail__1y_3f :is(table, pre) { display: block; max-width: 100%; overflow-x: auto; }
+.FAQDetailPage_article-navigation__UWX_q {
+  display: flex;
+  gap: 32px;
+  border-top: 1px solid var(--rule);
+  margin-top: 44px;
+  padding-top: 24px;
+}
+.FAQDetailPage_nav-link__sLFQR { flex: 1; display: flex; align-items: baseline; gap: 10px; line-height: 1.6; }
+.FAQDetailPage_nav-link-next__O3D_7 { justify-content: flex-end; text-align: right; }
+.FAQDetailPage_nav-label__jH1cI { display: block; font-size: 14px; color: var(--muted); margin-bottom: 5px; }
+.FAQDetailPage_nav-icon__210Xr { flex: none; }
+.FAQDetailPage_nav-link__sLFQR:hover { text-decoration: none; }
+.FAQDetailPage_nav-link__sLFQR:hover .FAQDetailPage_nav-title__5ycvg { text-decoration: underline; }
+
+.FAQDetailPage_sidebar__dhjEG { padding-top: 6px; font-size: 14px; line-height: 1.55; }
+.FAQDetailPage_related-articles___OqRl { margin-top: 44px; }
+.FAQDetailPage_related-title__NOLFu { font-size: 16px; font-weight: 600; }
+.FAQDetailPage_related-list__oCgAl { list-style: none; padding: 0; margin-top: 12px; }
+.FAQDetailPage_related-list__oCgAl a {
+  display: block;
+  padding: 7px 0;
+  color: #465e7a;
+  text-wrap: pretty;
+}
+.FAQDetailPage_related-list__oCgAl a:is(:hover, :focus-visible) { color: var(--link); }
+@media (max-width: 960px) {
+  .FAQDetailPage_sidebar__dhjEG { padding-top: 40px; }
+  .FAQDetailPage_related-articles___OqRl { margin-top: 36px; }
+  .FAQDetailPage_related-list__oCgAl a { padding-block: 10px; font-size: 16px; }
+}
+@media (max-width: 768px) {
+  .FAQDetailPage_breadcrumb-separator__w5KIq::before { font-size: 13px; }
+  .FAQDetailPage_title__KC8JM:lang(zh) { font-size: clamp(25px, 6.5vw, 28px); text-wrap: balance; }
+}
+@media (max-width: 600px) {
+  .FAQDetailPage_article-content__YIL2u { margin-top: 26px; }
+  .FAQDetailPage_article-content__YIL2u :is(h2, h3) { margin-top: 32px; }
+  .FAQDetailPage_article-navigation__UWX_q { flex-direction: column; gap: 20px; margin-top: 32px; }
+}

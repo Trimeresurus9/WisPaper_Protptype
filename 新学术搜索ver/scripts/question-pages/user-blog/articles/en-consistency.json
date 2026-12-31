@@ -1,0 +1,592 @@
+{
+  "slug": "trinity-of-consistency-defining-principle-general-world-models-20260228/eng",
+  "title": "The Trinity of Consistency: Why AI is Still a \"Naive Physicist\" and How to Fix It",
+  "paper": "The Trinity of Consistency as a Defining Principle for General World Models",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "Executive Summary"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "TL;DR"
+          ]
+        },
+        ": While models like Sora can \"paint\" realistic videos, they don't actually \"understand\" the world. This paper argues that for AI to reach AGI, it must satisfy the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Trinity of Consistency"
+          ]
+        },
+        ": Modal (it listens), Spatial (it respects geometry), and Temporal (it follows causality). The authors introduce ",
+        {
+          "tag": "strong",
+          "children": [
+            "CoW-Bench"
+          ]
+        },
+        ", a punishing new benchmark that exposes where today's \"World Models\" collapse under the weight of real physical constraints."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Background"
+          ]
+        },
+        ": We've shifted from specialized modules to Unified Multimodal Models (UMMs). However, these systems are currently just high-end interpolators. This paper positions the \"Trinity\" as the necessary substrate for true ",
+        {
+          "tag": "strong",
+          "children": [
+            "General World Simulators"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "Problem: The \"Plausibility\" Trap"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Existing models suffer from a fundamental flaw: they optimize for ",
+        {
+          "tag": "strong",
+          "children": [
+            "likelihood maximization"
+          ]
+        },
+        "—making pixels look right to the eye—rather than ",
+        {
+          "tag": "strong",
+          "children": [
+            "Hamiltonian mechanics"
+          ]
+        },
+        " or ",
+        {
+          "tag": "strong",
+          "children": [
+            "causal logic"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors identify ",
+        {
+          "tag": "strong",
+          "children": [
+            "Constraint Backoff"
+          ]
+        },
+        ": a subtle failure mode where a model, presented with a difficult physical prompt (e.g., \"a blue sphere turning red while melting in a zero-gravity vacuum\"), will silently simplify the task to something common in its training data (e.g., just a melting sphere). To an evaluator, it looks good; to a physics engine, it's a total failure."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: The Trinity of Consistency"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To move from \"Texture Synthesizer\" to \"World Simulator,\" a model must integrate three orthogonal constraints:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Modal Consistency (The Semantic Hub)"
+              ]
+            },
+            ": Aligning heterogeneous data (text, images, audio) into a unified manifold. It's the interface that translates your prompt into physical parameters."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Spatial Consistency (The Geometric Basis)"
+              ]
+            },
+            ": Moving from 2D pixel grids to 3D-aware representations (like Gaussians or Voxel fields). It ensures \"Object Permanence\"—the cat doesn't become a dog when it walks behind a couch."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Temporal Consistency (The Causal Engine)"
+              ]
+            },
+            ": Ensuring that the \"Arrow of Time\" behaves correctly. One frame must lead to the next via physical laws, not just visual smoothness."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/consistency-0.png",
+          "alt": "The Trinity of Consistency Framework",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 1: The core framework: Semantics, Geometry, and Causality working in unison."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "The Unified Architecture (MM-DiT)"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The paper highlights the shift toward ",
+        {
+          "tag": "strong",
+          "children": [
+            "MM-DiT"
+          ]
+        },
+        " (Multimodal Diffusion Transformer). Unlike early \"adapters\" where a vision model was just glued to an LLM, MM-DiT maintains independent weights but forces them to interact through joint attention. This creates an ",
+        {
+          "tag": "strong",
+          "children": [
+            "Orthogonal Decoupling"
+          ]
+        },
+        ", preventing \"gradient conflict\" where text features might otherwise \"wash out\" high-frequency visual details."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "CoW-Bench: The Ultimate Stress Test"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors introduce ",
+        {
+          "tag": "strong",
+          "children": [
+            "CoW-Bench (Consistency of World-models Benchmark)"
+          ]
+        },
+        ". It moves away from subjective \"Is this video pretty?\" metrics to ",
+        {
+          "tag": "strong",
+          "children": [
+            "Atomic Checks"
+          ]
+        },
+        ":"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Identity Lock"
+              ]
+            },
+            ": Did the subject change?"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Non-target Invariance"
+              ]
+            },
+            ": Did the background stay static while the object moved?"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "3D Geometric Coherence"
+              ]
+            },
+            ": If the camera rotates 180 degrees, is the scene still the same?"
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/consistency-fig2.png",
+          "alt": "CoW-Bench Performance Comparison",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "\n",
+            {
+              "tag": "em",
+              "children": [
+                "Figure 2: Performance gap between closed-source giants (GPT-image, Sora) and open-source models."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experiments: Where Models Fail"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The results from CoW-Bench are sobering:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Navigation is the Boss"
+              ]
+            },
+            ": Even the best models (Sora, Kling) struggle with \"Maze-2D\" tasks. They can draw a maze, but they can't \"plan\" a path through it consistently. They \"reset\" the world mid-way."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Temporal Myopia"
+              ]
+            },
+            ": Many video models look \"smooth\" but fail at \"Rule-guided evolution\" (e.g., a candle shortening correctly as it burns)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Image Models vs. Video Models"
+              ]
+            },
+            ": Interestingly, top-tier image generators (like GPT-image-1.5) often show ",
+            {
+              "tag": "em",
+              "children": [
+                "better"
+              ]
+            },
+            " instruction following than dedicated video models because their semantic \"priors\" are stronger."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/consistency-fig49.png",
+          "alt": "Spatial and temporal consistency across video generators",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Spatial and temporal consistency across models as the camera moves onto a balcony and back into the room."
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Critical Insight: The \"Prompt-as-Action\" Future"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors conclude that we are entering the era of the ",
+        {
+          "tag": "strong",
+          "children": [
+            "Universal Semantic Compiler"
+          ]
+        },
+        ". We are moving away from ",
+        {
+          "tag": "strong",
+          "children": [
+            "Vector-as-Action"
+          ]
+        },
+        " (JEPA) and ",
+        {
+          "tag": "strong",
+          "children": [
+            "Key-as-Action"
+          ]
+        },
+        " (Genie) toward a world where your natural language prompt ",
+        {
+          "tag": "em",
+          "children": [
+            "is"
+          ]
+        },
+        " the steering wheel."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": Current models still lack \"Ontological Completeness.\" They are painting the ",
+        {
+          "tag": "em",
+          "children": [
+            "skin"
+          ]
+        },
+        " of the world, not the ",
+        {
+          "tag": "em",
+          "children": [
+            "bones"
+          ]
+        },
+        ". We need to embed actual differentiable physics equations directly into the Transformer layers."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Final Takeaway"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "If you are building an Embodied AI (Robot) or a Virtual World, visual fidelity is a distraction. The ",
+        {
+          "tag": "strong",
+          "children": [
+            "Trinity of Consistency"
+          ]
+        },
+        "—specifically the cross-dimensional binding between your instructions and the geometry—is the only metric that matters for a true World Model."
+      ]
+    },
+    "\n",
+    {
+      "tag": "hr",
+      "children": []
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "Senior Editor Review: This paper provides the much-needed theoretical \"North Star\" for the post-Sora era. CoW-Bench will likely become the \"Gold Standard\" for any Lab claiming to have built a world simulator."
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "Executive Summary",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "Problem: The \"Plausibility\" Trap",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: The Trinity of Consistency",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "The Unified Architecture (MM-DiT)",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "CoW-Bench: The Ultimate Stress Test",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "Experiments: Where Models Fail",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Critical Insight: The \"Prompt-as-Action\" Future",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Final Takeaway",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This paper introduces the \"Trinity of Consistency\" (Modal, Spatial, and Temporal) as the foundational theoretical framework for General World Models. It systematically reviews the evolution from specialized modular systems to Unified Multimodal Models (UMMs) and introduces CoW-Bench, a rigorous benchmark designed to evaluate physical simulation beyond mere visual plausibility."
+    },
+    {
+      "key": "problem",
+      "value": "Current video generation models (like Sora) and Multimodal Large Language Models (MLLMs/UMMs) behave as \"naive physicists.\" Despite high visual fidelity, they often suffer from structural hallucinations, non-physical deformations, and causal violations because they optimize for pixel statistics rather than internalizing objective physical laws. Existing benchmarks fail to detect these \"looks-real-but-physically-impossible\" errors."
+    },
+    {
+      "key": "method",
+      "value": "The authors propose a tripartite lens: Modal Consistency (Semantic Interface/Alignment), Spatial Consistency (Geometric Basis/3D-awareness), and Temporal Consistency (Causal Engine/Physical Evolution). They argue that dissolving the barriers between these dimensions in unified architectures is the only path to emergent world simulation, validated via CoW-Bench's 18 sub-tasks and fine-grained atomic checklists."
+    },
+    {
+      "key": "results",
+      "value": "Evaluation using CoW-Bench reveals that top models (GPT-image-1.5, Sora) excel in single-view stability but fail significantly in cross-consistency tasks (e.g., maintaining a global world state during maze navigation, where scores drop to ~4-5/10). Closed-source image models generally outperform video models in instruction following, whereas video models struggle with \"constraint backoff\"—silently simplifying complex physical requirements."
+    },
+    {
+      "key": "takeaways",
+      "value": "For AGI to progress, models must transition from \"Texture Synthesizers\" to \"General World Simulators\" by bridging the gap between semantic intent and physical dynamics. The future lies in the \"Prompt-as-Action\" paradigm, where natural language serves as the universal compiler for spatiotemporal dynamics."
+    },
+    {
+      "key": "abstract",
+      "value": "The construction of World Models capable of learning, simulating, and reasoning about objective physical laws constitutes a foundational challenge in the pursuit of Artificial General Intelligence. Recent advancements represented by video generation models like Sora have demonstrated the potential of data-driven scaling laws to approximate physical dynamics, while the emerging Unified Multimodal Model (UMM) offers a promising architectural paradigm for integrating perception, language, and reasoning. Despite these advances, the field still lacks a principled theoretical framework that defines the essential properties requisite for a General World Model. In this paper, we propose that a World Model must be grounded in the Trinity of Consistency: Modal Consistency as the semantic interface, Spatial Consistency as the geometric basis, and Temporal Consistency as the causal engine. Through this tripartite lens, we systematically review the evolution of multimodal learning, revealing a trajectory from loosely coupled specialized modules toward unified architectures that enable the synergistic emergence of internal world simulators. To complement this conceptual framework, we introduce CoW-Bench, a benchmark centered on multi-frame reasoning and generation scenarios. CoW-Bench evaluates both video generation models and UMMs under a unified evaluation protocol. Our work establishes a principled pathway toward general world models, clarifying both the limitations of current systems and the architectural requirements for future progress."
+    }
+  ],
+  "examples": [
+    "Find recent papers that implement \"Prompt-as-Action\" paradigms or use natural language as a physical simulation compiler in Unified Multimodal Models.",
+    "Which paper first formally defined \"Object Permanence\" and \"3D Exclusivity\" as requirements for neural world models, and how does the Trinity of Consistency extend those concepts?",
+    "Explore research that integrates differentiable physics engines into Diffusion Transformers (DiT) to solve the \"constraint backoff\" problem in video generation."
+  ]
+}

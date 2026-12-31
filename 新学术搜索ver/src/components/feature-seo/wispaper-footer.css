@@ -1,0 +1,107 @@
+/* The public shells keep their own brand, type and colour treatments. */
+.wp-footer-layout {
+  container: wp-footer / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.wp-footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 32px 16px;
+  min-width: 0;
+  width: 100%;
+  font-size: var(--footer-size, 14px);
+  line-height: var(--footer-line, 20px);
+  text-align: left;
+}
+.wp-footer-links section { min-width: 0; overflow-wrap: anywhere; }
+.wp-footer-links h2 {
+  margin: 0 0 var(--footer-title-gap, 16px);
+  color: var(--footer-title, inherit);
+  font-size: var(--footer-title-size, 14px);
+  font-weight: var(--footer-weight, 600);
+  line-height: 1.4;
+}
+.wp-footer-links ul {
+  display: grid;
+  gap: var(--footer-gap, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wp-footer-links li { text-wrap: balance; }
+.wp-footer-links a { display: inline-block; color: inherit; text-decoration: none; }
+.wp-footer-links a:hover { color: var(--footer-hover, currentColor); }
+.wp-footer-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+footer#research-resources:has(.wp-footer-links) { scroll-margin-top: 76px; }
+
+/* On phones, Tools and Use Cases together balance the long Product list. */
+@container wp-footer (max-width: 639px) {
+  .wp-footer-links section:first-child { grid-row: span 2; }
+}
+@container wp-footer (min-width: 460px) and (max-width: 639px) {
+  .wp-footer-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wp-footer-links section:nth-child(3) { grid-area: 2 / 2; }
+  .wp-footer-links section:nth-child(4) { grid-area: 1 / 3 / span 2; }
+}
+@container wp-footer (min-width: 640px) {
+  .wp-footer-links { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+}
+@container wp-footer (min-width: 1024px) {
+  .wp-footer-links {
+    grid-template-columns: repeat(7, auto);
+    justify-content: space-between;
+    column-gap: 16px;
+  }
+}
+@media (min-width: 1100px) {
+  .wp-footer-layout { flex-direction: row; }
+  .wp-footer-layout > .wp-footer-brand { flex: 0 0 31%; }
+  .wp-footer-layout:has(.wp-footer-links:lang(en)) > .wp-footer-brand { flex-basis: 21%; }
+}
+
+.wp-footer-home {
+  --footer-title: white;
+  --footer-weight: 500;
+  --footer-size: 12px;
+  --footer-line: 16px;
+  --footer-hover: white;
+}
+.wp-footer-home .wp-footer-links { color: rgb(255 255 255 / 48%); }
+.wp-footer-marketing {
+  --footer-title: var(--color-slate-950);
+  --footer-hover: var(--color-slate-950);
+}
+.wp-footer-marketing .wp-footer-links { color: var(--color-slate-500); }
+/* Leave the copyright above the fixed workspace shortcuts on small screens. */
+@media (max-width: 1370px) {
+  footer:has(> .wp-footer-home) { padding-bottom: 84px; }
+}
+@media (max-width: 1520px) {
+  footer:has(> .wp-footer-marketing) { padding-bottom: 84px; }
+}
+.fs-footer .wp-footer-layout {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  padding-block: 32px;
+  gap: 24px 48px;
+  --footer-title: var(--ink);
+  --footer-size: 13px;
+  --footer-title-gap: 10px;
+  --footer-gap: 0;
+}
+.fs-footer .wp-footer-layout > .fs-brand { flex: none; }
+.fs-footer .wp-footer-links { color: var(--fs-muted); }
+.fs-footer .wp-footer-links :is(a, span) { display: inline-flex; align-items: center; min-height: 32px; }
+.fs-footer .wp-footer-links a:is(:hover, [aria-current]) { color: var(--wp-blue); }
+.source-page .wp-footer-layout {
+  width: min(100% - 40px, 1120px);
+  margin: 0 auto;
+  border-top: 1px solid #d4dfe5;
+  padding: 32px 0;
+  color: #155e72;
+  --footer-title: #192a37;
+}
+.source-page .wp-footer-links a:hover { text-decoration: underline; }

@@ -1,0 +1,256 @@
+{
+  "slug": "minimum-lifetime-black-hole-20260506/eng",
+  "title": "How long could a black hole take to return information?",
+  "paper": "Minimum lifetime of a black hole",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "Losing mass and returning information"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "A black hole can radiate away nearly all its mass while the outgoing radiation is still entangled with what remains. If that radiation must eventually form a pure state, how long might the final step take?"
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "What can be inferred from far away?"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The authors work with an asymptotically semiclassical spacetime. Rather than specifying the entire dynamics of the interior, they track energy carried to infinity and the entanglement entropy of outgoing radiation."
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "If only radiation remains in a pure final state, that entropy must return to zero. This return is called purification."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "The energy cost of purification"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The energy flux depends on how rapidly the entropy changes. A fixed drop in entropy takes more energy if it happens in less time. At the end of the Hawking phase, the remnant has only a small energy reserve."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-4",
+      "children": [
+        "Three phases of evaporation"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The paper separates the early loss of mass from the later loss of entanglement."
+      ]
+    },
+    {
+      "tag": "ul",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "Hawking radiation reduces the mass while radiation entropy rises."
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "During a quiet interval, the model sets the flux to zero and leaves the mass near the Planck scale."
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "During purification, the entropy falls to zero under a tight energy constraint."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "alt": "Penrose diagram showing phases A, B and C along the boundary and an unspecified interior shaded gray.",
+          "src": "local:figures/black-hole-fig1.png",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Paper figure 1. The red, blue and green regions denote Hawking emission, quiescence and purification."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "Applying the Cauchy–Schwarz inequality to the final phase gives a lower bound that scales as M₀⁴ in Planck units, where M₀ is the initial mass. This is a minimum scaling, not a prediction for a particular black hole."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-5",
+      "children": [
+        "Two different remnant histories"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "One scenario approaches the lower bound. The redshift exponent turns negative as the radiation entropy decreases. The authors interpret this sign as consistent with a white-hole remnant. It is a theoretical interpretation."
+      ]
+    },
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "alt": "Redshift exponent above the radiation entropy and Bondi mass in the minimal remnant model.",
+          "src": "local:figures/black-hole-fig2.png",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Paper figure 2. In the minimal case, radiation entropy falls over the purification phase after most of the mass has gone."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The second scenario adds a metastability assumption for a remnant near the Planck mass. With that extra condition, the purification time can grow exponentially with the square of the initial mass."
+      ]
+    },
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "alt": "A long plateau in the radiation entropy before its final decline in the metastable scenario.",
+          "src": "local:figures/black-hole-fig3.png",
+          "children": []
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "Paper figure 3. The metastable model. Note the break in the time axis and the extended interval of nearly constant entropy."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "A moving mirror analogy"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The authors represent the paths of light rays with an accelerating mirror in a simpler spacetime. The mirror eventually comes to rest at a different position. The analogy connects its motion to the changing redshift without requiring a detailed model of the black hole interior."
+      ]
+    },
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "What the bound leaves open"
+      ]
+    },
+    {
+      "tag": "p",
+      "children": [
+        "The calculation constrains a spherically symmetric scenario. The initial state and the quantum dynamics still matter for the duration of the quiet and purification phases. Long-lived primordial remnants are one possible implication, not an observational result."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "Losing mass and returning information",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "What can be inferred from far away?",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "The energy cost of purification",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "Three phases of evaporation",
+      "sub": false
+    },
+    {
+      "id": "section-5",
+      "title": "Two different remnant histories",
+      "sub": false
+    },
+    {
+      "id": "section-6",
+      "title": "A moving mirror analogy",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "What the bound leaves open",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "If the radiation must end in a pure state, the model puts a lower bound on the time needed to get there. That bound grows as the fourth power of the initial mass."
+    },
+    {
+      "key": "problem",
+      "value": "By the end of the Hawking phase, the black hole has little energy left. Can that energy account for a rapid drop in the entanglement entropy of the radiation?"
+    },
+    {
+      "key": "method",
+      "value": "The authors relate energy flux to changes in radiation entropy. They use an integral inequality to turn a limited energy budget into a bound on time."
+    },
+    {
+      "key": "results",
+      "value": "A remnant near the lower bound and a metastable remnant can have very different lifetimes. Exponential growth requires the extra assumption of metastability."
+    },
+    {
+      "key": "takeaways",
+      "value": "The bound rules out very rapid purification under the stated assumptions. It is not a measurement of a black hole lifetime or a detection of a remnant."
+    },
+    {
+      "key": "abstract",
+      "value": "In an asymptotically semiclassical description of evaporation, energy conservation limits the speed at which outgoing radiation can reach a pure state. The study compares two possible remnant histories and examines a moving mirror analogy."
+    }
+  ],
+  "examples": [
+    "Energy cost of purification in black hole evaporation"
+  ]
+}

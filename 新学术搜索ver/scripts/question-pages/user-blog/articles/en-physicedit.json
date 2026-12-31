@@ -1,0 +1,669 @@
+{
+  "slug": "statics-to-dynamics-physics-aware-image-editing-20260228/eng",
+  "title": "[ICML 2026] From Statics to Dynamics: PhysicEdit and the Quest for Physical Plausibility",
+  "paper": "From Statics to Dynamics: Physics-Aware Image Editing with Latent Transition Priors",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Most AI image editors can swap a dog for a cat, but they struggle to understand why a straw looks \"broken\" in a glass of water. ",
+        {
+          "tag": "strong",
+          "children": [
+            "PhysicEdit"
+          ]
+        },
+        " fixes this by treating image editing as a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Physical State Transition"
+          ]
+        },
+        ". By learning from a new 38,000-video dataset (",
+        {
+          "tag": "strong",
+          "children": [
+            "PhysicTran38K"
+          ]
+        },
+        "), the model acquires \"visual thinking\" capabilities that respect the laws of physics—all while maintaining the speed of a single-image editor."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The Problem: The \"Black Box\" of Semantic Editing"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Traditional instruction-based editing follows a simple formula: ",
+        {
+          "tag": "em",
+          "children": [
+            "Input Image + Text ",
+            "→",
+            " Output Image"
+          ]
+        },
+        ". While this works for style transfers, it fails miserably when physics are involved. Current models excel at ",
+        {
+          "tag": "strong",
+          "children": [
+            "semantic alignment"
+          ]
+        },
+        " but lack ",
+        {
+          "tag": "strong",
+          "children": [
+            "physical causality"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "For example, if you ask a model to \"insert a straw into water,\" it might place the straw there, but it likely won't simulate ",
+        {
+          "tag": "strong",
+          "children": [
+            "refraction"
+          ]
+        },
+        ". Why? Because the training data (static image pairs) only shows the \"before\" and \"after\" without explaining the ",
+        {
+          "tag": "em",
+          "children": [
+            "how"
+          ]
+        },
+        "—the intermediate dynamics that govern the change."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/physicedit-0.png",
+          "alt": "Comparison of Semantic vs. Physical Editing",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: Dual-Thinking and Latent Transitions"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "To solve this, the authors shift the paradigm. Instead of a static mapping, they model editing as:\n",
+        "S",
+        "f",
+        "ina",
+        "l",
+        "​",
+        "=",
+        "S",
+        "0",
+        "​",
+        "+",
+        "∫",
+        "0",
+        "a",
+        "u",
+        "​",
+        "Φ",
+        "(",
+        "S",
+        "t",
+        "​",
+        ",",
+        "T",
+        "e",
+        "d",
+        "i",
+        "t",
+        "​",
+        ";",
+        "Ω",
+        ")",
+        "d",
+        "t",
+        "\nWhere ",
+        "Φ",
+        " represents the ",
+        {
+          "tag": "strong",
+          "children": [
+            "transition dynamics"
+          ]
+        },
+        " governed by physical laws ",
+        "Ω",
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. PhysicTran38K: The Video Teacher"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Since static images lack transition data, the authors built a dataset of 38,000 video trajectories across five domains: ",
+        {
+          "tag": "strong",
+          "children": [
+            "Mechanical, Thermal, Material, Optical, and Biological"
+          ]
+        },
+        ". These videos provide the \"missing integral\" that teaches the model how states evolve over time."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. The PhysicEdit Framework"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "PhysicEdit employs a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Textual-Visual Dual-Thinking"
+          ]
+        },
+        " mechanism:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Physically-Grounded Reasoning"
+              ]
+            },
+            ": A frozen MLLM (Qwen2.5-VL) analyzes the physics of the scene (e.g., \"the straw must bend at the water interface\")."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Implicit Visual Thinking"
+              ]
+            },
+            ": This is the secret sauce. The model uses ",
+            {
+              "tag": "strong",
+              "children": [
+                "learnable transition queries"
+              ]
+            },
+            " that act as latent \"bottlenecks\" to store the physical priors learned from videos."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Timestep-Aware Modulation"
+              ]
+            },
+            ": During the diffusion process, the model dynamically shifts its focus. At high noise levels, it uses ",
+            {
+              "tag": "strong",
+              "children": [
+                "DINOv2"
+              ]
+            },
+            " features to fix the global ",
+            {
+              "tag": "strong",
+              "children": [
+                "structure"
+              ]
+            },
+            "; at low noise, it uses ",
+            {
+              "tag": "strong",
+              "children": [
+                "VAE"
+              ]
+            },
+            " features to refine the ",
+            {
+              "tag": "strong",
+              "children": [
+                "texture"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/physicedit-2.png",
+          "alt": "PhysicEdit Architecture",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experiments: Setting the New SOTA"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "PhysicEdit was tested on ",
+        {
+          "tag": "strong",
+          "children": [
+            "PICABench"
+          ]
+        },
+        " (Physical Realism) and ",
+        {
+          "tag": "strong",
+          "children": [
+            "KRISBench"
+          ]
+        },
+        " (Knowledge-Grounded Reasoning)."
+      ]
+    },
+    "\n",
+    {
+      "tag": "table",
+      "children": [
+        {
+          "tag": "thead",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "children": [
+                    "Category"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "Qwen-Image-Edit (Base)"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "PhysicEdit (Ours)"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "children": [
+                    "Improvement"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "tbody",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "Light Source Effects"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "61.19"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "76.16"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "+14.97"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "Deformation"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "48.66"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "60.76"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "+12.10"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "Causality"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "48.95"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        "59.23"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "+10.28"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The qualitative results are striking. Whether it's the way shadows lengthen when a lamp is moved, or the complex refraction of light through a lens, PhysicEdit generates results that look \"right\" to the human eye because they follow the underlying math of the world."
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/physicedit-3.png",
+          "alt": "Images edited with PhysicEdit and other methods compared for physical plausibility.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Deep Insight: Why Transition Queries Work"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The beauty of this approach is that it avoids \"explicit\" video generation. Previous attempts like ",
+        {
+          "tag": "em",
+          "children": [
+            "ChronoEdit"
+          ]
+        },
+        " tried to generate all intermediate frames, which is slow and prone to \"drift\" (error accumulation). PhysicEdit's ",
+        {
+          "tag": "strong",
+          "children": [
+            "latent queries"
+          ]
+        },
+        " compress those dynamics into a few tokens. It's essentially \"simulating the physics\" in the feature space before a single pixel is drawn."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-8",
+      "children": [
+        "Conclusion & Limitations"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "PhysicEdit proves that for AI to reach the next level of photorealism, it needs more than just bigger datasets—it needs to understand ",
+        {
+          "tag": "strong",
+          "children": [
+            "change"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": While the model is a massive leap forward, it still relies on the quality of its \"reasoning\" module. If the MLLM fails to identify the correct physical law (e.g., misidentifying a material), the visual output may still be flawed. Furthermore, highly chaotic systems (like turbulent fluids) remain a challenge for latent queries to represent perfectly."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway"
+          ]
+        },
+        ": The future of image editing isn't just about what you see; it's about how things move."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The Problem: The \"Black Box\" of Semantic Editing",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: Dual-Thinking and Latent Transitions",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. PhysicTran38K: The Video Teacher",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. The PhysicEdit Framework",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Experiments: Setting the New SOTA",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Deep Insight: Why Transition Queries Work",
+      "sub": false
+    },
+    {
+      "id": "section-8",
+      "title": "Conclusion & Limitations",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "The paper introduces PhysicEdit, an end-to-end framework for physics-aware image editing. It leverages a new large-scale video-based dataset, PhysicTran38K, to learn \"latent transition priors,\" allowing models to generate physically plausible effects like refraction and material deformation."
+    },
+    {
+      "key": "problem",
+      "value": "Current instruction-based editing models treat tasks as a discrete \"black-box\" mapping between image pairs, focusing on semantic alignment (e.g., adding an object) while ignoring physical causality. This often results in \"hallucinated\" artifacts that violate physical laws, such as a straw in water not showing proper optical refraction."
+    },
+    {
+      "key": "method",
+      "value": "The authors reformulate editing as a predictive physical state transition rather than a static mapping. They propose a textual-visual dual-thinking mechanism: a frozen MLLM provides structured physical reasoning (textual), while learnable transition queries (visual) distill dynamic priors from video sequences using a timestep-aware modulation between DINOv2 (structure) and VAE (texture) features."
+    },
+    {
+      "key": "results",
+      "value": "PhysicEdit achieves SOTA results among open-source models, improving physical realism by 5.9% on PICABench and knowledge-grounded editing by 10.1% on KRISBench. Specifically, it shows massive gains in complex categories like Light Source Effects (+14.97) and Deformation (+12.0) compared to the Qwen-Image-Edit baseline."
+    },
+    {
+      "key": "takeaways",
+      "value": "Transitioning from \"static image pairs\" to \"video-driven dynamics\" is essential for the next frontier of AI creativity—shifting generative models from simple semantic matching to true physical world simulation."
+    },
+    {
+      "key": "abstract",
+      "value": "Instruction-based image editing has achieved remarkable success in semantic alignment, yet state-of-the-art models frequently fail to render physically plausible results when editing involves complex causal dynamics, such as refraction or material deformation. We attribute this limitation to the dominant paradigm that treats editing as a discrete mapping between image pairs, which provides only boundary conditions and leaves transition dynamics underspecified. To address this, we reformulate physics-aware editing as predictive physical state transitions and introduce PhysicTran38K, a large-scale video-based dataset comprising 38K transition trajectories across five physical domains, constructed via a two-stage filtering and constraint-aware annotation pipeline. Building on this supervision, we propose PhysicEdit, an end-to-end framework equipped with a textual-visual dual-thinking mechanism. It combines a frozen Qwen2.5-VL for physically grounded reasoning with learnable transition queries that provide timestep-adaptive visual guidance to a diffusion backbone. Experiments show that PhysicEdit improves over Qwen-Image-Edit by 5.9% in physical realism and 10.1% in knowledge-grounded editing, setting a new state-of-the-art for open-source methods, while remaining competitive with leading proprietary models."
+    }
+  ],
+  "examples": [
+    "Search for recent papers that utilize video datasets or temporal consistency priors to enhance the physical plausibility of single-image editing tasks.",
+    "Which study first introduced the concept of \"latent transition queries\" or \"meta-queries\" for cross-modal state prediction, and how does this paper build upon that foundation?",
+    "Explore research that applies physics-aware state transition modeling to 3D scene generation or robotic manipulation planning."
+  ]
+}

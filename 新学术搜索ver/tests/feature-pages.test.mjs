@@ -83,7 +83,7 @@ test('desktop and mobile tool navigation match the brand and current page', asyn
 test('Vercel feature rewrites serve every built feature on each brand route', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   const desktop = config.rewrites.find(({ source }) => source === '/:locale(en|zh)/desktop');
-  assert.equal(desktop?.destination, '/index.html');
+  assert.equal(desktop?.destination, '/source-pages/wispaper/:locale/desktop.html');
   const excludedHost = new RegExp('^' + desktop.missing.find(h => h.type === 'host').value + '$');
   assert.ok(excludedHost.test('qiewenpaper.com') && excludedHost.test('www.qiewenpaper.com'));
   assert.ok(!excludedHost.test('wispaper.ai') && !excludedHost.test('www.wispaper.ai'));
@@ -212,7 +212,7 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     const headings = zh ? ['如何把论文流程图转成 SVG','矢量重绘和扩散模型生成的位图有什么区别？','已经有 SVG，还需要转换吗？','哪些图片适合转成 SVG？','SVG 下载后怎么用？','该下载 SVG、转 PPTX，还是保留原图？'] :
       ['How to convert a flowchart from a paper to SVG','Vector redrawing vs. diffusion-generated bitmaps','Do I need to convert an existing SVG?','Which images work well as SVGs?','What to do with your SVG','Download an SVG, make a slide, or keep the original?'];
     for (const heading of headings) assert.ok(html.includes('>'+heading+'</h2>'), heading);
-    const levels = [...html.matchAll(/<h([1-6])\b/g)].map(m => Number(m[1]));
+    const levels = [...html.split("<footer")[0].matchAll(/<h([1-6])\b/g)].map(m => Number(m[1]));
     assert.deepEqual(levels, [1, 2,3,3,3, 2,3,3,3,3, 2,2,2,2,2,2,2]);
     // The hero has a single upload area and loads no optical animation or poster.
     const hero = html.slice(html.indexOf('id="compare"'), html.indexOf('id="examples"'));
@@ -248,7 +248,7 @@ test('SVG page is prerendered in both WisPaper languages with production facts a
     for(const q of faq.mainEntity) { assert.ok(html.includes('<summary>'+q.name)); assert.ok(html.includes('<p>'+q.acceptedAnswer.text+'</p>')); }
     assert.ok(html.includes(zh ? '与 Google 无隶属关系' : 'not affiliated with or endorsed by Google'));
     const footer = html.slice(html.indexOf('<footer'));
-    assert.ok(footer.includes('href="./image-to-svg" aria-current="page"') && footer.includes('href="/app/tools/png-to-pptx"'));
+    assert.ok(footer.includes('href="./image-to-svg" aria-current="page"') && footer.includes('href="./image-to-pptx"'));
     assert.doesNotMatch(html, /class="svg-public-pair"|#image=|<meta name="robots" content="noindex"/);
     assert.ok((await fetchPage('/sitemap-features.xml','www.wispaper.ai')).html.includes('https://wispaper.ai'+path+'</loc>'));
   }
@@ -593,6 +593,58 @@ test('search engines retain each brand’s crawl rules', async () => {
   assert.match(qiewen, /Disallow: \/zh\/faq\//);
 });
 
+test('WisPaper footers share seven navigation groups and match header links in the first HTML response', async () => {
+  for (const locale of ['zh', 'en']) {
+    const zh = locale === 'zh';
+    const titles = zh
+      ? ['产品功能', '科研工具', '应用场景', '学术资源', '工具对比', '下载与使用', '关于我们']
+      : ['Product', 'Tools', 'Use Cases', 'Resources', 'Compare', 'Apps', 'Company'];
+    const product = zh
+      ? ['学术 Agent', 'Harness', '文献检索', '灵感发现', '文献综述', '同行评审', '论文追踪', '我的文献库', '文献问答', '会员与定价']
+      : ['AI Research Agent', 'Harness', 'Scholar Search', 'Idea Discovery', 'Literature Review', 'Peer Review', 'Research Feeds', 'My Library', 'Library Q&amp;A', 'Pricing'];
+    const resources = zh
+      ? ['研究问题', '论文解读', '综述库', '用户分享', '科研指南', '案例库', '常见问题']
+      : ['Research Questions', 'Insights', 'Review Library', 'Community Papers', 'Research Guides', 'Example Gallery', 'FAQ'];
+    const destinations = ['research', 'blog', 'survey', 'user-blog', 'learn', 'examples', 'faq'].map(slug =>
+      (['survey', 'learn'].includes(slug) ? 'https://wispaper.ai' : '') + '/' + locale + '/' + slug);
+    for (const slug of ['landing', 'home', 'desktop', 'literature-review', 'examples', 'research', 'blog', 'user-blog', 'faq']) {
+      const path = slug === 'landing' ? '/landing?lang=' + locale : '/' + locale + '/' + slug;
+      const { html } = await fetchPage(path);
+      const links = html.match(/<nav class="wp-footer-links"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
+      assert.deepEqual([...links.matchAll(/<h2>(.*?)<\/h2>/g)].map(m => m[1]), titles, path);
+      const groups = [...links.matchAll(/<ul>(.*?)<\/ul>/g)].map(m => [...m[1].matchAll(/<li>(.*?)<\/li>/g)].map(item => item[1]));
+      assert.deepEqual(groups.map(group => group.length), [10, 4, 5, 7, 6, 3, 6], path);
+      const labels = groups.flat().map(item => item.replace(/<[^>]+>/g, ''));
+      assert.deepEqual(labels.slice(0, product.length), product, path);
+      assert.deepEqual(groups[3].map(item => item.replace(/<[^>]+>/g, '')), resources, path);
+      assert.deepEqual(groups[3].map(item => item.match(/href="([^"]+)"/)[1]), destinations, path);
+      assert.ok(groups[5][1].includes('href="https://wispaper.ai/' + locale + '/download"'), path);
+      const header = html.match(/<header\b[^>]*>(.*?)<\/header>/s)?.[1] ?? '';
+      const anchors = [...header.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)]
+        .map(([, href, label]) => [href, label.replace(/<[^>]+>/g, '').trim()]);
+      const copies = ['landing', 'home'].includes(slug) ? 1 : 2; // Shared or separate desktop/mobile menus.
+      const menu = destinations.map((href, i) => [href, resources[i]]);
+      assert.deepEqual(anchors.filter(([href]) => destinations.includes(href)), copies === 1 ? menu : [...menu, ...menu], path);
+      for (const [index, dest] of [[1, 'desktop'], [4, 'literature-review']]) {
+        const entries = anchors.filter(([href, label]) => label === product[index] &&
+          new URL(href, 'http://localhost' + path).href === 'http://localhost/' + locale + '/' + dest);
+        assert.equal(entries.length, copies, path + ' ' + dest);
+      }
+      assert.equal(new Set(labels).size, labels.length, path);
+      assert.doesNotMatch(links, /选题灵感|论文摘要|AI PDF Summarizer|href="#"/);
+      for (const [index, dest] of [[1, 'desktop'], [3, 'idea-discovery'], [4, 'literature-review'], [5, 'paper-review']]) {
+        const href = groups[0][index].match(/href="([^"]+)"/)[1];
+        assert.equal(new URL(href, 'https://wispaper.ai' + path).pathname, '/' + locale + '/' + dest);
+      }
+    }
+  }
+  for (const slug of ['home', 'literature-review', 'image-to-svg/examples']) {
+    const { status, html } = await fetchPage('/qiewen/zh/' + slug);
+    assert.equal(status, 200);
+    assert.doesNotMatch(html, /wp-footer-links/);
+  }
+});
+
 test('preview home and source pages expose contextual links without JavaScript', async () => {
   for (const prefix of ['/en', '/zh', '/qiewen/zh']) {
     const home = (await fetchPage(prefix + '/home')).html;
@@ -611,6 +663,298 @@ test('preview home and source pages expose contextual links without JavaScript',
       assert.ok(source.html.includes('href="' + destination + '"'));
     }
   }
+});
+
+test('editorial directories prerender a local cover for every topic and FAQ links stay visible by task', async () => {
+  for (const locale of ['en', 'zh']) {
+    for (const section of ['research', 'user-blog', 'blog', 'faq']) {
+      const path = '/' + locale + '/' + section;
+      const { status, html } = await fetchPage(path);
+      assert.equal(status, 200, path);
+      const main = html.match(/<main class="journal".*?<\/main>/s)?.[0] ?? '';
+      const links = [...main.matchAll(/<a class="(?:List_research-item|FAQList_faq-item)[^"]*" href="([^"]+)"[^>]*>.*?<\/a>/gs)];
+      const count = section === 'research' ? 60 : section === 'blog' ? 33 : 30;
+      assert.equal(links.length, count, path);
+      assert.equal(new Set(links.map(([, href]) => href)).size, count, path);
+      assert.ok(main.includes('action="' + path + '" method="get"') && main.includes(path + '?page=2'), path);
+      const explore = main.match(/<nav id="explore-resources"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
+      assert.deepEqual([...explore.matchAll(/href="([^"]+)"/g)].map(m => m[1]),
+        ['research', 'blog', 'user-blog', 'faq'].filter(slug => slug !== section).map(slug => '/' + locale + '/' + slug), path);
+      assert.equal((explore.match(/class="explore-cover"/g) ?? []).length, 3, path);
+      assert.ok(main.indexOf('id="explore-resources"') > main.lastIndexOf('</details>'), path);
+      if (section !== 'faq') {
+        const preview = main.match(/id="journal-results"(.*?)<details class="journal-more"><summary>.*?<\/summary>(.*?)<\/details>/s);
+        assert.equal((preview?.[1].match(/<a class="List_research-item/g) ?? []).length, 5, path);
+        assert.equal((preview?.[2].match(/<a class="List_research-item/g) ?? []).length, count - 9, path);
+      }
+      if (section === 'research') {
+        const subtitle = locale === 'zh' ? '你关心的问题，研究怎么说？' : 'What does the evidence say?';
+        assert.ok(main.includes('</h1><p class="journal-subtitle">' + subtitle + '</p>'), path);
+        assert.ok(!html.includes('name="description" content="' + subtitle + '"'), path);
+      }
+      if (section === 'faq') {
+        assert.doesNotMatch(main.split('<nav id="explore-resources"')[0], /<img|journal-lead|journal-picks/);
+        for (const [, href] of links) {
+          const { status, html: answer } = await fetchPage(href);
+          assert.equal(status, 200, href);
+          const title = answer.match(/<h1[^>]*>(.*?)<\/h1>/s)?.[1];
+          assert.ok(main.includes('>' + title + '</span>') && answer.includes('title" content="' + title), href);
+          assert.doesNotMatch(answer, /Open Access Button|bypass expensive paywalls|绕过昂贵的付费墙/i);
+        }
+        const tasks = JSON.parse(await readFile(new URL('../scripts/question-pages/directory/faq-tasks.json', import.meta.url), 'utf8'));
+        const categories = main.match(/<nav class="faq-categories"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
+        assert.doesNotMatch(main, /<details|<summary/);
+        assert.deepEqual([...categories.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), tasks.map(t => t.id), path);
+        const groups = [...main.matchAll(/<section id="([^"]+)"[^>]*>(.*?)<\/section>/gs)];
+        assert.deepEqual(groups.map(m => m[1]), tasks.map(t => t.id), path);
+        for (const [i, [, id, content]] of groups.entries()) {
+          assert.ok(content.includes('<h2 id="' + id + '-title">' + tasks[i][locale] + '</h2>'), id);
+          assert.deepEqual([...content.matchAll(/href="([^"]+)"/g)].map(m => m[1]),
+            tasks[i].slugs.map(slug => path + '/' + slug), id);
+        }
+        assert.match(main, /class="faq-archive"><h2>[^<]+<\/h2><nav class="journal-pager"/);
+        continue;
+      }
+      const config = JSON.parse(await readFile(new URL('../scripts/question-pages/directory/' + locale + '-' + section + '.json', import.meta.url), 'utf8'));
+      if (section === 'blog') {
+        assert.ok(html.includes('rel="canonical" href="https://wispaper.ai' + path + '"'));
+        const local = new Set([config.lead, ...config.topics.flatMap(t => t.stories)].map(s => s.href));
+        for (const [, href] of links) assert.ok(local.has(href) || href.startsWith('https://wispaper.ai' + path + '/'), href);
+        const astronomy = config.topics.find(topic => topic.id === 'astronomy');
+        assert.deepEqual(astronomy.stories.map(s => s.image), ['jwst', 'black-hole', 'lensing']);
+        assert.equal(links[1][1], astronomy.stories[0].href);
+        assert.ok(links.slice(1, 4).every(([tag]) => tag.includes('class="journal-cover"')));
+      }
+      if (section === 'user-blog') assert.ok(main.includes('href="/' + locale + '/blog" class="journal-trends"'));
+      const more = links.slice(4);
+      assert.ok(new Set(more.slice(0, 6).map(([link]) => link.match(/data-cluster="([^"]+)"/)?.[1])).size >= 3, path);
+      const covers = new Set();
+      for (const topic of config.topics) {
+        const formats = new Set();
+        assert.equal(topic.stories.length, 3);
+        for (const story of topic.stories) {
+          const [link] = links.find(([, href]) => href === story.href) ?? [];
+          const image = '/question-pages/covers/' + story.image + '.webp';
+          assert.ok(link?.includes('data-topic="' + topic.id + '"') && link.includes('src="' + image + '"'), story.href);
+          const format = link.match(/data-format="(\w+)"/)?.[1];
+          assert.ok(['art', 'edition', 'metric', 'chart'].includes(format), story.href);
+          if (format === 'metric' || format === 'chart') assert.match(link, /data-source="https:\/\//, story.href);
+          formats.add(format);
+          assert.equal(covers.has(image), false, image);
+          covers.add(image);
+          const file = await readFile((process.env.FEATURE_TEST_OUT_DIR || 'build') + image);
+          assert.equal(file.toString('ascii', 8, 12), 'WEBP', image);
+        }
+        assert.ok(formats.has('art') && formats.size >= 2, path + ' ' + topic.id);
+        assert.doesNotMatch(main, /plate-flow|plate-operator|plate-pair/);
+      }
+    }
+  }
+});
+
+test('reading metadata, illustrations and topic links follow the actual paper, not its list position', async () => {
+  for (const locale of ['zh', 'en']) {
+    const zh = locale === 'zh';
+    for (const section of ['blog', 'user-blog']) {
+      const path = '/' + locale + '/' + section;
+      const { html: directory } = await fetchPage(path);
+      const heading = section === 'blog'
+        ? (zh ? '论文解读' : 'Research papers explained')
+        : (zh ? '论文分享与阅读笔记' : 'Community papers and reading notes');
+      const title = section === 'blog'
+        ? (zh ? '论文解读：研究方法、实验与核心发现｜WisPaper' : 'Research papers explained: Methods, experiments and key findings | WisPaper')
+        : (zh ? '跨学科论文分享与阅读笔记｜WisPaper' : 'Community papers and reading notes across disciplines | WisPaper');
+      assert.ok(directory.includes('<title>' + title + '</title>'), path);
+      assert.equal(directory.match(/<h1>(.*?)<\/h1>/)?.[1].replace(/<\/?span>/g, ''), heading);
+      const intro = section === 'blog'
+        ? (zh ? '读懂研究方法与关键发现。' : 'Explore the methods and key findings of each study.')
+        : (zh ? '读者笔记带你换个角度看论文。' : 'Research through the eyes of fellow readers.');
+      const schema = JSON.parse(directory.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+      assert.equal(schema.name, heading);
+      assert.equal(schema.description, intro);
+      assert.ok(directory.includes('</h1><p class="journal-subtitle">' + intro + '</p>'), path);
+      for (const tag of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+        assert.ok(directory.includes(tag + ' content="' + intro + '"'), path);
+      }
+      if (section === 'blog') {
+        assert.ok(schema.keywords.includes(zh ? '研究方法' : 'research methods'));
+        assert.doesNotMatch(schema.keywords.join(' '), /AI\b|智能体|模型|agents?|models?/i);
+      }
+      assert.match(directory, /id="journal-picks".*data-agent-card=.*id="journal-library"/s);
+      const config = JSON.parse(await readFile(new URL('../scripts/question-pages/directory/' + locale + '-' + section + '.json', import.meta.url), 'utf8'));
+      for (const story of [config.lead, ...config.topics.flatMap(t => t.stories)]) {
+        const { html } = await fetchPage(story.href);
+        const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+        assert.equal(schema.description, story.deck);
+        assert.equal(schema.citation['@type'], 'ScholarlyArticle');
+        assert.ok(html.includes('href="' + schema.citation.url + '"'), story.href);
+        assert.ok(html.includes(zh ? '在 WisPaper 查看解读' : 'Read the article on WisPaper'));
+        assert.doesNotMatch(html, /LE SSMIM IC|11 种致命安全漏洞|实验结果对比"|需替换为架构对比图/);
+        assert.ok(schema.image.includes('/' + story.image + '.'), story.href);
+        const title = html.match(/<title>(.*?)<\/title>/s)[1];
+        assert.ok(html.includes('property="og:title" content="' + title + '"'));
+        assert.ok(html.includes('name="twitter:title" content="' + title + '"'));
+        assert.ok(html.includes('name="twitter:image" content="' + schema.image + '"'));
+        assert.ok(html.includes('property="og:image" content="' + schema.image + '"'));
+        assert.ok(html.includes('name="keywords" content="' + schema.keywords.join(', ').replaceAll('&', '&amp;') + '"'));
+        assert.equal((html.match(/#journal-curation"/g) ?? []).length, 2, story.href);
+        if (story.image === 'skyreels') {
+          assert.match(title, /SkyReels-V4/);
+          assert.doesNotMatch(html, /Search-R1/);
+        }
+      }
+    }
+  }
+});
+
+test('WisPaper question indexes link to crawlable answers, references and translations', async () => {
+  for (const locale of ['en', 'zh']) {
+    for (const [section, slug] of [
+      ['research', 'are-diffusion-language-models-better-than-autoregressive-models-for-text-generat'],
+      ['faq', 'how-to-access-academic-articles-to-ensure-clarity'],
+    ]) {
+      const list = '/' + locale + '/' + section;
+      const detail = list + '/' + slug;
+      const index = await fetchPage(list);
+      assert.equal(index.status, 200);
+      assert.ok(index.html.includes('href="' + detail + '"'));
+      assert.equal((index.html.match(/class="(?:List_research-item|FAQList_faq-item)__/g) || []).length, section === 'research' ? 60 : 30);
+      assert.ok(index.html.includes('action="' + list + '" method="get"'));
+      assert.ok(index.html.includes('href="' + list + '?page=2"'));
+      assert.ok(!index.html.includes('data-agent-card'));
+      const sitemap = await fetchPage(list + '/sitemap.xml');
+      assert.ok(sitemap.html.includes('<loc>https://wispaper.ai' + detail + '</loc>'));
+      const { status, html } = await fetchPage(detail);
+      assert.equal(status, 200);
+      assert.ok(html.includes('rel="canonical" href="https://wispaper.ai' + detail + '"'));
+      assert.ok(html.includes('href="https://wispaper.ai/' + (locale === 'en' ? 'zh' : 'en') + '/' + section + '/' + slug + '"'));
+      assert.equal((html.match(/<h1\b/g) || []).length, 1);
+      assert.equal((html.match(/data-agent-card=/g) || []).length, 1);
+      const card = html.match(/<a data-agent-card="([^"]+)" href="\/app\/agent">(.*?)<\/a>/s);
+      assert.equal(card?.[1], section);
+      assert.ok(card[2].includes(locale === 'zh' ? '找相关论文，核对关键结论' : 'Find related papers and check the evidence'));
+      assert.ok(card[2].includes(locale === 'zh' ? '用 WisPaper Agent 探索' : 'Explore with WisPaper Agent'));
+      assert.doesNotMatch(card[2], /<(?:input|button|a)\b|DOI/);
+      assert.doesNotMatch(html, /__next_f|\/base-ssr\/|wq-answer/);
+      assert.equal((await fetchPage(list + '/-invalid-question')).status, 404);
+      if (section === 'research') {
+        assert.match(html, /2026-05-25.*93\.4%.*3\.3%.*36\.1%.*0\.2%/s);
+        assert.doesNotMatch(html, /ResearchPage_(?:hero-tools|assistant-box|ask-box)__|提出更深入的问题|Ask a sharper follow-up|aria-label="Ask WisPaper"/);
+        assert.match(html, /id="global-ask-ai-trigger"/);
+        assert.match(html, /128.*href="#paper-4".*id="paper-4".*2509\.20624v4.*2603\.16077v4/s);
+        assert.equal((html.match(/id="paper-\d+"/g) || []).length, 5);
+        assert.match(html, /<aside [^>]*aria-label="Research navigation".*data-agent-card="research".*href="#sources".*href="#related"/s);
+      } else {
+        assert.match(html, /(?:April 20, 2026|2026年4月20日).*FAQDetailPage_article-content__.*doi\.org.*Unpaywall.*FAQDetailPage_sidebar__.*data-agent-card="faq".*FAQDetailPage_related-list__/s);
+      }
+    }
+  }
+});
+
+test('featured reading pages preserve each edition, local figures, anchors and source links', async () => {
+  const assets = new Set();
+  for (const locale of ['zh', 'en']) {
+    for (const section of ['user-blog', 'blog']) {
+      const directory = new URL('../scripts/question-pages/directory/' + locale + '-' + section + '.json', import.meta.url);
+      const { lead, topics } = JSON.parse(await readFile(directory, 'utf8'));
+      const { html: map } = await fetchPage('/' + locale + '/' + section + '/sitemap.xml');
+      for (const { href, image } of [lead, ...topics.flatMap(topic => topic.stories)]) {
+        assert.ok(map.includes('<loc>https://wispaper.ai' + href + '</loc>'), href);
+        for (const ui of ['zh', 'en']) {
+          const path = '/' + ui + href.slice(3);
+          const { status, html } = await fetchPage(path);
+          assert.equal(status, 200, path);
+          assert.ok(html.includes('rel="canonical" href="https://wispaper.ai' + path + '"'), path);
+          assert.ok(html.includes('class="blog-original" href="https://wispaper.ai' + href + '"'), path);
+          assert.ok(html.includes('data-agent-card="' + section + '"'), path);
+          assert.ok(html.includes('href="#study-figure"') && html.includes('data-image="' + image + '"'), path);
+          assert.equal((html.match(/id="study-figure"/g) ?? []).length, 1, path);
+          assert.equal(html.includes('blog-credit'), section === 'user-blog', path);
+          assert.equal(html.includes('uuQA_rcAAAAJ'), image === 'watermark', path);
+          assert.doesNotMatch(html, /kui-ren-068a9414/, path);
+          assert.doesNotMatch(html, /scholar\.google\.com\/scholar\?/);
+          if (image === 'hallucination') assert.ok(html.includes('citations?user=gRxBNZoAAAAJ'), path);
+          const article = html.match(/<article .*?<\/article>/s)?.[0] ?? '';
+          assert.doesNotMatch(article.match(/<p class="blog-credit".*?<\/p>/s)?.[0] ?? '', /linkedin/i, path);
+          if (image === 'leaf-cell') assert.ok(article.includes('citations?user=VAJubfIAAAAJ'), path);
+          assert.doesNotMatch(article, /原图已失效|Original caption \(image unavailable\)|cdn\.atominnolab\.com\/wisdoc\/jobs\//, path);
+          if (image === 'vgg') assert.ok(article.includes('vgg-table' + (locale === 'zh' ? 2 : 4) + '.png'), path);
+          if (image === 'buoy') assert.ok(article.includes('class="source-note"') && article.includes('10.1175/jtech-d-19-0091.1'), path);
+          assert.ok(article.includes('lang="' + (locale === 'zh' ? 'zh-CN' : 'en') + '"'), path);
+          if (section === 'blog') {
+            const source = new URL('../scripts/question-pages/user-blog/articles/en-' + image + '.json', import.meta.url);
+            const { paper } = JSON.parse(await readFile(source, 'utf8'));
+            assert.ok(article.includes('>' + paper.replaceAll('&', '&amp;') + '</a>'), path);
+          }
+          assert.match(article, /blog-panorama.*blog-panels.*blog-body.*study-note/s, path);
+          for (const [, url] of article.matchAll(/<img [^>]*src="([^"]+)"/g)) {
+            assert.ok(url.startsWith('/question-pages/'), path);
+            assets.add(url);
+          }
+        }
+      }
+    }
+  }
+  for (const url of assets) assert.ok((await readFile((process.env.FEATURE_TEST_OUT_DIR || 'build') + url)).length, url);
+});
+
+test('user-blog preserves post language and credits the cited paper, not the blog author', async () => {
+  const chinese = '/aigc-watermarking-role-future-gen-ai-era-20260225/zho';
+  const english = '/low-volatility-anomaly-adaptive-multi-factor-model-20260225/eng';
+  const profile = 'https://scholar.google.com/citations?user=uuQA_rcAAAAJ';
+  const schema = html => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const locale of ['zh', 'en']) {
+    const path = '/' + locale + '/user-blog';
+    const home = await fetchPage('/' + locale + '/home');
+    assert.ok(home.html.includes('href="' + path + '"'));
+    const list = await fetchPage(path);
+    assert.equal(list.status, 200);
+    assert.equal(schema(list.html)['@type'], 'CollectionPage');
+    assert.equal((list.html.match(/class="List_research-item__/g) || []).length, 30);
+    assert.ok(list.html.includes('href="' + path + (locale === 'zh' ? chinese : english) + '"'));
+    assert.ok(list.html.includes('action="' + path + '" method="get"'));
+    assert.ok(list.html.includes('href="' + path + '?page=2"'));
+    const sitemap = await fetchPage(path + '/sitemap.xml');
+    assert.ok(sitemap.html.includes('<loc>https://wispaper.ai' + path + chinese + '</loc>'));
+
+    const post = await fetchPage(path + chinese + '?author=NotACredit&linkedin=https://example.org');
+    assert.equal(post.status, 200);
+    const { html } = post;
+    assert.ok(html.includes('rel="canonical" href="https://wispaper.ai' + path + chinese + '"'));
+    assert.ok(html.includes('href="' + profile + '" target="_blank" rel="noopener noreferrer"'));
+    assert.ok(html.includes(locale === 'zh' ? '论文第一作者' : 'First author of the paper'));
+    assert.match(html, /<h1[^>]*>\[SoK\].*供应链安全<\/h1>.*blog-credit.*Kui Ren.*Google Scholar.*TL;DR/s);
+    assert.equal((html.match(/type="radio"/g) || []).length, 6);
+    assert.equal((html.match(/<figcaption>/g) || []).length, 2);
+    assert.equal((html.match(/href="#section-/g) || []).length, 10);
+    assert.equal((html.match(/data-agent-card="user-blog"/g) || []).length, 1);
+    assert.doesNotMatch(html, /__next_f|\/base-ssr\/|NotACredit|example\.org/);
+    const article = schema(html);
+    assert.equal(article['@type'], 'BlogPosting');
+    assert.equal(article.inLanguage, 'zh-CN');
+    assert.equal(article.author, undefined);
+    assert.equal(article.datePublished, undefined);
+    assert.equal(article.citation['@type'], 'ScholarlyArticle');
+    assert.equal(article.citation.url, 'https://arxiv.org/abs/2411.11478');
+    assert.deepEqual(article.citation.author.sameAs, [profile]);
+
+    const other = await fetchPage(path + english + '?author=Kui%20Ren');
+    assert.equal(other.status, 200);
+    assert.equal(schema(other.html).inLanguage, 'en');
+    assert.equal(schema(other.html).citation.author.name, 'Robert A. Jarrow');
+    assert.deepEqual(schema(other.html).citation.author.sameAs, ['https://scholar.google.com/citations?user=8-Nx8DcAAAAJ']);
+    assert.doesNotMatch(other.html, /Kui Ren|kui-ren-068a9414|uuQA_rcAAAAJ|2411\.11478/);
+  }
+});
+
+test('the Chinese low-volatility archive entry links the same study as the English reading', async () => {
+  const path = '/zh/user-blog/low-volatility-anomaly-adaptive-multi-factor-model-20260225/zho';
+  const { html: index } = await fetchPage('/zh/user-blog');
+  const { html } = await fetchPage(path);
+  const subject = html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1];
+  assert.ok(subject && index.includes('>' + subject + '</span>'));
+  assert.doesNotMatch(html, /Journal of Finance/);
+  assert.match(html, /10\.1142\/s0219024923500206.*8-Nx8DcAAAAJ.*0\.973.*0\.951.*0\.982/s);
 });
 
 test('all three case steps and their evidence can be read in order before hydration', async () => {
@@ -978,7 +1322,7 @@ test('research figure details prerender one result workbench, with locale-specif
         const resources = header.match(/<details class="fs-resources">([\s\S]*?)<\/details>/)?.[1] ?? '';
         assert.ok(resources.includes(lang === 'zh' ? '<summary>资源' : '<summary>Resources'), path);
         assert.ok(resources.includes('href="' + all + '"'), path);
-        assert.ok(resources.includes(lang === 'zh' ? '科研绘图案例' : 'Research Figure Examples'), path);
+        assert.ok(resources.includes(lang === 'zh' ? '案例库' : 'Example Gallery'), path);
       }
       assert.doesNotMatch(html, /社区案例|Community examples|同意公开|shared with permission/i);
       for (const locale of ['en', 'zh']) {
@@ -1028,5 +1372,41 @@ test('research figure details prerender one result workbench, with locale-specif
     for (const path of [all + '?page=3',pptx + '?page=2',svg + '/unknown']) {
       assert.equal((await fetchPage(path)).status,404,path);
     }
+  }
+});
+
+test('resource rewrites preserve edition, query states and branded first responses', async () => {
+  const { rewrites } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const routes = rewrites.filter(row => row.source.includes(':section('));
+  const [front, filtered, sitemap, insights, questions, community] = routes;
+  assert.equal(front.source, filtered.source);
+  assert.deepEqual(front.missing.filter(h => h.type === 'query').map(h => h.key), ['q', 'page', 'topic']);
+  assert.equal(front.destination, '/feature-pages/wispaper/:locale/:section.html');
+  assert.equal(filtered.destination, '/api/resources?resource=/:locale/:section');
+  assert.equal(sitemap.destination, '/feature-pages/wispaper/:locale/:section/sitemap.xml');
+  assert.equal(insights.destination, '/feature-pages/wispaper/:locale/:section/:slug/:language.html');
+  assert.equal(questions.destination, '/api/resources?resource=/:locale/:section/:slug');
+  assert.equal(community.destination, '/api/resources?resource=/:locale/:section/:slug/:language');
+  for (const route of routes) {
+    const pattern = new RegExp('^' + route.missing.find(h => h.type === 'host').value + '$');
+    assert.ok(pattern.test('qiewenpaper.com') && !pattern.test('wispaper.ai'));
+  }
+
+  const { renderResource } = await import('../.resource-server/render.mjs');
+  const host = 'wispaper.ai';
+  for (const locale of ['zh', 'en']) {
+    for (const [section, count] of [['research', 60], ['faq', 30]]) {
+      const base = '/' + locale + '/' + section;
+      const html = await renderResource(base, host, new URLSearchParams('page=2'));
+      assert.equal((html.match(/data-order="/g) ?? []).length, count);
+      assert.ok(html.includes('data-number="2"') && !html.includes('class="journal-more"'));
+      const href = html.match(/<a class="(?:List_research-item|FAQList_faq-item)[^"]*" href="([^"]+)"/)[1];
+      const detail = await renderResource(href, host, new URLSearchParams());
+      assert.ok(detail.includes('data-source="object"'));
+      assert.ok(detail === (await fetchPage(href)).html, href);
+    }
+  }
+  for (const [path, domain] of [['/zh/blog', 'qiewenpaper.com'], ['/zh/research/-bad', host], ['/en/faq/sitemap.xml', host]]) {
+    assert.equal(await renderResource(path, domain, new URLSearchParams()), null);
   }
 });

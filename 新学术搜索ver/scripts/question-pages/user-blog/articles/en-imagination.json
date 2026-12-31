@@ -1,0 +1,518 @@
+{
+  "slug": "imagination-helps-visual-reasoning-latent-space-20260228/eng",
+  "title": "Imagination Helps Visual Reasoning, But Not Yet in Latent Space: A Causal Reality Check",
+  "paper": "Imagination Helps Visual Reasoning, But Not Yet in Latent Space",
+  "body": [
+    {
+      "tag": "h2",
+      "id": "section-1",
+      "children": [
+        "TL;DR"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Is the \"mind's eye\" of an AI hidden in its latent states? A new study reveals a startling \"Disconnect Discovery\": in current Multimodal Large Language Models (MLLMs), the so-called latent reasoning tokens are almost entirely useless—acting more like static noise than active thoughts. By switching from these \"silent\" latent tokens to explicit ",
+        {
+          "tag": "strong",
+          "children": [
+            "Text-Space Imagination (CapImagine)"
+          ]
+        },
+        ", the researchers achieved significant performance leaps across fine-grained visual benchmarks."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Academic Positioning"
+          ]
+        },
+        ": This is a critical \"de-hyping\" and diagnostic paper. It uses causal inference to debunk the effectiveness of existing Latent Visual Reasoning (LVR) and proposes a more interpretable, text-based alternative."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-2",
+      "children": [
+        "The \"Latent Illusion\": Why Current Methods Fail"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Recent SOTA models like ",
+        {
+          "tag": "em",
+          "children": [
+            "Monet"
+          ]
+        },
+        " or ",
+        {
+          "tag": "em",
+          "children": [
+            "Mirage"
+          ]
+        },
+        " attempted to do \"Visual Chain-of-Thought\" by generating hidden-state tokens. The intuition was elegant: why waste time decoding text when the model can \"meditate\" in high-dimensional vector space?"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "However, the authors suspected these tokens might be \"cheating.\" They applied ",
+        {
+          "tag": "strong",
+          "children": [
+            "Causal Mediation Analysis"
+          ]
+        },
+        ", treating the input as a ",
+        {
+          "tag": "em",
+          "children": [
+            "Treatment"
+          ]
+        },
+        ", the tokens as a ",
+        {
+          "tag": "em",
+          "children": [
+            "Mediator"
+          ]
+        },
+        ", and the answer as the ",
+        {
+          "tag": "em",
+          "children": [
+            "Outcome"
+          ]
+        },
+        ". They found two fatal disconnections:"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ol",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Input-Latent Disconnect"
+              ]
+            },
+            ": Changing the image or question barely changed the latent tokens (high cosine similarity)."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Latent-Answer Disconnect"
+              ]
+            },
+            ": Perturbing the tokens (even replacing them with random Gaussian noise) had almost zero impact on the final answer."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/imagination-0.png",
+          "alt": "Comparison between visual reasoning with tools and through imagination",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-3",
+      "children": [
+        "Methodology: From \"Silent Meditation\" to \"Thinking Out Loud\""
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The authors propose ",
+        {
+          "tag": "strong",
+          "children": [
+            "CapImagine"
+          ]
+        },
+        ". The core insight is that for imagination to be effective, it must be ",
+        {
+          "tag": "strong",
+          "children": [
+            "causally grounded"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-4",
+      "children": [
+        "1. Data Rewriting"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "Instead of teaching the model to output a latent vector when \"zooming in\" on an object, they used a stronger MLLM (Qwen3-VL) to rewrite those visual actions into descriptive text. For example, instead of a latent jump, the model learns to say: ",
+        {
+          "tag": "em",
+          "children": [
+            "\"I am focusing on the numerical value at the bottom right of the chart, which shows 45.2...\""
+          ]
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h3",
+      "id": "section-5",
+      "children": [
+        "2. The CapImagine Pipeline"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Visual-to-Text Conversion"
+              ]
+            },
+            ": Intermediate visual \"thoughts\" (zooms, crops, highlights) are converted into concise textual captions."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Global Refinement"
+              ]
+            },
+            ": The entire reasoning chain is smoothed to ensure logical flow."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Quality Filtering"
+              ]
+            },
+            ": They identified that 95% of existing LVR data (like Visual-CoT) was of low quality or unanswerable, keeping only the top 17k high-fidelity instances."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/imagination-2.png",
+          "alt": "Illustration of CapImagine and Data Construction Pipeline",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-6",
+      "children": [
+        "Experiments: Proving the Causal Link"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The performance gains were not just marginal; they were systematic. CapImagine didn't just beat previous latent models; it proved its ",
+        {
+          "tag": "strong",
+          "children": [
+            "causal necessity"
+          ]
+        },
+        "."
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "SOTA Achievements"
+              ]
+            },
+            ": On HR-Bench-8K (a high-res perception task), CapImagine scored ",
+            {
+              "tag": "strong",
+              "children": [
+                "70.7%"
+              ]
+            },
+            ", significantly higher than Monet's ",
+            {
+              "tag": "strong",
+              "children": [
+                "68.0%"
+              ]
+            },
+            "."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Causal Evidence"
+              ]
+            },
+            ": When the authors corrupted the ",
+            {
+              "tag": "em",
+              "children": [
+                "text"
+              ]
+            },
+            " reasoning in CapImagine (intervention ",
+            "d",
+            "o",
+            "(",
+            "Z",
+            ")",
+            "), the performance collapsed from ",
+            {
+              "tag": "strong",
+              "children": [
+                "85.9% to 22.5%"
+              ]
+            },
+            ". This is exactly what you want to see—it proves the model is actually ",
+            {
+              "tag": "em",
+              "children": [
+                "using"
+              ]
+            },
+            " its imagination to find the answer."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "figure",
+      "children": [
+        {
+          "tag": "img",
+          "src": "local:figures/imagination-table1.png",
+          "alt": "Scores for CapImagine and baseline models on perception and visual reasoning benchmarks.",
+          "children": []
+        }
+      ]
+    },
+    "\n",
+    {
+      "tag": "h2",
+      "id": "section-7",
+      "children": [
+        "Critical Insight & Future Outlook"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        "The paper delivers a humbling message to the community: ",
+        {
+          "tag": "strong",
+          "children": [
+            "High-dimensional latent spaces are powerful, but they are incredibly hard to supervise."
+          ]
+        },
+        " Without a \"bottleneck\" like language, the model naturally takes the path of least resistance, turning latent tokens into \"soft prompts\" that don't actually process the visual data."
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Takeaway for Practitioners"
+          ]
+        },
+        ":"
+      ]
+    },
+    "\n",
+    {
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "If you are building a visual reasoning system, ",
+            {
+              "tag": "strong",
+              "children": [
+                "explicit text-based CoT is currently superior"
+              ]
+            },
+            " to latent-space \"meditation.\""
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "Interpretability isn't just a \"nice-to-have\"; it is a diagnostic tool for ensuring your model isn't taking shortcuts."
+          ]
+        },
+        "\n"
+      ]
+    },
+    "\n",
+    {
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Limitations"
+          ]
+        },
+        ": Text is slower than latent tokens. The next frontier will be finding a way to make latent spaces as semantically dense and causally relevant as language, without the overhead of autoregressive text generation."
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "section-1",
+      "title": "TL;DR",
+      "sub": false
+    },
+    {
+      "id": "section-2",
+      "title": "The \"Latent Illusion\": Why Current Methods Fail",
+      "sub": false
+    },
+    {
+      "id": "section-3",
+      "title": "Methodology: From \"Silent Meditation\" to \"Thinking Out Loud\"",
+      "sub": false
+    },
+    {
+      "id": "section-4",
+      "title": "1. Data Rewriting",
+      "sub": true
+    },
+    {
+      "id": "section-5",
+      "title": "2. The CapImagine Pipeline",
+      "sub": true
+    },
+    {
+      "id": "section-6",
+      "title": "Experiments: Proving the Causal Link",
+      "sub": false
+    },
+    {
+      "id": "section-7",
+      "title": "Critical Insight & Future Outlook",
+      "sub": false
+    }
+  ],
+  "panels": [
+    {
+      "key": "summary",
+      "value": "This paper investigates the efficacy of Latent Visual Reasoning (LVR) in Multimodal Large Language Models (MLLMs), revealing that current \"latent tokens\" contribute little to actual reasoning. To address this, the authors propose CapImagine, a text-space imagination method that replaces hidden-state reasoning with explicit textual descriptions, achieving SOTA results on benchmarks like HR-Bench (+3.44%) and TableVQA (+6.1%)."
+    },
+    {
+      "key": "problem",
+      "value": "Existing LVR methods assume that reasoning through high-dimensional hidden states (\"latent tokens\") mimics human imagination. However, the field lacks a causal understanding of whether these tokens actually process visual information; prior works often suffer from \"latent mode collapse\" where tokens become semantically empty placeholders."
+    },
+    {
+      "key": "method",
+      "value": "The authors apply Causal Mediation Analysis (X → Z → Y) to prove that latent tokens (Z) are disconnected from both inputs (X) and outputs (Y). They then introduce CapImagine, which reformulates interleaved visual reasoning data into explicit \"text-space imagination\" captions, forcing the model to verbalize visual transformations instead of hiding them in latent space."
+    },
+    {
+      "key": "results",
+      "value": "Analysis shows latent tokens have near-identical cosine similarity regardless of the task, and replacing them with Gaussian noise results in &lt;1% performance change. In contrast, CapImagine outperforms the strong Monet baseline by 4.0% on HR-Bench-8K and 4.9% on MME-RealWorld-Lite, while maintaining competitive inference efficiency."
+    },
+    {
+      "key": "takeaways",
+      "value": "Current latent visual reasoning is largely \"illusory\" (functioning like soft prompts rather than reasoning units); explicit textual \"verbalization\" of visual thoughts is currently a more faithful and effective path for MLLM reasoning than unconstrained latent spaces."
+    },
+    {
+      "key": "abstract",
+      "value": "Latent visual reasoning aims to mimic human's imagination process by meditating through hidden states of Multimodal Large Language Models. While recognized as a promising paradigm for visual reasoning, the underlying mechanisms driving its effectiveness remain unclear. Motivated to demystify the true source of its efficacy, we investigate the validity of latent reasoning using Causal Mediation Analysis. We model the process as a causal chain: the input as the treatment, the latent tokens as the mediator, and the final answer as the outcome. Our findings uncover two critical disconnections: (a) Input-Latent Disconnect: dramatic perturbations on the input result in negligible changes to the latent tokens, suggesting that latent tokens do not effectively attend to the input sequence. (b) Latent-Answer Disconnect: perturbations on the latent tokens yield minimal impact on the final answer, indicating the limited causal effect latent tokens imposing on the outcome. Furthermore, extensive probing analysis reveals that latent tokens encode limited visual information and exhibit high similarity. Consequently, we challenge the necessity of latent reasoning and propose a straightforward alternative named CapImagine, which teaches the model to explicitly imagine using text. Experiments on vision-centric benchmarks show that CapImagine significantly outperforms complex latent-space baselines, highlighting the superior potential of visual reasoning through explicit imagination."
+    }
+  ],
+  "examples": [
+    "Search for recent papers that use Causal Mediation Analysis to evaluate the internal reasoning steps or Chain-of-Thought transparency in Multimodal Large Language Models.",
+    "What were the original findings of the \"Mirage\" and \"Monet\" papers regarding latent visual reasoning, and how do their evaluation metrics differ from the causal analysis used here?",
+    "Find research exploring hybrid approaches that combine explicit text-space reasoning (like CapImagine) with sparse latent representations to reduce inference latency without losing causal efficacy."
+  ]
+}
